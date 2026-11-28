@@ -4,11 +4,11 @@ import {
 	MAX_ENTRIES_PER_CARD,
 	MIN_ENTRIES_PER_CARD,
 	type QuestionCard,
-	questionImageContentTypes,
+	type QuestionCardInput,
 } from "@packages/contracts";
 import { Plus, TrashIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { CountryPicker, Modal, TagInput } from "@/components";
+import { useEffect } from "react";
+import { Modal, TagInput } from "@/components";
 import { cn } from "@/lib/utils";
 import {
 	createOrderItemsTemplateFormState,
@@ -19,13 +19,15 @@ import { useQuestionCardForm } from "./useQuestionCardForm";
 type QuestionCardModalProps = {
 	open: boolean;
 	question?: QuestionCard | null;
+	/** Prefills the form with unsaved values, such as an assistant proposal. */
+	draft?: QuestionCardInput | null;
+	onSaved?: () => void;
 	setOpen: (open: boolean) => void;
 };
 
 const answerModeLabels = {
 	TEXT: "Open ended",
 	CHOICES: "Multiple choice",
-	COUNTRY: "Country",
 } as const;
 
 const difficultyLabels = {
@@ -75,6 +77,8 @@ const getAvailableChoicesForEntry = (
 export default function QuestionCardModal({
 	open,
 	question,
+	draft,
+	onSaved,
 	setOpen,
 }: QuestionCardModalProps) {
 	const mode = question ? "edit" : "create";
@@ -88,21 +92,19 @@ export default function QuestionCardModal({
 		errors,
 		setErrors,
 		setAnswerMode,
-		isScanningImage,
 		isSubmitting,
-		scanImageToDraft,
 		submitError,
 		submitSucceeded,
 		onSubmit,
 		onReset,
-	} = useQuestionCardForm(question);
-	const imageInputRef = useRef<HTMLInputElement>(null);
+	} = useQuestionCardForm(question, draft);
 
 	useEffect(() => {
 		if (submitSucceeded) {
+			onSaved?.();
 			setOpen(false);
 		}
-	}, [setOpen, submitSucceeded]);
+	}, [onSaved, setOpen, submitSucceeded]);
 
 	useEffect(() => {
 		if (!open) {
@@ -148,7 +150,7 @@ export default function QuestionCardModal({
 		>
 			<div className="grid gap-6 px-3 pb-2">
 				<div className="grid gap-5">
-					{mode === "create" ? (
+					{mode === "create" && !draft ? (
 						<div className="flex flex-wrap items-start gap-x-6 gap-y-4">
 							<div className="grid min-w-0 w-full max-w-sm gap-4">
 								<fieldset className="fieldset min-w-0">
@@ -177,47 +179,6 @@ export default function QuestionCardModal({
 											Order items
 										</button>
 									</div>
-								</fieldset>
-							</div>
-
-							<div className="grid min-w-0  max-w-sm gap-4 self-start">
-								<fieldset className="fieldset min-w-0">
-									<legend className="fieldset-legend text-sm font-semibold">
-										AI-features
-									</legend>
-									<input
-										accept={questionImageContentTypes.join(",")}
-										className="hidden"
-										onChange={async (event) => {
-											const file = event.target.files?.[0];
-											event.target.value = "";
-
-											if (!file) {
-												return;
-											}
-
-											await scanImageToDraft(file);
-										}}
-										ref={imageInputRef}
-										type="file"
-									/>
-									<button
-										className="btn btn-sm"
-										disabled={isScanningImage}
-										onClick={() => {
-											imageInputRef.current?.click();
-										}}
-										type="button"
-									>
-										{isScanningImage ? (
-											<>
-												<span className="loading loading-spinner loading-sm" />
-												Scanning...
-											</>
-										) : (
-											"Scan physical card"
-										)}
-									</button>
 								</fieldset>
 							</div>
 						</div>
@@ -272,7 +233,6 @@ export default function QuestionCardModal({
 								>
 									<option value="CHOICES">{answerModeLabels.CHOICES}</option>
 									<option value="TEXT">{answerModeLabels.TEXT}</option>
-									<option value="COUNTRY">{answerModeLabels.COUNTRY}</option>
 								</select>
 							</fieldset>
 
@@ -475,35 +435,6 @@ export default function QuestionCardModal({
 															</select>
 														);
 													})()}
-													{errors[`entries.${index}.answer`] ? (
-														<p className="pt-1 text-xs text-error">
-															{errors[`entries.${index}.answer`]}
-														</p>
-													) : null}
-												</>
-											) : formState.answerMode === "COUNTRY" ? (
-												<>
-													<CountryPicker
-														className={cn(
-															"btn-sm",
-															errors[`entries.${index}.answer`] &&
-																"border-error",
-														)}
-														onChange={(value) => {
-															setFormState((current) => ({
-																...current,
-																entries: current.entries.map((currentEntry) =>
-																	currentEntry.id === entry.id
-																		? {
-																				...currentEntry,
-																				answer: value,
-																			}
-																		: currentEntry,
-																),
-															}));
-														}}
-														value={entry.answer}
-													/>
 													{errors[`entries.${index}.answer`] ? (
 														<p className="pt-1 text-xs text-error">
 															{errors[`entries.${index}.answer`]}

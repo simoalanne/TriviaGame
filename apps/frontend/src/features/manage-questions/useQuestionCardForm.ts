@@ -1,6 +1,6 @@
 "use client";
 
-import { type QuestionCard, questionImageSchema } from "@packages/contracts";
+import type { QuestionCard, QuestionCardInput } from "@packages/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApiClient } from "@/lib/apiClientProvider";
@@ -14,8 +14,15 @@ import {
 	validateQuestionCardForm,
 } from "./questionCardFormUtils";
 
-export function useQuestionCardForm(question?: QuestionCard | null) {
-	const { orpc, orpcClient } = useApiClient();
+/**
+ * `draft` prefills the form with unsaved values, such as an assistant
+ * proposal. Saving still creates, or updates `question` when given.
+ */
+export function useQuestionCardForm(
+	question?: QuestionCard | null,
+	draft?: QuestionCardInput | null,
+) {
+	const { orpc } = useApiClient();
 	const queryClient = useQueryClient();
 	const createMutation = useMutation(
 		orpc.questionsCrud.create.mutationOptions(),
@@ -23,16 +30,17 @@ export function useQuestionCardForm(question?: QuestionCard | null) {
 	const editMutation = useMutation(orpc.questionsCrud.update.mutationOptions());
 	const initialFormState = useMemo(
 		() =>
-			question
-				? createFormStateFromQuestion(question)
-				: createDefaultFormState(),
-		[question],
+			draft
+				? createFormStateFromQuestionInput(draft)
+				: question
+					? createFormStateFromQuestion(question)
+					: createDefaultFormState(),
+		[question, draft],
 	);
 	const [formState, setFormState] = useState(initialFormState);
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const [submitSucceeded, setSubmitSucceeded] = useState(false);
-	const [isScanningImage, setIsScanningImage] = useState(false);
 
 	useEffect(() => {
 		setFormState(initialFormState);
@@ -99,26 +107,6 @@ export function useQuestionCardForm(question?: QuestionCard | null) {
 		setSubmitSucceeded(false);
 	}, [initialFormState]);
 
-	const scanImageToDraft = async (file: File) => {
-		setIsScanningImage(true);
-
-		try {
-			const draft =
-				await orpcClient.questionsCrud.convertImageToQuestionCardDraft({
-					body: { image: questionImageSchema.parse(file) },
-				});
-
-			setFormState(createFormStateFromQuestionInput(draft.body));
-			setErrors({});
-			setSubmitError(null);
-			setSubmitSucceeded(false);
-		} catch {
-			// Intentionally swallow AI draft errors for now.
-		} finally {
-			setIsScanningImage(false);
-		}
-	};
-
 	const setAnswerMode = (answerMode: QuestionCardFormState["answerMode"]) => {
 		setFormState((current: QuestionCardFormState) =>
 			changeAnswerMode(current, answerMode),
@@ -133,9 +121,7 @@ export function useQuestionCardForm(question?: QuestionCard | null) {
 		errors,
 		setErrors,
 		setAnswerMode,
-		isScanningImage,
 		isSubmitting: createMutation.isPending || editMutation.isPending,
-		scanImageToDraft,
 		submitError,
 		submitSucceeded,
 		onSubmit,
