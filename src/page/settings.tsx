@@ -2,35 +2,49 @@ import { useRef, useState, type ReactNode } from "react";
 
 import type { GameView } from "../game/rules.ts";
 import { useMessages } from "../i18n/use-messages.ts";
-import { CloseIcon, SettingsIcon } from "./icons.tsx";
+import { CloseIcon } from "./icons.tsx";
 
 type Deck = GameView["deck"];
 
 const flip = <T,>(items: T[], item: T) =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
 
-function Sheet({ label, children }: { label: string; children: ReactNode }) {
+type SheetProps = {
+  label: string;
+  note: string;
+  trigger: ReactNode;
+  className: string;
+  readOnly: boolean;
+  children: ReactNode;
+};
+
+function Sheet({ label, note, trigger, className, readOnly, children }: SheetProps) {
   const t = useMessages();
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button
         type="button"
-        className="pill h-11 px-3.5"
+        className={className}
         aria-label={label}
         onClick={() => ref.current?.showModal()}
       >
-        <SettingsIcon />
+        {trigger}
       </button>
       <dialog ref={ref} className="sheet" aria-label={label} closedby="any">
         <div className="grid gap-6 p-5">
-          <form method="dialog" className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold">{label}</h2>
+          <form method="dialog" className="flex items-start justify-between gap-4">
+            <div className="grid gap-1">
+              <h2 className="font-display text-lg font-bold">{label}</h2>
+              <p className="text-sm text-muted">{note}</p>
+            </div>
             <button className="pill size-9 justify-center p-0" aria-label={t.close}>
               <CloseIcon />
             </button>
           </form>
-          {children}
+          <fieldset disabled={readOnly} className="grid gap-6">
+            {children}
+          </fieldset>
         </div>
       </dialog>
     </>
@@ -97,13 +111,26 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
 type SettingsProps = {
   game: GameView;
   topics: string[];
+  readOnly: boolean;
+  note: string;
+  className: string;
+  children: ReactNode;
   onSettings: (
     change: Partial<Pick<GameView, "turnSeconds" | "targetScore" | "revealSeconds">>,
   ) => void;
   onDeck: (deck: Deck) => void;
 };
 
-export function Settings({ game, topics, onSettings, onDeck }: SettingsProps) {
+export function Settings({
+  game,
+  topics,
+  readOnly,
+  note,
+  className,
+  children,
+  onSettings,
+  onDeck,
+}: SettingsProps) {
   const t = useMessages();
   const { deck, matching } = game;
   const setDeck = (change: Partial<Deck>) => onDeck({ ...deck, ...change });
@@ -111,7 +138,13 @@ export function Settings({ game, topics, onSettings, onDeck }: SettingsProps) {
   const points = (value: number) => (value ? String(value) : t.off);
 
   return (
-    <Sheet label={t.settings}>
+    <Sheet
+      label={t.settings}
+      note={note}
+      trigger={children}
+      className={className}
+      readOnly={readOnly}
+    >
       <Slider
         label={t.turnTimer}
         value={game.turnSeconds}

@@ -57,9 +57,21 @@ export function Document({
   );
 }
 
-export function Header({ path, children }: { path?: string; children?: ReactNode }) {
+export function Header({
+  path,
+  start,
+  className = "",
+  children,
+}: {
+  path?: string;
+  start?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
-    <header className="flex min-h-9 items-center justify-end gap-2.5">
+    <header className={`flex min-h-9 flex-wrap items-center gap-2.5 ${className}`}>
+      {start}
+      <div className="flex-1" />
       <LocaleSwitcher path={path} />
       {children}
     </header>

@@ -89,3 +89,16 @@ export const CrownIcon = () => (
     <path d="M1 4l2.5 2L6 2l2.5 4L11 4l-1 6H2z" />
   </svg>
 );
+
+export const FlagIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+  </svg>
+);
+
+export const CardIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <rect x="5" y="3" width="14" height="18" rx="2.5" />
+    <path d="M9 8h6M9 12h6" />
+  </svg>
+);

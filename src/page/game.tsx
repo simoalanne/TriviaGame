@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type FormEvent,
 } from "react";
 
@@ -24,12 +25,15 @@ import { client, queries } from "./api.ts";
 import { Footer, Header } from "./document.tsx";
 import {
   ArrowIcon,
+  CardIcon,
   CheckIcon,
   CopyIcon,
   CrownIcon,
+  FlagIcon,
   LeaveIcon,
   PauseIcon,
   PlayIcon,
+  SettingsIcon,
 } from "./icons.tsx";
 import { Settings } from "./settings.tsx";
 
@@ -280,16 +284,40 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
     if (typeof given === "string") submit(given);
   };
 
+  const settingsSheet = (className: string, trigger: ReactNode) => (
+    <Settings
+      game={game}
+      topics={topics}
+      readOnly={!lobby || !meP?.host}
+      note={!meP?.host ? t.settingsHostOnly : lobby ? t.settingsBeforeGame : t.settingsLocked}
+      className={className}
+      onSettings={(body) => settings.mutate({ params, body })}
+      onDeck={(body) => deck.mutate({ params, body })}
+    >
+      {trigger}
+    </Settings>
+  );
+
+  const rounds = Math.min(game.deck.rounds ?? game.matching, game.matching);
+  const status = !lobby && (
+    <div className="status">
+      {settingsSheet("pill", <SettingsIcon />)}
+      <span className="pill tabular-nums" title={t.rounds}>
+        <CardIcon />
+        {game.roundNumber}/{rounds}
+      </span>
+      {game.targetScore > 0 && (
+        <span className="pill tabular-nums" title={t.targetScore}>
+          <FlagIcon />
+          {game.targetScore}
+        </span>
+      )}
+    </div>
+  );
+
   const lobbyCentre = meP && (
     <>
-      {meP.host && (
-        <Settings
-          game={game}
-          topics={topics}
-          onSettings={(body) => settings.mutate({ params, body })}
-          onDeck={(body) => deck.mutate({ params, body })}
-        />
-      )}
+      {settingsSheet("pill h-11 px-3.5", <SettingsIcon />)}
       <button
         type="button"
         className="toggle"
@@ -463,10 +491,10 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
 
   return (
     <div className="shell">
-      <Header>
+      <Header start={status} className="game-header">
         <button
           type="button"
-          className="pill tracking-[0.14em]"
+          className="pill code-pill tracking-[0.14em]"
           onClick={copyInvite}
           aria-label={t.copyInvite}
         >
@@ -490,7 +518,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
       </Header>
 
       <main className="grid flex-1 content-start gap-2.5">
-        <div className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-0.5 pt-1 pb-1.5 md:justify-center">
+        <div className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-0.5 pt-1 pb-1.5 min-[721px]:justify-center">
           {game.players.map((p) => (
             <div
               key={p.id}
