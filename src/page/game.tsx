@@ -212,7 +212,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
   });
   const settings = useMutation({
     ...queries.games.settings.mutationOptions(),
-    onMutate: ({ body }) => optimistic((g) => ({ ...g, turnSeconds: body.turnSeconds })),
+    onMutate: ({ body }) => optimistic((g) => ({ ...g, ...body })),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
@@ -286,7 +286,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
         <Settings
           game={game}
           topics={topics}
-          onTurnSeconds={(turnSeconds) => settings.mutate({ params, body: { turnSeconds } })}
+          onSettings={(body) => settings.mutate({ params, body })}
           onDeck={(body) => deck.mutate({ params, body })}
         />
       )}

@@ -13,7 +13,7 @@ import {
   subscribe,
 } from "../game/rooms.ts";
 import * as rules from "../game/rules.ts";
-import { deck, gameCode, turnSeconds } from "../schemas.ts";
+import { deck, gameCode, settings } from "../schemas.ts";
 import { base } from "./base.ts";
 
 const PLAYER_COOKIE = "player";
@@ -120,10 +120,8 @@ export const gameRoutes = {
     .handler((input) => play(input, (g, me) => rules.setReady(g, me, input.body.ready))),
   settings: game
     .post("/settings")
-    .body(z.object({ turnSeconds }))
-    .handler((input) =>
-      play(input, (g, me) => rules.setTurnSeconds(g, me, input.body.turnSeconds)),
-    ),
+    .body(settings.partial())
+    .handler((input) => play(input, (g, me) => rules.setSettings(g, me, input.body))),
   deck: game
     .post("/deck")
     .body(deck)

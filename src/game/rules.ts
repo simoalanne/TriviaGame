@@ -1,4 +1,4 @@
-import type { CardInput, Deck } from "../schemas.ts";
+import type { CardInput, Deck, Settings } from "../schemas.ts";
 
 const MAX_PLAYERS = 4;
 export const anyCard: Deck = { tags: [], difficulties: [], rounds: null };
@@ -42,6 +42,7 @@ export type Game = {
   turn: string | null;
   opened: number | null;
   turnSeconds: number;
+  targetScore: number;
   deadline: number | null;
   pausedLeft: number | null;
   deck: Deck;
@@ -130,6 +131,7 @@ export function createGame(code: string, hostName: string, matching: number) {
     turn: null,
     opened: null,
     turnSeconds: 20,
+    targetScore: 0,
     deadline: null,
     pausedLeft: null,
     deck: anyCard,
@@ -157,10 +159,10 @@ export function setReady(game: Game, id: string, ready: boolean) {
   player(game, id).ready = ready;
 }
 
-export function setTurnSeconds(game: Game, id: string, seconds: number) {
+export function setSettings(game: Game, id: string, change: Partial<Settings>) {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  game.turnSeconds = seconds;
+  Object.assign(game, change);
 }
 
 export function setDeck(game: Game, id: string, deck: Deck, matching: number) {
@@ -290,7 +292,8 @@ export function nextRound(game: Game, round: Round | null, now: number) {
 export function expire(game: Game, now: number): "changed" | "deal" | null {
   if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
   if (game.phase === "roundOver") {
-    if (game.roundNumber !== game.deck.rounds) return "deal";
+    const reached = game.targetScore && game.players.some((p) => p.total >= game.targetScore);
+    if (game.roundNumber !== game.deck.rounds && !reached) return "deal";
     nextRound(game, null, now);
     return "changed";
   }
@@ -315,6 +318,7 @@ export function view(game: Game) {
     turn: game.turn,
     opened: game.opened,
     turnSeconds: game.turnSeconds,
+    targetScore: game.targetScore,
     deadline: game.deadline,
     pausedLeft: game.pausedLeft,
     deck: game.deck,

@@ -180,6 +180,27 @@ describe("deadlines", () => {
     expect(game.phase).toBe("finished");
   });
 
+  test("reaching the target score ends the game once the round is over", () => {
+    const { game, ids } = playing();
+    game.targetScore = 2;
+    answer(game, ids[0], 0, "A0", 1);
+    answer(game, ids[1], 1, "A1", 2);
+    answer(game, ids[0], 2, "A2", 3);
+    expect(game.phase).toBe("roundOver");
+    expect(expire(game, 3 + ROUND_PAUSE_MS)).toBe("changed");
+    expect(game.phase).toBe("finished");
+  });
+
+  test("points not yet banked do not reach the target", () => {
+    const { game, ids } = playing(["Ann", "Ben"], 4);
+    game.targetScore = 2;
+    answer(game, ids[0], 0, "A0", 1);
+    answer(game, ids[1], 1, "A1", 2);
+    answer(game, ids[0], 2, "A2", 3);
+    expect(game.phase).toBe("playing");
+    expect(expire(game, 4)).toBeNull();
+  });
+
   test("the first turn gets the same time as every other turn", () => {
     const { game } = playing();
     expect(game.deadline).toBe(game.turnSeconds * 1000);

@@ -97,15 +97,16 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
 type SettingsProps = {
   game: GameView;
   topics: string[];
-  onTurnSeconds: (turnSeconds: number) => void;
+  onSettings: (change: { turnSeconds?: number; targetScore?: number }) => void;
   onDeck: (deck: Deck) => void;
 };
 
-export function Settings({ game, topics, onTurnSeconds, onDeck }: SettingsProps) {
+export function Settings({ game, topics, onSettings, onDeck }: SettingsProps) {
   const t = useMessages();
   const { deck, matching } = game;
   const setDeck = (change: Partial<Deck>) => onDeck({ ...deck, ...change });
   const seconds = (value: number) => (value ? `${value}s` : t.off);
+  const points = (value: number) => (value ? String(value) : t.off);
 
   return (
     <Sheet label={t.settings}>
@@ -121,7 +122,21 @@ export function Settings({ game, topics, onTurnSeconds, onDeck }: SettingsProps)
           label: seconds(value),
           pressed: game.turnSeconds === value,
         }))}
-        onCommit={onTurnSeconds}
+        onCommit={(turnSeconds) => onSettings({ turnSeconds })}
+      />
+      <Slider
+        label={t.targetScore}
+        value={game.targetScore}
+        min={0}
+        max={100}
+        step={5}
+        format={points}
+        suggested={[0, 10, 20, 30].map((value) => ({
+          value,
+          label: points(value),
+          pressed: game.targetScore === value,
+        }))}
+        onCommit={(targetScore) => onSettings({ targetScore })}
       />
       <Slider
         label={t.rounds}
