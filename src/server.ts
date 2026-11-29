@@ -15,7 +15,11 @@ const app = createApp(
         if (!(error instanceof RouteError && error.status < 500)) console.error(error);
       }),
     ],
-    context: (request) => ({ owner: isOwner(request.headers.get("authorization")), request }),
+    context: (request) => ({
+      owner: isOwner(request.headers.get("authorization")),
+      via: "api" as const,
+      request,
+    }),
     sse: { keepAlive: 20_000, initialComment: true },
   },
 );

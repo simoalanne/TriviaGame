@@ -4,7 +4,8 @@ import { cardInput } from "../src/schemas.ts";
 import seed from "./seed.json";
 
 const rows = seed.map(({ difficulty, tags, data }) => ({
-  card: cardInput.parse({ difficulty, tags, ...data }),
+  card: cardInput.parse({ language: "fi", difficulty, tags, ...data }),
+  source: "seed" as const,
 }));
 
 await db.delete(cards);

@@ -6,6 +6,8 @@ import type { CardInput } from "../schemas.ts";
 export const cards = snakeCase.table("cards", {
   id: serial().primaryKey(),
   card: jsonb().$type<CardInput>().notNull(),
+  source: text({ enum: ["seed", "api", "mcp"] }).notNull(),
+  createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp({ withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())

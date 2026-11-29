@@ -1,16 +1,23 @@
 import * as z from "zod";
 
+import { locales } from "./i18n/locale.ts";
+
 const text = (max: number) => z.string().trim().min(1).max(max);
 const unique = (items: string[]) =>
   new Set(items.map((item) => item.toLowerCase())).size === items.length;
 
-// TODO: Cards carry no language. Add localization metadata (at least the card's language) so
-// games can be played in one language and cards can later have translations.
+// TODO: Let games filter cards by language, and let cards carry translations.
 const difficulty = z.enum(["EASY", "MEDIUM", "HARD"]);
 
 export const cardInput = z
   .object({
     prompt: text(100),
+    language: z.enum(locales).describe("The language the card is written in"),
+    collection: text(60)
+      .optional()
+      .describe(
+        "Optional free-text label grouping cards written together, like a session or theme",
+      ),
     difficulty,
     tags: z.array(text(30)).max(5).refine(unique, "Tags must be unique").default([]),
     answerMode: z.enum(["TEXT", "CHOICES"]),

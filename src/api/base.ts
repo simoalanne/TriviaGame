@@ -16,8 +16,10 @@ declare module "@rest-rpc/server" {
   }
 }
 
+export type Via = "api" | "mcp";
+
 export const root = route
-  .$context<{ owner: boolean }>()
+  .$context<{ owner: boolean; via: Via }>()
   .error("UNAUTHORIZED", { status: 401 })
   .use(({ route, context, errors, next }) => {
     if (route.meta?.access === "owner" && !context.owner) throw errors.UNAUTHORIZED();

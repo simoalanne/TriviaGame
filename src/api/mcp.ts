@@ -22,7 +22,7 @@ const mcp = createMcpHandler(({ requestInfo }) => {
         inputSchema: fromJsonSchema<Record<string, unknown>>(inputSchema),
         ...(outputSchema && { outputSchema: fromJsonSchema(outputSchema) }),
       },
-      (args) => call(args, { context: { owner } }),
+      (args) => call(args, { context: { owner, via: "mcp" } }),
     );
   }
   return server;

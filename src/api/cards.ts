@@ -4,6 +4,7 @@ import * as z from "zod";
 
 import { db } from "../db/index.ts";
 import { cards } from "../db/schema.ts";
+import { locales } from "../i18n/locale.ts";
 import { cardInput } from "../schemas.ts";
 import { base } from "./base.ts";
 
@@ -13,6 +14,8 @@ const id = z.object({ id: z.coerce.number<number>().int() });
 
 const toCard = (row: typeof cards.$inferSelect) => ({
   id: row.id,
+  source: row.source,
+  createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
   ...row.card,
 });
@@ -32,6 +35,12 @@ export const cardRoutes = {
       z.object({
         q: z.string().optional().describe("Words to find in prompts, entries, answers and tags"),
         tag: z.string().optional().describe("Only cards with this tag"),
+        language: z.enum(locales).optional().describe("Only cards in this language"),
+        collection: z.string().optional().describe("Only cards in this collection"),
+        source: z
+          .enum(["seed", "api", "mcp"])
+          .optional()
+          .describe("Only cards written by the seed script, the API, or an agent over MCP"),
       }),
     )
     .openAPI({ summary: "List or search question cards, most recently updated first" })
@@ -45,6 +54,11 @@ export const cardRoutes = {
               sql`true`,
               query.q ? sql`${cards.card}::text ilike ${`%${query.q}%`}` : undefined,
               query.tag ? sql`${cards.card}->'tags' ? ${query.tag}` : undefined,
+              query.language ? sql`${cards.card}->>'language' = ${query.language}` : undefined,
+              query.collection
+                ? sql`${cards.card}->>'collection' = ${query.collection}`
+                : undefined,
+              query.source ? eq(cards.source, query.source) : undefined,
             ].filter((part) => part !== undefined),
             sql` and `,
           ),
@@ -68,8 +82,8 @@ export const cardRoutes = {
       summary:
         "Create a question card: a prompt and 6–10 entries, each with an answer. CHOICES cards also list the choices players pick from.",
     })
-    .handler(async ({ body }) =>
-      found((await db.insert(cards).values({ card: body }).returning())[0]),
+    .handler(async ({ body, context }) =>
+      found((await db.insert(cards).values({ card: body, source: context.via }).returning())[0]),
     ),
   update: owner
     .put("/cards/:id")

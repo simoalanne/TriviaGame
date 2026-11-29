@@ -7,6 +7,7 @@ const entries = (answers: string[]) =>
 
 const card = (overrides: object) => ({
   prompt: "Prompt",
+  language: "fi",
   difficulty: "MEDIUM",
   answerMode: "CHOICES",
   ...overrides,
