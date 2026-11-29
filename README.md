@@ -21,6 +21,6 @@ Manage the cards with an agent over MCP:
 claude mcp add --transport http trivia http://localhost:3000/mcp --header "Authorization: Bearer $OWNER_TOKEN"
 ```
 
-The seed cards are in Finnish, since the author is Finnish; the site itself is in English. Making localization first class, for both cards and the site, is a TODO.
+The site is in English and Finnish (`/en`, `/fi`; `/` picks one from the browser). The seed cards are in Finnish, since the author is Finnish; cards carry no language yet, and making that first class is a TODO.
 
 The API is described at `/api/openapi.json`. Reading cards and playing are public; writing cards needs the owner token.

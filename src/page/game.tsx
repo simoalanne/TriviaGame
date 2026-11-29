@@ -18,6 +18,8 @@ import {
 
 import { Board, initial, seatColor, Token } from "../board/board.tsx";
 import type { GameView } from "../game/rules.ts";
+import type { Messages } from "../i18n/locale.ts";
+import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
 import { Footer, Header } from "./document.tsx";
 import {
@@ -38,18 +40,11 @@ export type GameProps = { code: string; me: string; snapshot: Snapshot };
 
 const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
-const rejections: Record<string, string> = {
-  NOT_READY: "Everyone needs to be ready first.",
-  NO_CARDS: "There are no cards to play.",
-  TOKEN_TAKEN: "That one is already answered.",
-  PAUSED: "The game is paused.",
-};
-
-function describe(error: unknown) {
+function describe(error: unknown, t: Messages) {
   if (isDefinedError(error, client.games) && error.code === "ACTION_REJECTED") {
-    return rejections[error.data.reason] ?? "That move isn't allowed right now.";
+    return t.rejections[error.data.reason as keyof Messages["rejections"]] ?? t.moveNotAllowed;
   }
-  return "Couldn't reach the game. Try again.";
+  return t.unreachable;
 }
 
 export function GameRoot(props: GameProps) {
@@ -141,6 +136,8 @@ function useTimerRing(game: GameView | null, offset: number) {
 }
 
 function GameApp({ code, me, snapshot }: GameProps) {
+  const t = useMessages();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const key = ["game", code];
   const server =
@@ -169,7 +166,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
     return () => clearTimeout(timer);
   }, [confirmLeave]);
 
-  const onError = (error: unknown) => show(describe(error));
+  const onError = (error: unknown) => show(describe(error, t));
   const optimistic = (apply: (game: GameView) => GameView) => {
     const id = (patchIds += 1);
     setPatches((current) => [...current, { id, apply, until: Number.MAX_SAFE_INTEGER }]);
@@ -249,8 +246,8 @@ function GameApp({ code, me, snapshot }: GameProps) {
 
   const copyInvite = () => {
     navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
-      () => show("Invite link copied"),
-      () => show(`Invite link: ${location.origin}/g/${code}`),
+      () => show(t.inviteCopied),
+      () => show(`${t.inviteLink}: ${location.origin}/g/${code}`),
     );
   };
 
@@ -268,7 +265,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
   const centre =
     game.phase === "finished" ? (
       <>
-        <p className="prompt">Final scores</p>
+        <p className="prompt">{t.finalScores}</p>
         <ol className="grid gap-1 text-sm font-semibold">
           {[...game.players]
             .sort((a, b) => b.total - a.total)
@@ -310,13 +307,13 @@ function GameApp({ code, me, snapshot }: GameProps) {
                 enterKeyHint="send"
                 className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
                 autoComplete="off"
-                aria-label="Answer"
+                aria-label={t.answer}
                 maxLength={60}
                 ref={(input) => input?.focus()}
               />
               <button
                 className="grid place-items-center rounded-full bg-ink px-3 text-board max-[720px]:hidden"
-                aria-label="Answer"
+                aria-label={t.answer}
               >
                 <ArrowIcon />
               </button>
@@ -325,7 +322,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
         )}
       </>
     ) : (
-      <p className="prompt">No cards yet</p>
+      <p className="prompt">{t.noCards}</p>
     );
 
   const timer = (
@@ -339,7 +336,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
         <button
           type="button"
           className="pause"
-          aria-label={paused ? "Resume timer" : "Pause timer"}
+          aria-label={paused ? t.resumeTimer : t.pauseTimer}
           onClick={() => pause.mutate({ params, body: { paused: !paused } })}
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
@@ -350,20 +347,20 @@ function GameApp({ code, me, snapshot }: GameProps) {
 
   return (
     <div className="shell">
-      <Header>
+      <Header path={`/g/${code}`}>
         <button
           type="button"
           className="pill tracking-[0.14em]"
           onClick={copyInvite}
-          aria-label="Copy invite link"
+          aria-label={t.copyInvite}
         >
           {code}
           <CopyIcon />
         </button>
-        <form method="post" action="/play/leave">
+        <form method="post" action={`/${locale}/play/leave`}>
           <button
             className={cls("pill leave", confirmLeave && "confirm")}
-            aria-label="Leave game"
+            aria-label={t.leaveGame}
             onClick={(event) => {
               if (confirmLeave) return;
               event.preventDefault();
@@ -371,7 +368,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
             }}
           >
             <LeaveIcon />
-            <span className="label">Leave</span>
+            <span className="label">{t.leave}</span>
           </button>
         </form>
       </Header>
@@ -450,7 +447,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
           {lobby && meP && (
             <>
               {meP.host && (
-                <fieldset className="seg" aria-label="Turn timer">
+                <fieldset className="seg" aria-label={t.turnTimer}>
                   <ClockIcon />
                   {([0, 20, 40, 60] as const).map((seconds) => (
                     <button
@@ -459,7 +456,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
                       aria-pressed={game.turnSeconds === seconds}
                       onClick={() => settings.mutate({ params, body: { turnSeconds: seconds } })}
                     >
-                      {seconds ? `${seconds}s` : "Off"}
+                      {seconds ? `${seconds}s` : t.off}
                     </button>
                   ))}
                 </fieldset>
@@ -473,7 +470,7 @@ function GameApp({ code, me, snapshot }: GameProps) {
                 <span className="box">
                   <CheckIcon />
                 </span>
-                Ready
+                {t.ready}
               </button>
               {meP.host ? (
                 <button
@@ -482,11 +479,15 @@ function GameApp({ code, me, snapshot }: GameProps) {
                   disabled={!allReady || !card || start.isPending}
                   onClick={() => start.mutate({ params })}
                 >
-                  Start
+                  {t.start}
                 </button>
               ) : (
                 allReady &&
-                host && <span className="text-sm text-muted">{host.name} starts the game</span>
+                host && (
+                  <span className="text-sm text-muted">
+                    {host.name} {t.startsTheGame}
+                  </span>
+                )
               )}
             </>
           )}
@@ -497,12 +498,12 @@ function GameApp({ code, me, snapshot }: GameProps) {
               disabled={bank.isPending}
               onClick={() => bank.mutate({ params })}
             >
-              {meP.points ? `Bank +${meP.points}` : "Pass"}
+              {meP.points ? `${t.bank} +${meP.points}` : t.pass}
             </button>
           )}
           {game.phase === "finished" && (
-            <form method="post" action="/play/leave">
-              <button className="btn bg-board text-ink">Back to start</button>
+            <form method="post" action={`/${locale}/play/leave`}>
+              <button className="btn bg-board text-ink">{t.backToStart}</button>
             </form>
           )}
         </div>

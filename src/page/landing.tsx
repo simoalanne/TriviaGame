@@ -1,14 +1,6 @@
 import { DemoBoard } from "../board/board.tsx";
+import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { Footer, Header } from "./document.tsx";
-
-const errors: Record<string, string> = {
-  NAME: "Add your name first.",
-  CODE: "Game codes are 6 letters and digits, like K7QX2M.",
-  NAME_TAKEN: "Someone in that game already has that name.",
-  GAME_FULL: "That game already has 4 players.",
-  GAME_FINISHED: "That game has finished.",
-  GAME_NOT_FOUND: "There's no game with that code.",
-};
 
 export function Landing({
   error,
@@ -21,29 +13,31 @@ export function Landing({
   code?: string;
   invite?: string;
 }) {
-  const message = error ? (errors[error] ?? "Something went wrong. Try again.") : null;
+  const t = useMessages();
+  const locale = useLocale();
+  const message = error
+    ? (t.joinErrors[error as keyof typeof t.joinErrors] ?? t.somethingWrong)
+    : null;
   return (
     <div className="shell">
-      <Header />
+      <Header path={invite && `/g/${invite}`} />
       <main className="grid flex-1 grid-cols-1 content-start items-center gap-6 pt-[2vh] [grid-template-areas:'title''play''demo''rules'] md:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] md:content-center md:gap-x-12 md:pt-[3vh] md:[grid-template-areas:'title_play''demo_play''rules_play']">
         <div className="[grid-area:title]">
           <h1 className="font-display text-[clamp(48px,8vw,96px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
-            {invite ? `Join ${invite}` : "Ringside"}
+            {invite ? `${t.join} ${invite}` : "Ringside"}
           </h1>
-          <p className="mt-3 text-[17px] text-muted">
-            Trivia around one board, for 2 to 4 players.
-          </p>
+          <p className="mt-3 text-[17px] text-muted">{t.description}</p>
         </div>
         <form method="post" className="panel [grid-area:play]">
           <label className="grid gap-1.5">
-            <span className="text-xs font-semibold text-ink/60">Your name</span>
+            <span className="text-xs font-semibold text-ink/60">{t.yourName}</span>
             <input
               className="input"
               name="name"
               defaultValue={name}
               maxLength={20}
               autoComplete="name"
-              placeholder="Name"
+              placeholder={t.name}
               required
             />
           </label>
@@ -51,17 +45,17 @@ export function Landing({
             <>
               <input type="hidden" name="code" value={invite} />
               <input type="hidden" name="invite" value="1" />
-              <button className="btn bg-ink text-board" formAction="/play/join">
-                Join game
+              <button className="btn bg-ink text-board" formAction={`/${locale}/play/join`}>
+                {t.joinGame}
               </button>
             </>
           ) : (
             <>
-              <button className="btn bg-ink text-board" formAction="/play/new">
-                Host a game
+              <button className="btn bg-ink text-board" formAction={`/${locale}/play/new`}>
+                {t.hostGame}
               </button>
               <div className="flex items-center gap-2.5 text-xs font-semibold text-ink/40 before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">
-                or join one
+                {t.orJoin}
               </div>
               <div className="flex gap-2">
                 <input
@@ -69,11 +63,11 @@ export function Landing({
                   name="code"
                   defaultValue={code}
                   maxLength={6}
-                  placeholder="Code"
-                  aria-label="Game code"
+                  placeholder={t.code}
+                  aria-label={t.gameCode}
                 />
-                <button className="btn bg-ink text-board" formAction="/play/join">
-                  Join
+                <button className="btn bg-ink text-board" formAction={`/${locale}/play/join`}>
+                  {t.join}
                 </button>
               </div>
             </>
@@ -85,13 +79,13 @@ export function Landing({
         </div>
         <div className="flex flex-wrap gap-4.5 [grid-area:rules]">
           <Rule chip="+1" className="bg-right text-white">
-            right answer
+            {t.ruleRight}
           </Rule>
           <Rule chip="0" className="bg-wrong text-white">
-            wrong wipes the round
+            {t.ruleWrong}
           </Rule>
-          <Rule chip="Bank" className="bg-board text-ink">
-            keep it, sit out
+          <Rule chip={t.bank} className="bg-board text-ink">
+            {t.ruleBank}
           </Rule>
         </div>
       </main>
@@ -122,14 +116,15 @@ function Rule({
 }
 
 export function NotFound() {
+  const t = useMessages();
   return (
     <div className="shell">
       <Header />
       <main className="grid flex-1 place-content-center gap-4 text-center">
-        <h1 className="font-display text-4xl font-extrabold">No game here</h1>
-        <p className="text-muted">The game ended or the code is wrong.</p>
-        <a href="/" className="btn justify-self-center bg-board text-ink">
-          Start over
+        <h1 className="font-display text-4xl font-extrabold">{t.noGameHere}</h1>
+        <p className="text-muted">{t.noGameReason}</p>
+        <a href={`/${useLocale()}`} className="btn justify-self-center bg-board text-ink">
+          {t.startOver}
         </a>
       </main>
     </div>

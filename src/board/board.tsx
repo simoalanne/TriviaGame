@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import type { GameView } from "../game/rules.ts";
+import { useMessages } from "../i18n/use-messages.ts";
 
 type Card = NonNullable<GameView["card"]>;
 export type TokenView = Card["tokens"][number];
@@ -117,33 +118,35 @@ export function Board({
   );
 }
 
-const demo = {
-  prompt: "Name the capital",
-  tokens: [
-    ["Finland", "Helsinki", "right", 1],
-    ["Japan", "Tokyo", "right", 2],
-    ["Kenya", "Nairobi", "wrong", 3],
-    ["Canada", "Ottawa", "right", 1],
-    ["Peru", "Lima", "missed", null],
-    ["Brazil", "Brasília", "right", 2],
-  ] as const,
-};
+const demoResults = [
+  ["right", 1],
+  ["right", 2],
+  ["wrong", 3],
+  ["right", 1],
+  ["missed", null],
+  ["right", 2],
+] as const;
 
-const demoPlayers = ["You", "Aino", "Mateo", "Priya"].map((name, seat) => ({ name, seat }));
+const demoPlayers = ["Aino", "Mateo", "Priya"];
 
 export function DemoBoard() {
+  const t = useMessages();
+  const players = [t.demo.you, ...demoPlayers].map((name, seat) => ({ name, seat }));
   return (
-    <Board className="demo" centre={<p className="prompt">{demo.prompt}</p>}>
-      {demo.tokens.map(([text, answer, result, seat], index) => (
-        <Token
-          key={text}
-          token={{ text, answer, result, by: null }}
-          index={index}
-          count={demo.tokens.length}
-          by={seat === null ? null : demoPlayers[seat]}
-          disabled
-        />
-      ))}
+    <Board className="demo" centre={<p className="prompt">{t.demo.prompt}</p>}>
+      {t.demo.tokens.map(([text = "", answer = ""], index) => {
+        const [result, seat] = demoResults[index] ?? ["missed", null];
+        return (
+          <Token
+            key={text}
+            token={{ text, answer, result, by: null }}
+            index={index}
+            count={t.demo.tokens.length}
+            by={seat === null ? null : players[seat]}
+            disabled
+          />
+        );
+      })}
     </Board>
   );
 }
