@@ -675,6 +675,7 @@
     border-radius: 22px;
     background: var(--color-table);
     color: var(--color-text);
+    text-align: start;
     box-shadow: 0 24px 48px rgb(0 0 0 / 45%);
   }
 
