@@ -463,7 +463,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
 
   return (
     <div className="shell">
-      <Header path={`/g/${code}`}>
+      <Header>
         <button
           type="button"
           className="pill tracking-[0.14em]"

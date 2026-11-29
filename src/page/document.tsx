@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { LocaleSwitcher } from "../i18n/locale-switcher.tsx";
 import { messages, type Locale } from "../i18n/locale.ts";
-import { LocaleContext, useLocale, useMessages } from "../i18n/use-messages.ts";
+import { LocaleContext, useMessages } from "../i18n/use-messages.ts";
 import type { Assets } from "./assets.ts";
 
 export const appName = "Trivia";
@@ -59,11 +59,7 @@ export function Document({
 
 export function Header({ path, children }: { path?: string; children?: ReactNode }) {
   return (
-    <header className="flex min-h-9 items-center gap-2.5">
-      <a href={`/${useLocale()}`} className="font-display text-xl font-extrabold tracking-tight">
-        {appName}
-      </a>
-      <div className="flex-1" />
+    <header className="flex min-h-9 items-center justify-end gap-2.5">
       <LocaleSwitcher path={path} />
       {children}
     </header>

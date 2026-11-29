@@ -114,19 +114,3 @@ function Rule({
     </span>
   );
 }
-
-export function NotFound() {
-  const t = useMessages();
-  return (
-    <div className="shell">
-      <Header />
-      <main className="grid flex-1 place-content-center gap-4 text-center">
-        <h1 className="font-display text-4xl font-extrabold">{t.noGameHere}</h1>
-        <p className="text-muted">{t.noGameReason}</p>
-        <a href={`/${useLocale()}`} className="btn justify-self-center bg-board text-ink">
-          {t.startOver}
-        </a>
-      </main>
-    </div>
-  );
-}

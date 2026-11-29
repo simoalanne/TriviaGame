@@ -16,10 +16,6 @@
     "ruleRight": "right answer",
     "ruleWrong": "wrong wipes the round",
     "ruleBank": "keep it, sit out",
-    "noGame": "No game",
-    "noGameHere": "No game here",
-    "noGameReason": "The game ended or the code is wrong.",
-    "startOver": "Start over",
     "joinErrors": {
       "NAME": "Add your name first.",
       "CODE": "Game codes are 6 letters and digits, like K7QX2M.",
@@ -102,10 +98,6 @@
     "ruleRight": "oikea vastaus",
     "ruleWrong": "väärä nollaa kierroksen",
     "ruleBank": "pidä pisteet, jää sivuun",
-    "noGame": "Ei peliä",
-    "noGameHere": "Täällä ei ole peliä",
-    "noGameReason": "Peli on päättynyt tai koodi on väärä.",
-    "startOver": "Aloita alusta",
     "joinErrors": {
       "NAME": "Lisää ensin nimesi.",
       "CODE": "Pelikoodissa on 6 kirjainta tai numeroa, esim. K7QX2M.",
