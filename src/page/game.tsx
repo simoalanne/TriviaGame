@@ -299,22 +299,29 @@ function GameApp({ code, me, snapshot }: GameProps) {
           </div>
         )}
         {armed && !card.choices && (
-          <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
-            <input
-              name="answer"
-              className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
-              autoComplete="off"
-              aria-label="Answer"
-              maxLength={60}
-              ref={(input) => input?.focus()}
-            />
-            <button
-              className="grid place-items-center rounded-full bg-ink px-3 text-board"
-              aria-label="Answer"
-            >
-              <ArrowIcon />
-            </button>
-          </form>
+          <>
+            <p className="-mt-1 hidden text-[13px] leading-tight font-semibold text-ink/70 max-[720px]:block">
+              {card.tokens[game.opened ?? 0]?.text}
+            </p>
+            <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
+              <input
+                name="answer"
+                size={1}
+                enterKeyHint="send"
+                className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
+                autoComplete="off"
+                aria-label="Answer"
+                maxLength={60}
+                ref={(input) => input?.focus()}
+              />
+              <button
+                className="grid place-items-center rounded-full bg-ink px-3 text-board max-[720px]:hidden"
+                aria-label="Answer"
+              >
+                <ArrowIcon />
+              </button>
+            </form>
+          </>
         )}
       </>
     ) : (
