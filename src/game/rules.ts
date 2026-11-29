@@ -119,19 +119,14 @@ const newPlayer = (game: Game, name: string, host: boolean): Player => ({
   out: false,
 });
 
-export function createGame(
-  code: string,
-  hostName: string,
-  firstRound: Round | null,
-  matching: number,
-) {
+export function createGame(code: string, hostName: string, matching: number) {
   const game: Game = {
     code,
     phase: "lobby",
     players: [],
-    round: firstRound,
+    round: null,
     roundNumber: 1,
-    played: firstRound ? [firstRound.cardId] : [],
+    played: [],
     turn: null,
     opened: null,
     turnSeconds: 20,
@@ -168,21 +163,10 @@ export function setTurnSeconds(game: Game, id: string, seconds: number) {
   game.turnSeconds = seconds;
 }
 
-export function setDeck(
-  game: Game,
-  id: string,
-  deck: Deck,
-  firstRound: Round | null,
-  matching: number,
-) {
+export function setDeck(game: Game, id: string, deck: Deck, matching: number) {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  Object.assign(game, {
-    deck,
-    matching,
-    round: firstRound,
-    played: firstRound ? [firstRound.cardId] : [],
-  });
+  Object.assign(game, { deck, matching });
 }
 
 const armTurn = (game: Game, now: number) => {
@@ -191,11 +175,13 @@ const armTurn = (game: Game, now: number) => {
   game.deadline = game.turnSeconds ? now + game.turnSeconds * 1000 : null;
 };
 
-export function start(game: Game, id: string, now: number) {
+export function start(game: Game, id: string, firstRound: Round | null, now: number) {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
   if (!game.players.every((p) => p.ready)) throw new Rejected("NOT_READY");
-  if (!game.round) throw new Rejected("NO_CARDS");
+  if (!firstRound) throw new Rejected("NO_CARDS");
+  game.round = firstRound;
+  game.played = [firstRound.cardId];
   game.phase = "playing";
   game.turn = game.players[0]?.id ?? null;
   armTurn(game, now);

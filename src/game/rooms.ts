@@ -42,12 +42,12 @@ export async function drawRound(tx: Db | Tx, played: number[], deck: Deck) {
   return row ? toRound(row.id, row.card) : null;
 }
 
-export async function deal(tx: Db | Tx, deck: Deck) {
-  const [counted] = await tx
+export async function countCards(tx: Db | Tx, deck: Deck) {
+  const [row] = await tx
     .select({ matching: count() })
     .from(cards)
     .where(and(...inDeck(deck)));
-  return { round: await drawRound(tx, [], deck), matching: counted?.matching ?? 0 };
+  return row?.matching ?? 0;
 }
 
 export async function topics(limit = 12) {
@@ -69,9 +69,9 @@ const newCode = () =>
 
 export async function create(hostName: string) {
   await db.delete(games).where(lt(games.updatedAt, new Date(Date.now() - STALE_AFTER_MS)));
-  const { round, matching } = await deal(db, anyCard);
+  const matching = await countCards(db, anyCard);
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { game, playerId } = createGame(newCode(), hostName, round, matching);
+    const { game, playerId } = createGame(newCode(), hostName, matching);
     const inserted = await db
       .insert(games)
       .values({ code: game.code, state: game })

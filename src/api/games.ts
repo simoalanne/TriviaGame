@@ -4,7 +4,7 @@ import * as z from "zod";
 import {
   act,
   ActionRejected,
-  deal,
+  countCards,
   drawRound,
   GameNotFound,
   load,
@@ -130,13 +130,15 @@ export const gameRoutes = {
     .handler(({ params, context, body }) =>
       act(params.code, async (g, _, tx) => {
         const me = requirePlayer(g, context.player);
-        const { round, matching } = await deal(tx, body);
-        rules.setDeck(g, me, body, round, matching);
+        rules.setDeck(g, me, body, await countCards(tx, body));
       }),
     ),
-  start: game
-    .post("/start")
-    .handler((input) => play(input, (g, me, now) => rules.start(g, me, now))),
+  start: game.post("/start").handler(({ params, context }) =>
+    act(params.code, async (g, now, tx) => {
+      const me = requirePlayer(g, context.player);
+      rules.start(g, me, await drawRound(tx, [], g.deck), now);
+    }),
+  ),
   open: game
     .post("/open")
     .body(z.object({ index: z.int().nullable() }))

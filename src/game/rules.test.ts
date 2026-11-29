@@ -35,10 +35,10 @@ const round = (id = 1, size = 3): Round => ({
 });
 
 function playing(names = ["Ann", "Ben"], size = 3) {
-  const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", round(1, size), 1);
+  const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", 1);
   const ids = [playerId, ...names.slice(1).map((name) => join(game, name))];
   for (const id of ids) setReady(game, id, true);
-  start(game, playerId, 0);
+  start(game, playerId, round(1, size), 0);
   return { game, ids: ids as [string, string, ...string[]] };
 }
 
@@ -57,7 +57,7 @@ const turnName = (game: Game) => game.players.find((p) => p.id === game.turn)?.n
 
 describe("lobby", () => {
   test("names are unique and games hold four players", () => {
-    const { game } = createGame("ABCDEF", "Ann", round(), 1);
+    const { game } = createGame("ABCDEF", "Ann", 1);
     rejects(() => join(game, "ann"), "NAME_TAKEN");
     join(game, "Ben");
     join(game, "Cid");
@@ -67,13 +67,14 @@ describe("lobby", () => {
   });
 
   test("only the host starts, once everyone is ready", () => {
-    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 1);
+    const { game, playerId } = createGame("ABCDEF", "Ann", 1);
     const ben = join(game, "Ben");
     setReady(game, playerId, true);
-    rejects(() => start(game, ben, 0), "HOST_ONLY");
-    rejects(() => start(game, playerId, 0), "NOT_READY");
+    rejects(() => start(game, ben, round(), 0), "HOST_ONLY");
+    rejects(() => start(game, playerId, round(), 0), "NOT_READY");
     setReady(game, ben, true);
-    start(game, playerId, 0);
+    rejects(() => start(game, playerId, null, 0), "NO_CARDS");
+    start(game, playerId, round(), 0);
     expect(game.phase).toBe("playing");
     expect(game.turn).toBe(playerId);
   });
@@ -164,16 +165,13 @@ describe("deadlines", () => {
   });
 
   test("the game finishes after the host's number of rounds", () => {
-    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 30);
+    const { game, playerId } = createGame("ABCDEF", "Ann", 30);
     const ben = join(game, "Ben");
-    rejects(
-      () => setDeck(game, ben, { tags: [], difficulties: [], rounds: 5 }, round(), 9),
-      "HOST_ONLY",
-    );
-    setDeck(game, playerId, { tags: ["Art"], difficulties: ["HARD"], rounds: 5 }, round(7), 9);
-    expect(game.played).toEqual([7]);
+    rejects(() => setDeck(game, ben, { tags: [], difficulties: [], rounds: 5 }, 9), "HOST_ONLY");
+    setDeck(game, playerId, { tags: ["Art"], difficulties: ["HARD"], rounds: 5 }, 9);
     for (const id of [playerId, ben]) setReady(game, id, true);
-    start(game, playerId, 0);
+    start(game, playerId, round(7), 0);
+    expect(game.played).toEqual([7]);
     game.roundNumber = 5;
     bank(game, playerId, 1);
     bank(game, ben, 2);
@@ -187,10 +185,10 @@ describe("deadlines", () => {
   });
 
   test("no timer means no deadline", () => {
-    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 1);
+    const { game, playerId } = createGame("ABCDEF", "Ann", 1);
     game.turnSeconds = 0;
     setReady(game, playerId, true);
-    start(game, playerId, 0);
+    start(game, playerId, round(), 0);
     expect(game.deadline).toBeNull();
   });
 });

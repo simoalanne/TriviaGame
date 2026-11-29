@@ -286,16 +286,47 @@
     color: var(--color-board);
   }
 
-  .pause {
+  .turn-pawn {
     position: absolute;
     top: -8px;
+    left: 50%;
+    z-index: 3;
+    translate: -50% -50%;
+    box-shadow:
+      0 0 0 3px var(--color-board),
+      inset 0 -3px 0 rgb(0 0 0 / 18%);
+  }
+
+  .glyph {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-board);
+  }
+
+  .glyph svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .disc .pill,
+  .disc .toggle {
+    border-color: rgb(37 48 45 / 20%);
+  }
+
+  .pause {
+    position: absolute;
+    bottom: -8px;
     left: 50%;
     z-index: 3;
     display: grid;
     width: 30px;
     height: 30px;
     place-items: center;
-    translate: -50% -50%;
+    translate: -50% 50%;
     border-radius: 50%;
     background: var(--color-board);
     color: var(--color-ink);
@@ -396,6 +427,21 @@
   .myturn .token:not(.revealed):hover {
     transform: translateY(-5px);
     animation: none;
+  }
+
+  .lobby .token .face {
+    border: 2px dashed rgb(37 48 45 / 22%);
+    background: none;
+    box-shadow: none;
+  }
+
+  .idle .token:not(.revealed, .open) {
+    opacity: 0.6;
+  }
+
+  .paused .token {
+    opacity: 0.35;
+    filter: grayscale(1);
   }
 
   .token.open {
