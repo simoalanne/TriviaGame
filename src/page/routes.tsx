@@ -20,8 +20,15 @@ import type { Assets } from "./assets.ts";
 import { appName, Document } from "./document.tsx";
 import { GameRoot } from "./game.tsx";
 import { Landing } from "./landing.tsx";
+import llms from "./llms.txt" with { type: "text" };
+import robots from "./robots.txt" with { type: "text" };
 
 const cacheForever = { "cache-control": "public, max-age=31536000, immutable" };
+
+const text = (body: string, type = "text/plain") =>
+  new Response(body, {
+    headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" },
+  });
 
 const html = async (locale: Locale, node: ReactNode, cookie?: string) => {
   const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
@@ -76,6 +83,8 @@ export function pageRoutes(assets: Assets) {
   });
 
   return {
+    robots: page.get("/robots.txt").handler(() => text(robots)),
+    llms: page.get("/llms.txt").handler(() => text(llms, "text/markdown")),
     home: page
       .get("/")
       .headers(preferenceHeaders)

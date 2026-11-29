@@ -1,0 +1,12 @@
+# Trivia
+
+> A turn-based trivia game for 2 to 4 players around one board. A host starts a game and shares its invite link; players take turns revealing the answers around each question card.
+
+Each card has a prompt and 6 to 10 entries. On your turn, pick an entry and answer it: a right answer scores a point for the round, a wrong one wipes your points for the round, and banking keeps them but sits you out until the next card. The host chooses the topics, difficulties, rounds, turn timer, score to win and how long each finished card stays revealed.
+
+The site is in English (`/en`) and Finnish (`/fi`). The question cards are in Finnish.
+
+## API
+
+- [OpenAPI description](/api/openapi.json): reading cards and playing are public; writing cards needs the owner token
+- [MCP server](/mcp): manage the question cards; needs the owner token as a bearer token
