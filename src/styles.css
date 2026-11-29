@@ -255,7 +255,7 @@
 
   .prompt {
     font-family: var(--font-display);
-    font-size: clamp(14px, 8.6cqw, 25px);
+    font-size: calc(clamp(14px, 8.6cqw, 25px) * var(--fit, 1));
     font-weight: 750;
     line-height: 1.06;
     letter-spacing: -0.015em;
@@ -267,7 +267,7 @@
     border: 1.5px solid rgb(37 48 45 / 22%);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: clamp(11px, 4.6cqw, 14px);
+    font-size: calc(clamp(11px, 4.6cqw, 14px) * var(--fit, 1));
     font-weight: 650;
     transition: 0.15s;
   }
@@ -335,7 +335,7 @@
     place-items: center;
     border-radius: 16px;
     padding: 8px 10px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fit, 1));
     font-weight: 650;
     line-height: 1.1;
     text-align: center;
@@ -365,14 +365,14 @@
   }
 
   .back small {
-    font-size: 11px;
+    font-size: calc(11px * var(--fit, 1));
     font-weight: 600;
     opacity: 0.8;
   }
 
   .back b {
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: calc(17px * var(--fit, 1));
     font-weight: 800;
   }
 
@@ -620,7 +620,7 @@
     }
 
     .play .face {
-      font-size: 15px;
+      font-size: calc(15px * var(--fit, 1));
     }
 
     .play .token[data-corner] .badge {

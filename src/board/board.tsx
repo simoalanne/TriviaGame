@@ -10,6 +10,28 @@ export const seatColor = (seat: number) => `var(--color-seat-${seat})`;
 
 export const initial = (name: string) => name.charAt(0).toUpperCase();
 
+function fitText(element: HTMLElement | null) {
+  if (!element) return;
+  const overflows = () =>
+    element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
+  const fit = () => {
+    let scale = 1;
+    element.style.setProperty("--fit", "1");
+    while (scale > 0.5 && overflows()) {
+      scale -= 0.05;
+      element.style.setProperty("--fit", String(scale));
+    }
+  };
+  const resized = new ResizeObserver(fit);
+  const changed = new MutationObserver(fit);
+  resized.observe(element);
+  changed.observe(element, { subtree: true, childList: true, characterData: true });
+  return () => {
+    resized.disconnect();
+    changed.disconnect();
+  };
+}
+
 function ring(count: number, index: number) {
   const angle = ((-90 + (360 / count) * index) * Math.PI) / 180;
   const x = Math.cos(angle) * 37;
@@ -57,8 +79,10 @@ export function Token({
       aria-label={token.answer ? `${token.text}: ${token.answer}` : token.text}
     >
       <span className="inner">
-        <span className="face front">{token.text}</span>
-        <span className="face back">
+        <span className="face front" ref={fitText}>
+          {token.text}
+        </span>
+        <span className="face back" ref={fitText}>
           <small>{token.text}</small>
           <b>{token.answer}</b>
         </span>
@@ -84,7 +108,9 @@ export function Board({
     <div className={`board ${className}`}>
       <div className="centre">
         {timer}
-        <div className="disc">{centre}</div>
+        <div className="disc" ref={fitText}>
+          {centre}
+        </div>
       </div>
       <div className="tokens">{children}</div>
     </div>
