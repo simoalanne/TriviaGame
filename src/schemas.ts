@@ -123,6 +123,7 @@ export const playerName = z.string().trim().min(1).max(20);
 export const settings = z.object({
   turnSeconds: z.int().min(0).max(120),
   targetScore: z.int().min(0).max(100),
+  revealSeconds: z.int().min(2).max(60),
 });
 
 export type Settings = z.infer<typeof settings>;

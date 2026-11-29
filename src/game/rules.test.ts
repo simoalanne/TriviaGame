@@ -11,7 +11,6 @@ import {
   open,
   pause,
   Rejected,
-  ROUND_PAUSE_MS,
   setDeck,
   setReady,
   start,
@@ -118,7 +117,7 @@ describe("turns", () => {
     answer(game, ids[1], 1, "A1", 2);
     expect(game.phase).toBe("roundOver");
     expect(game.players.map((p) => p.total)).toEqual([1, 1]);
-    expect(game.deadline).toBe(2 + ROUND_PAUSE_MS);
+    expect(game.deadline).toBe(2 + game.revealSeconds * 1000);
   });
 
   test("the round ends when everyone banks, revealing the rest as missed", () => {
@@ -153,7 +152,7 @@ describe("deadlines", () => {
     const { game, ids } = playing();
     bank(game, ids[0], 1);
     bank(game, ids[1], 2);
-    expect(expire(game, 2 + ROUND_PAUSE_MS)).toBe("deal");
+    expect(expire(game, 2 + game.revealSeconds * 1000)).toBe("deal");
     nextRound(game, round(2), 5000);
     expect(game.phase).toBe("playing");
     expect(game.players.every((p) => !p.out)).toBe(true);
@@ -176,7 +175,7 @@ describe("deadlines", () => {
     game.roundNumber = 5;
     bank(game, playerId, 1);
     bank(game, ben, 2);
-    expect(expire(game, 2 + ROUND_PAUSE_MS)).toBe("changed");
+    expect(expire(game, 2 + game.revealSeconds * 1000)).toBe("changed");
     expect(game.phase).toBe("finished");
   });
 
@@ -187,7 +186,7 @@ describe("deadlines", () => {
     answer(game, ids[1], 1, "A1", 2);
     answer(game, ids[0], 2, "A2", 3);
     expect(game.phase).toBe("roundOver");
-    expect(expire(game, 3 + ROUND_PAUSE_MS)).toBe("changed");
+    expect(expire(game, 3 + game.revealSeconds * 1000)).toBe("changed");
     expect(game.phase).toBe("finished");
   });
 

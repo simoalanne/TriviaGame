@@ -97,7 +97,9 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
 type SettingsProps = {
   game: GameView;
   topics: string[];
-  onSettings: (change: { turnSeconds?: number; targetScore?: number }) => void;
+  onSettings: (
+    change: Partial<Pick<GameView, "turnSeconds" | "targetScore" | "revealSeconds">>,
+  ) => void;
   onDeck: (deck: Deck) => void;
 };
 
@@ -123,6 +125,19 @@ export function Settings({ game, topics, onSettings, onDeck }: SettingsProps) {
           pressed: game.turnSeconds === value,
         }))}
         onCommit={(turnSeconds) => onSettings({ turnSeconds })}
+      />
+      <Slider
+        label={t.revealSeconds}
+        value={game.revealSeconds}
+        min={2}
+        max={60}
+        format={(value) => `${value}s`}
+        suggested={[4, 10, 20, 30].map((value) => ({
+          value,
+          label: `${value}s`,
+          pressed: game.revealSeconds === value,
+        }))}
+        onCommit={(revealSeconds) => onSettings({ revealSeconds })}
       />
       <Slider
         label={t.targetScore}

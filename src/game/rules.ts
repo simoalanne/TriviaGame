@@ -2,7 +2,6 @@ import type { CardInput, Deck, Settings } from "../schemas.ts";
 
 const MAX_PLAYERS = 4;
 export const anyCard: Deck = { tags: [], difficulties: [], rounds: null };
-export const ROUND_PAUSE_MS = 3500;
 
 export type Player = {
   id: string;
@@ -43,6 +42,7 @@ export type Game = {
   opened: number | null;
   turnSeconds: number;
   targetScore: number;
+  revealSeconds: number;
   deadline: number | null;
   pausedLeft: number | null;
   deck: Deck;
@@ -132,6 +132,7 @@ export function createGame(code: string, hostName: string, matching: number) {
     opened: null,
     turnSeconds: 20,
     targetScore: 0,
+    revealSeconds: 4,
     deadline: null,
     pausedLeft: null,
     deck: anyCard,
@@ -271,7 +272,7 @@ function endRound(game: Game, now: number) {
   game.turn = null;
   game.opened = null;
   game.pausedLeft = null;
-  game.deadline = now + ROUND_PAUSE_MS;
+  game.deadline = now + game.revealSeconds * 1000;
 }
 
 export function nextRound(game: Game, round: Round | null, now: number) {
@@ -319,6 +320,7 @@ export function view(game: Game) {
     opened: game.opened,
     turnSeconds: game.turnSeconds,
     targetScore: game.targetScore,
+    revealSeconds: game.revealSeconds,
     deadline: game.deadline,
     pausedLeft: game.pausedLeft,
     deck: game.deck,

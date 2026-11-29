@@ -17,7 +17,7 @@ import {
 } from "react";
 
 import { Board, initial, seatColor, Token } from "../board/board.tsx";
-import { ROUND_PAUSE_MS, type GameView } from "../game/rules.ts";
+import type { GameView } from "../game/rules.ts";
 import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
@@ -115,7 +115,7 @@ function useTimerRing(game: GameView | null, offset: number) {
       const el = ref.current;
       if (el && game) {
         const between = game.phase === "roundOver";
-        const total = between ? ROUND_PAUSE_MS : game.turnSeconds * 1000;
+        const total = (between ? game.revealSeconds : game.turnSeconds) * 1000;
         const live = (game.phase === "playing" || between) && total > 0 && game.deadline !== null;
         const turnSeat = game.players.find((p) => p.id === game.turn)?.seat;
         const remaining = game.pausedLeft ?? (game.deadline ?? 0) - (Date.now() + offset);
