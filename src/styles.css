@@ -188,6 +188,28 @@
     box-shadow: inset 0 -3px 0 rgb(0 0 0 / 18%);
   }
 
+  .pawn .host {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    display: grid;
+    width: 15px;
+    height: 15px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-token);
+    color: var(--color-token-ink);
+    box-shadow: 0 0 0 2px var(--color-table-deep);
+  }
+
+  .hint {
+    color: rgb(37 48 45 / 60%);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
   .pawn .ready {
     position: absolute;
     right: -4px;

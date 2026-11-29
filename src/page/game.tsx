@@ -22,7 +22,15 @@ import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
 import { Footer, Header } from "./document.tsx";
-import { ArrowIcon, CheckIcon, CopyIcon, LeaveIcon, PauseIcon, PlayIcon } from "./icons.tsx";
+import {
+  ArrowIcon,
+  CheckIcon,
+  CopyIcon,
+  CrownIcon,
+  LeaveIcon,
+  PauseIcon,
+  PlayIcon,
+} from "./icons.tsx";
 import { Settings } from "./settings.tsx";
 
 type Snapshot = { game: GameView | null; now: number; version: number };
@@ -303,16 +311,17 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
             {t.start}
           </button>
         ) : (
-          <p className="text-sm font-semibold text-ink/60">{t.noCards}</p>
+          <p className="hint">{t.noCards}</p>
         )
       ) : (
         allReady &&
         host && (
-          <p className="text-sm font-semibold text-ink/60">
+          <p className="hint">
             {host.name} {t.startsTheGame}
           </p>
         )
       )}
+      {!allReady && <p className="hint">{t.waitingForReady}</p>}
     </>
   );
 
@@ -345,10 +354,16 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
       <PlayIcon />
     </button>
   ) : (
-    <span className="glyph">
-      <PauseIcon />
-      <span className="sr-only">{t.rejections.PAUSED}</span>
-    </span>
+    <>
+      <span className="glyph">
+        <PauseIcon />
+      </span>
+      {host && (
+        <p className="hint">
+          {host.name} {t.pausedTheGame}
+        </p>
+      )}
+    </>
   );
 
   const cardCentre = card && (
@@ -482,6 +497,11 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
             >
               <span className="pawn">
                 {initial(p.name)}
+                {p.host && (
+                  <span className="host" title={t.host}>
+                    <CrownIcon />
+                  </span>
+                )}
                 {lobby && p.ready && (
                   <span className="ready">
                     <CheckIcon size={9} />

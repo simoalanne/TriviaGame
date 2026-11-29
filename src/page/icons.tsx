@@ -83,3 +83,9 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
+
+export const CrownIcon = () => (
+  <svg viewBox="0 0 12 12" width={9} height={9} fill="currentColor" aria-hidden>
+    <path d="M1 4l2.5 2L6 2l2.5 4L11 4l-1 6H2z" />
+  </svg>
+);
