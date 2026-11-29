@@ -510,6 +510,11 @@
     animation-delay: calc(var(--i) * 60ms);
   }
 
+  .dealt .token .face {
+    animation: deal-fade 0.5s ease-out backwards;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+
   .badge {
     position: absolute;
     z-index: 2;
@@ -856,8 +861,14 @@
 
 @keyframes deal {
   from {
+    translate: 0 -20px;
+    scale: 0.6;
+  }
+}
+
+@keyframes deal-fade {
+  from {
     opacity: 0;
-    transform: translateY(-20px) scale(0.6);
   }
 }
 
