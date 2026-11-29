@@ -6,10 +6,12 @@ const unique = (items: string[]) =>
 
 // TODO: Cards carry no language. Add localization metadata (at least the card's language) so
 // games can be played in one language and cards can later have translations.
+const difficulty = z.enum(["EASY", "MEDIUM", "HARD"]);
+
 export const cardInput = z
   .object({
     prompt: text(100),
-    difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
+    difficulty,
     tags: z.array(text(30)).max(5).refine(unique, "Tags must be unique").default([]),
     answerMode: z.enum(["TEXT", "CHOICES"]),
     entries: z
@@ -118,10 +120,18 @@ export type CardInput = z.infer<typeof cardInput>;
 
 export const playerName = z.string().trim().min(1).max(20);
 
-export const turnSeconds = z.union([z.literal(0), z.literal(20), z.literal(40), z.literal(60)]);
+export const turnSeconds = z.int().min(0).max(120);
 
 export const gameCode = z
   .string()
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9]{6}$/);
+
+export const deck = z.object({
+  tags: z.array(text(30)).max(20),
+  difficulties: z.array(difficulty),
+  rounds: z.int().min(1).max(1000).nullable(),
+});
+
+export type Deck = z.infer<typeof deck>;

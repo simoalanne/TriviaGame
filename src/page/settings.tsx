@@ -1,0 +1,175 @@
+import { useRef, useState, type ReactNode } from "react";
+
+import type { GameView } from "../game/rules.ts";
+import { useMessages } from "../i18n/use-messages.ts";
+import { CloseIcon, SettingsIcon } from "./icons.tsx";
+
+type Deck = GameView["deck"];
+
+const flip = <T,>(items: T[], item: T) =>
+  items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
+
+function Sheet({ label, children }: { label: string; children: ReactNode }) {
+  const t = useMessages();
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className="pill h-11 px-3.5"
+        aria-label={label}
+        onClick={() => ref.current?.showModal()}
+      >
+        <SettingsIcon />
+      </button>
+      <dialog ref={ref} className="sheet" aria-label={label} closedby="any">
+        <div className="grid gap-6 p-5">
+          <form method="dialog" className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">{label}</h2>
+            <button className="pill size-9 justify-center p-0" aria-label={t.close}>
+              <CloseIcon />
+            </button>
+          </form>
+          {children}
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+type SliderProps = {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  format: (value: number) => string;
+  suggested: { value: number; label: string; pressed: boolean }[];
+  onCommit: (value: number) => void;
+};
+
+function Slider({ label, value, min, max, step = 1, format, suggested, onCommit }: SliderProps) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const shown = draft ?? value;
+  const commit = () => {
+    if (draft !== null && draft !== value) onCommit(draft);
+    setDraft(null);
+  };
+  return (
+    <fieldset className="grid gap-2.5">
+      <legend className="contents">
+        <span className="flex items-baseline justify-between text-sm font-semibold">
+          {label}
+          <output className="text-muted tabular-nums">{format(shown)}</output>
+        </span>
+      </legend>
+      <input
+        type="range"
+        className="w-full accent-token"
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={shown}
+        disabled={max <= min}
+        onChange={(event) => setDraft(Number(event.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+      <div className="seg justify-self-start">
+        {suggested.map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={option.pressed}
+            disabled={option.value > max}
+            onClick={() => onCommit(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+type SettingsProps = {
+  game: GameView;
+  topics: string[];
+  onTurnSeconds: (turnSeconds: number) => void;
+  onDeck: (deck: Deck) => void;
+};
+
+export function Settings({ game, topics, onTurnSeconds, onDeck }: SettingsProps) {
+  const t = useMessages();
+  const { deck, matching } = game;
+  const setDeck = (change: Partial<Deck>) => onDeck({ ...deck, ...change });
+  const seconds = (value: number) => (value ? `${value}s` : t.off);
+
+  return (
+    <Sheet label={t.settings}>
+      <Slider
+        label={t.turnTimer}
+        value={game.turnSeconds}
+        min={0}
+        max={120}
+        step={5}
+        format={seconds}
+        suggested={[0, 20, 40, 60].map((value) => ({
+          value,
+          label: seconds(value),
+          pressed: game.turnSeconds === value,
+        }))}
+        onCommit={onTurnSeconds}
+      />
+      <Slider
+        label={t.rounds}
+        value={Math.min(deck.rounds ?? matching, matching)}
+        min={1}
+        max={matching}
+        format={(value) => (value >= matching ? `${t.all} ${matching}` : String(value))}
+        suggested={[
+          ...[5, 10, 20].map((value) => ({
+            value,
+            label: String(value),
+            pressed: deck.rounds === value,
+          })),
+          { value: matching, label: t.all, pressed: deck.rounds === null },
+        ]}
+        onCommit={(value) => setDeck({ rounds: value >= matching ? null : value })}
+      />
+      <fieldset className="grid gap-2.5">
+        <legend className="mb-2.5 text-sm font-semibold">{t.difficulty}</legend>
+        <div className="seg justify-self-start">
+          {(["EASY", "MEDIUM", "HARD"] as const).map((level) => (
+            <button
+              key={level}
+              type="button"
+              aria-pressed={deck.difficulties.includes(level)}
+              onClick={() => setDeck({ difficulties: flip(deck.difficulties, level) })}
+            >
+              {t.difficulties[level]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2.5 text-sm font-semibold">{t.topics}</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {topics.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className="chip"
+              aria-pressed={deck.tags.includes(tag)}
+              onClick={() => setDeck({ tags: flip(deck.tags, tag) })}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </Sheet>
+  );
+}

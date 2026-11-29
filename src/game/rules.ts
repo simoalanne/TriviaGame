@@ -1,6 +1,7 @@
-import type { CardInput } from "../schemas.ts";
+import type { CardInput, Deck } from "../schemas.ts";
 
 const MAX_PLAYERS = 4;
+export const anyCard: Deck = { tags: [], difficulties: [], rounds: null };
 export const ROUND_PAUSE_MS = 3500;
 
 export type Player = {
@@ -43,6 +44,8 @@ export type Game = {
   turnSeconds: number;
   deadline: number | null;
   pausedLeft: number | null;
+  deck: Deck;
+  matching: number;
 };
 
 export type Rejection =
@@ -116,7 +119,12 @@ const newPlayer = (game: Game, name: string, host: boolean): Player => ({
   out: false,
 });
 
-export function createGame(code: string, hostName: string, firstRound: Round | null) {
+export function createGame(
+  code: string,
+  hostName: string,
+  firstRound: Round | null,
+  matching: number,
+) {
   const game: Game = {
     code,
     phase: "lobby",
@@ -129,6 +137,8 @@ export function createGame(code: string, hostName: string, firstRound: Round | n
     turnSeconds: 20,
     deadline: null,
     pausedLeft: null,
+    deck: anyCard,
+    matching,
   };
   const host = newPlayer(game, hostName, true);
   game.players.push(host);
@@ -156,6 +166,23 @@ export function setTurnSeconds(game: Game, id: string, seconds: number) {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
   game.turnSeconds = seconds;
+}
+
+export function setDeck(
+  game: Game,
+  id: string,
+  deck: Deck,
+  firstRound: Round | null,
+  matching: number,
+) {
+  requireHost(game, id);
+  if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
+  Object.assign(game, {
+    deck,
+    matching,
+    round: firstRound,
+    played: firstRound ? [firstRound.cardId] : [],
+  });
 }
 
 const armTurn = (game: Game, now: number) => {
@@ -276,7 +303,11 @@ export function nextRound(game: Game, round: Round | null, now: number) {
 /** Applies a passed deadline. Returns "deal" when the next card is needed. */
 export function expire(game: Game, now: number): "changed" | "deal" | null {
   if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
-  if (game.phase === "roundOver") return "deal";
+  if (game.phase === "roundOver") {
+    if (game.roundNumber !== game.deck.rounds) return "deal";
+    nextRound(game, null, now);
+    return "changed";
+  }
   if (game.phase !== "playing" || !game.turn) return null;
   player(game, game.turn).out = true;
   advance(game, now);
@@ -300,6 +331,8 @@ export function view(game: Game) {
     turnSeconds: game.turnSeconds,
     deadline: game.deadline,
     pausedLeft: game.pausedLeft,
+    deck: game.deck,
+    matching: game.matching,
     players: game.players.map(({ id, name, seat, host, ready, total, points, out }) => ({
       id,
       name,

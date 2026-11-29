@@ -4,6 +4,7 @@ import * as z from "zod";
 import {
   act,
   ActionRejected,
+  deal,
   drawRound,
   GameNotFound,
   load,
@@ -12,7 +13,7 @@ import {
   subscribe,
 } from "../game/rooms.ts";
 import * as rules from "../game/rules.ts";
-import { gameCode, turnSeconds } from "../schemas.ts";
+import { deck, gameCode, turnSeconds } from "../schemas.ts";
 import { base } from "./base.ts";
 
 const PLAYER_COOKIE = "player";
@@ -64,7 +65,8 @@ const sleep = (ms: number, signal: AbortSignal) =>
 
 async function tick(code: string) {
   await act(code, async (g, now, tx) => {
-    if (rules.expire(g, now) === "deal") rules.nextRound(g, await drawRound(tx, g.played), now);
+    if (rules.expire(g, now) === "deal")
+      rules.nextRound(g, await drawRound(tx, g.played, g.deck), now);
   });
 }
 
@@ -121,6 +123,16 @@ export const gameRoutes = {
     .body(z.object({ turnSeconds }))
     .handler((input) =>
       play(input, (g, me) => rules.setTurnSeconds(g, me, input.body.turnSeconds)),
+    ),
+  deck: game
+    .post("/deck")
+    .body(deck)
+    .handler(({ params, context, body }) =>
+      act(params.code, async (g, _, tx) => {
+        const me = requirePlayer(g, context.player);
+        const { round, matching } = await deal(tx, body);
+        rules.setDeck(g, me, body, round, matching);
+      }),
     ),
   start: game
     .post("/start")

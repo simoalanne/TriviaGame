@@ -12,6 +12,7 @@ import {
   pause,
   Rejected,
   ROUND_PAUSE_MS,
+  setDeck,
   setReady,
   start,
   view,
@@ -34,7 +35,7 @@ const round = (id = 1, size = 3): Round => ({
 });
 
 function playing(names = ["Ann", "Ben"], size = 3) {
-  const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", round(1, size));
+  const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", round(1, size), 1);
   const ids = [playerId, ...names.slice(1).map((name) => join(game, name))];
   for (const id of ids) setReady(game, id, true);
   start(game, playerId, 0);
@@ -56,7 +57,7 @@ const turnName = (game: Game) => game.players.find((p) => p.id === game.turn)?.n
 
 describe("lobby", () => {
   test("names are unique and games hold four players", () => {
-    const { game } = createGame("ABCDEF", "Ann", round());
+    const { game } = createGame("ABCDEF", "Ann", round(), 1);
     rejects(() => join(game, "ann"), "NAME_TAKEN");
     join(game, "Ben");
     join(game, "Cid");
@@ -66,7 +67,7 @@ describe("lobby", () => {
   });
 
   test("only the host starts, once everyone is ready", () => {
-    const { game, playerId } = createGame("ABCDEF", "Ann", round());
+    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 1);
     const ben = join(game, "Ben");
     setReady(game, playerId, true);
     rejects(() => start(game, ben, 0), "HOST_ONLY");
@@ -162,13 +163,31 @@ describe("deadlines", () => {
     expect(game.phase).toBe("finished");
   });
 
+  test("the game finishes after the host's number of rounds", () => {
+    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 30);
+    const ben = join(game, "Ben");
+    rejects(
+      () => setDeck(game, ben, { tags: [], difficulties: [], rounds: 5 }, round(), 9),
+      "HOST_ONLY",
+    );
+    setDeck(game, playerId, { tags: ["Art"], difficulties: ["HARD"], rounds: 5 }, round(7), 9);
+    expect(game.played).toEqual([7]);
+    for (const id of [playerId, ben]) setReady(game, id, true);
+    start(game, playerId, 0);
+    game.roundNumber = 5;
+    bank(game, playerId, 1);
+    bank(game, ben, 2);
+    expect(expire(game, 2 + ROUND_PAUSE_MS)).toBe("changed");
+    expect(game.phase).toBe("finished");
+  });
+
   test("the first turn gets the same time as every other turn", () => {
     const { game } = playing();
     expect(game.deadline).toBe(game.turnSeconds * 1000);
   });
 
   test("no timer means no deadline", () => {
-    const { game, playerId } = createGame("ABCDEF", "Ann", round());
+    const { game, playerId } = createGame("ABCDEF", "Ann", round(), 1);
     game.turnSeconds = 0;
     setReady(game, playerId, true);
     start(game, playerId, 0);

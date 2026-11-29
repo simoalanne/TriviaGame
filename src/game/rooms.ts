@@ -1,11 +1,12 @@
 import { routeError } from "@rest-rpc/server";
-import { eq, lt, notInArray, sql } from "drizzle-orm";
+import { and, count, eq, inArray, lt, notInArray, sql } from "drizzle-orm";
 import { Client } from "pg";
 import * as z from "zod";
 
 import { db, type Db } from "../db/index.ts";
 import { cards, games } from "../db/schema.ts";
-import { createGame, Rejected, toRound, type Game } from "./rules.ts";
+import type { Deck } from "../schemas.ts";
+import { anyCard, createGame, Rejected, toRound, type Game } from "./rules.ts";
 
 export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
 export const NotInGame = routeError("NOT_IN_GAME", { status: 403 });
@@ -19,17 +20,45 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const CHANNEL = "games";
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
-// TODO: Games draw from every card until none are left, so a game lasts as many rounds as there
-// are cards. Let the host pick in the lobby which cards to play (language, tags, difficulty) and
-// how many rounds, show how many cards match, and end the game after those rounds.
-export async function drawRound(tx: Db | Tx, played: number[]) {
+const inDeck = (deck: Deck) => [
+  deck.tags.length
+    ? sql`${cards.card}->'tags' ?| array[${sql.join(
+        deck.tags.map((tag) => sql`${tag}`),
+        sql`, `,
+      )}]::text[]`
+    : undefined,
+  deck.difficulties.length
+    ? inArray(sql`${cards.card}->>'difficulty'`, deck.difficulties)
+    : undefined,
+];
+
+export async function drawRound(tx: Db | Tx, played: number[], deck: Deck) {
   const [row] = await tx
     .select()
     .from(cards)
-    .where(played.length ? notInArray(cards.id, played) : undefined)
+    .where(and(...inDeck(deck), played.length ? notInArray(cards.id, played) : undefined))
     .orderBy(sql`random()`)
     .limit(1);
   return row ? toRound(row.id, row.card) : null;
+}
+
+export async function deal(tx: Db | Tx, deck: Deck) {
+  const [counted] = await tx
+    .select({ matching: count() })
+    .from(cards)
+    .where(and(...inDeck(deck)));
+  return { round: await drawRound(tx, [], deck), matching: counted?.matching ?? 0 };
+}
+
+export async function topics(limit = 12) {
+  const rows = await db.select({ tags: sql<string[]>`${cards.card}->'tags'` }).from(cards);
+  const counts = new Map<string, number>();
+  for (const tag of rows.flatMap((row) => row.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts]
+    .filter(([, n]) => n > 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([tag]) => tag);
 }
 
 const newCode = () =>
@@ -40,9 +69,9 @@ const newCode = () =>
 
 export async function create(hostName: string) {
   await db.delete(games).where(lt(games.updatedAt, new Date(Date.now() - STALE_AFTER_MS)));
-  const first = await drawRound(db, []);
+  const { round, matching } = await deal(db, anyCard);
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { game, playerId } = createGame(newCode(), hostName, first);
+    const { game, playerId } = createGame(newCode(), hostName, round, matching);
     const inserted = await db
       .insert(games)
       .values({ code: game.code, state: game })

@@ -22,21 +22,14 @@ import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
 import { Footer, Header } from "./document.tsx";
-import {
-  ArrowIcon,
-  CheckIcon,
-  ClockIcon,
-  CopyIcon,
-  LeaveIcon,
-  PauseIcon,
-  PlayIcon,
-} from "./icons.tsx";
+import { ArrowIcon, CheckIcon, CopyIcon, LeaveIcon, PauseIcon, PlayIcon } from "./icons.tsx";
+import { Settings } from "./settings.tsx";
 
 type Snapshot = { game: GameView | null; now: number; version: number };
 type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
 
 let patchIds = 0;
-export type GameProps = { code: string; me: string; snapshot: Snapshot };
+export type GameProps = { code: string; me: string; topics: string[]; snapshot: Snapshot };
 
 const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -135,7 +128,7 @@ function useTimerRing(game: GameView | null, offset: number) {
   return ref;
 }
 
-function GameApp({ code, me, snapshot }: GameProps) {
+function GameApp({ code, me, topics, snapshot }: GameProps) {
   const t = useMessages();
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -202,6 +195,12 @@ function GameApp({ code, me, snapshot }: GameProps) {
   const settings = useMutation({
     ...queries.games.settings.mutationOptions(),
     onMutate: ({ body }) => optimistic((g) => ({ ...g, turnSeconds: body.turnSeconds })),
+    onSuccess: ({ body }, _, id) => settle(id, body.version),
+    onError: (error, _, id) => rollback(error, id),
+  });
+  const deck = useMutation({
+    ...queries.games.deck.mutationOptions(),
+    onMutate: ({ body }) => optimistic((g) => ({ ...g, deck: body })),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
@@ -447,19 +446,14 @@ function GameApp({ code, me, snapshot }: GameProps) {
           {lobby && meP && (
             <>
               {meP.host && (
-                <fieldset className="seg" aria-label={t.turnTimer}>
-                  <ClockIcon />
-                  {([0, 20, 40, 60] as const).map((seconds) => (
-                    <button
-                      key={seconds}
-                      type="button"
-                      aria-pressed={game.turnSeconds === seconds}
-                      onClick={() => settings.mutate({ params, body: { turnSeconds: seconds } })}
-                    >
-                      {seconds ? `${seconds}s` : t.off}
-                    </button>
-                  ))}
-                </fieldset>
+                <Settings
+                  game={game}
+                  topics={topics}
+                  onTurnSeconds={(turnSeconds) =>
+                    settings.mutate({ params, body: { turnSeconds } })
+                  }
+                  onDeck={(body) => deck.mutate({ params, body })}
+                />
               )}
               <button
                 type="button"

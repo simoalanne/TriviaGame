@@ -35,20 +35,6 @@ export const CheckIcon = ({ size = 11 }: { size?: number }) => (
   </svg>
 );
 
-export const ClockIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width={15}
-    height={15}
-    className="mr-1.5 ml-2 opacity-70"
-    {...stroke}
-    aria-hidden
-  >
-    <circle cx="12" cy="13" r="8" />
-    <path d="M12 9v4l2 2M9 2h6" />
-  </svg>
-);
-
 export const PauseIcon = () => (
   <svg viewBox="0 0 12 12" width={12} height={12} fill="currentColor" aria-hidden>
     <rect x="2" y="1" width="3" height="10" rx="1" />
@@ -80,5 +66,20 @@ export const GlobeIcon = () => (
   <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
     <circle cx="12" cy="12" r="9" />
     <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </svg>
+);
+
+export const SettingsIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
+    <circle cx="16" cy="6" r="2" />
+    <circle cx="10" cy="12" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </svg>
+);
+
+export const CloseIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );

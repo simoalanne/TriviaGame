@@ -5,7 +5,7 @@ import * as z from "zod";
 
 import { root } from "../api/base.ts";
 import { clearedPlayerCookie, playerCookie, readPlayer } from "../api/games.ts";
-import { act, ActionRejected, create, GameNotFound, load } from "../game/rooms.ts";
+import { act, ActionRejected, create, GameNotFound, load, topics } from "../game/rooms.ts";
 import { join, leave, view } from "../game/rules.ts";
 import {
   isLocale,
@@ -126,6 +126,7 @@ export function pageRoutes(assets: Assets) {
         const props = {
           code: row.code,
           me,
+          topics: await topics(),
           snapshot: { game: view(row.state), now: Date.now(), version: row.version },
         };
         return html(
