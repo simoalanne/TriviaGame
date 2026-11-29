@@ -1,8 +1,13 @@
 pre-commit:
-  commands:
-    biome:
-      glob: "*.{js,jsx,ts,tsx,json,css,scss}"
-      run: pnpm biome check --write {staged_files}
+  piped: true
+  jobs:
+    - name: lint
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
+      run: bun run oxlint --fix --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
-    typecheck:
-      run: pnpm typecheck
+    - name: format
+      run: bun run oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: typecheck
+      glob: "*.{ts,tsx,mts,cts,json}"
+      run: bun run typecheck

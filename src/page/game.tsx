@@ -1,0 +1,508 @@
+import { isDefinedError } from "@rest-rpc/core";
+import {
+  QueryClient,
+  QueryClientProvider,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
+
+import { Board, initial, seatColor, Token } from "../board/board.tsx";
+import type { GameView } from "../game/rules.ts";
+import { client, queries } from "./api.ts";
+import { Footer, Header } from "./document.tsx";
+import {
+  ArrowIcon,
+  CheckIcon,
+  ClockIcon,
+  CopyIcon,
+  LeaveIcon,
+  PauseIcon,
+  PlayIcon,
+} from "./icons.tsx";
+
+type Snapshot = { game: GameView | null; now: number; version: number };
+type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
+
+let patchIds = 0;
+export type GameProps = { code: string; me: string; snapshot: Snapshot };
+
+const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+
+const rejections: Record<string, string> = {
+  NOT_READY: "Everyone needs to be ready first.",
+  NO_CARDS: "There are no cards to play.",
+  TOKEN_TAKEN: "That one is already answered.",
+  PAUSED: "The game is paused.",
+};
+
+function describe(error: unknown) {
+  if (isDefinedError(error, client.games) && error.code === "ACTION_REJECTED") {
+    return rejections[error.data.reason] ?? "That move isn't allowed right now.";
+  }
+  return "Couldn't reach the game. Try again.";
+}
+
+export function GameRoot(props: GameProps) {
+  const [queryClient] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <GameApp {...props} />
+    </QueryClientProvider>
+  );
+}
+
+function useStream(code: string, onSnapshot: (snapshot: Snapshot) => void) {
+  const receive = useEffectEvent(onSnapshot);
+  useEffect(() => {
+    const controller = new AbortController();
+    void (async () => {
+      while (!controller.signal.aborted) {
+        try {
+          const { body } = await client.games.events(
+            { params: { code } },
+            { signal: controller.signal },
+          );
+          for await (const event of body) receive(event.data);
+        } catch (error) {
+          if (controller.signal.aborted) return;
+          if (
+            isDefinedError(error, client.games.events) &&
+            (error.code === "NOT_IN_GAME" || error.code === "GAME_NOT_FOUND")
+          ) {
+            location.assign("/");
+            return;
+          }
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    })();
+    return () => controller.abort();
+  }, [code]);
+}
+
+function popsBetween(before: GameView | null, after: GameView | null) {
+  if (!after?.card || !before?.card || before.roundNumber !== after.roundNumber) return null;
+  const pops: Record<number, string> = {};
+  after.card.tokens.forEach((token, index) => {
+    if (before.card?.tokens[index]?.result || !token.result || !token.by) return;
+    const lost = before.players.find((p) => p.id === token.by)?.points ?? 0;
+    pops[index] = token.result === "right" ? "+1" : lost ? `−${lost}` : "";
+  });
+  return Object.keys(pops).length ? pops : null;
+}
+
+function useFleeting<T>(ms: number) {
+  const [value, setValue] = useState<{ value: T; at: number } | null>(null);
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => setValue(null), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return [value?.value ?? null, (next: T) => setValue({ value: next, at: Date.now() })] as const;
+}
+
+function useTimerRing(game: GameView | null, offset: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const draw = () => {
+      const el = ref.current;
+      if (el && game) {
+        const total = game.turnSeconds * 1000;
+        const live = game.phase === "playing" && total > 0 && game.deadline !== null;
+        const remaining = game.pausedLeft ?? (game.deadline ?? 0) - (Date.now() + offset);
+        const left = live
+          ? Math.min(1, Math.max(0, remaining / total))
+          : game.phase === "lobby"
+            ? 1
+            : 0;
+        el.style.setProperty("--left", String(left));
+        el.style.setProperty(
+          "--ring",
+          !live ? "rgb(37 48 45 / 15%)" : left < 0.25 ? "var(--color-wrong)" : "var(--color-ink)",
+        );
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [game, offset]);
+  return ref;
+}
+
+function GameApp({ code, me, snapshot }: GameProps) {
+  const queryClient = useQueryClient();
+  const key = ["game", code];
+  const server =
+    useQuery({ queryKey: key, queryFn: skipToken, initialData: snapshot, staleTime: Infinity })
+      .data ?? snapshot;
+  const [patches, setPatches] = useState<Patch[]>([]);
+  const game = server.game && patches.reduce((g, patch) => patch.apply(g), server.game);
+  const [offset, setOffset] = useState(0);
+  const [toast, show] = useFleeting<string>(1800);
+  const [pops, setPops] = useFleeting<Record<number, string>>(1000);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  useStream(code, (next) => {
+    const popped = popsBetween(server.game, next.game);
+    if (popped) setPops(popped);
+    setOffset(next.now - Date.now());
+    queryClient.setQueryData(key, next);
+    setPatches((current) => current.filter((patch) => patch.until > next.version));
+    if (!next.game) location.assign("/");
+  });
+  const timerRef = useTimerRing(game, offset);
+
+  useEffect(() => {
+    if (!confirmLeave) return;
+    const timer = setTimeout(() => setConfirmLeave(false), 2500);
+    return () => clearTimeout(timer);
+  }, [confirmLeave]);
+
+  const onError = (error: unknown) => show(describe(error));
+  const optimistic = (apply: (game: GameView) => GameView) => {
+    const id = (patchIds += 1);
+    setPatches((current) => [...current, { id, apply, until: Number.MAX_SAFE_INTEGER }]);
+    return id;
+  };
+  const settle = (id: number, version?: number) => {
+    const seen = queryClient.getQueryData<Snapshot>(key)?.version ?? -1;
+    setPatches((current) =>
+      current.flatMap((patch) =>
+        patch.id !== id
+          ? [patch]
+          : version === undefined || version <= seen
+            ? []
+            : [{ ...patch, until: version }],
+      ),
+    );
+  };
+  const rollback = (error: unknown, id: number | undefined) => {
+    if (id !== undefined) settle(id);
+    onError(error);
+  };
+  const setMine = (change: Partial<GameView["players"][number]>) => (g: GameView) => ({
+    ...g,
+    players: g.players.map((p) => (p.id === me ? { ...p, ...change } : p)),
+  });
+  const params = { code };
+  const ready = useMutation({
+    ...queries.games.ready.mutationOptions(),
+    onMutate: ({ body }) => optimistic(setMine({ ready: body.ready })),
+    onSuccess: ({ body }, _, id) => settle(id, body.version),
+    onError: (error, _, id) => rollback(error, id),
+  });
+  const settings = useMutation({
+    ...queries.games.settings.mutationOptions(),
+    onMutate: ({ body }) => optimistic((g) => ({ ...g, turnSeconds: body.turnSeconds })),
+    onSuccess: ({ body }, _, id) => settle(id, body.version),
+    onError: (error, _, id) => rollback(error, id),
+  });
+  const open = useMutation({
+    ...queries.games.open.mutationOptions(),
+    onMutate: ({ body }) => optimistic((g) => ({ ...g, opened: body.index })),
+    onSuccess: ({ body }, _, id) => settle(id, body.version),
+    onError: (error, _, id) => rollback(error, id),
+  });
+  const pause = useMutation({
+    ...queries.games.pause.mutationOptions(),
+    onMutate: ({ body }) =>
+      optimistic((g) => {
+        const now = Date.now() + offset;
+        if (body.paused && g.deadline !== null && g.pausedLeft === null) {
+          return { ...g, pausedLeft: Math.max(0, g.deadline - now) };
+        }
+        if (!body.paused && g.pausedLeft !== null) {
+          return { ...g, deadline: now + g.pausedLeft, pausedLeft: null };
+        }
+        return g;
+      }),
+    onSuccess: ({ body }, _, id) => settle(id, body.version),
+    onError: (error, _, id) => rollback(error, id),
+  });
+  const start = useMutation(queries.games.start.mutationOptions({ onError }));
+  const answer = useMutation(queries.games.answer.mutationOptions({ onError }));
+  const bank = useMutation(queries.games.bank.mutationOptions({ onError }));
+
+  if (!game) return null;
+
+  const meP = game.players.find((p) => p.id === me);
+  const turnPlayer = game.players.find((p) => p.id === game.turn) ?? null;
+  const lobby = game.phase === "lobby";
+  const playing = game.phase === "playing";
+  const paused = game.pausedLeft !== null;
+  const myTurn = playing && game.turn === me && !paused;
+  const armed = myTurn && game.opened !== null;
+  const allReady = game.players.every((p) => p.ready);
+  const host = game.players.find((p) => p.host);
+  const { card } = game;
+
+  const copyInvite = () => {
+    navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
+      () => show("Invite link copied"),
+      () => show(`Invite link: ${location.origin}/g/${code}`),
+    );
+  };
+
+  const submit = (given: string) => {
+    if (game.opened === null || !given.trim()) return;
+    answer.mutate({ params, body: { index: game.opened, answer: given } });
+  };
+
+  const onText = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const given = new FormData(event.currentTarget).get("answer");
+    if (typeof given === "string") submit(given);
+  };
+
+  const centre =
+    game.phase === "finished" ? (
+      <>
+        <p className="prompt">Final scores</p>
+        <ol className="grid gap-1 text-sm font-semibold">
+          {[...game.players]
+            .sort((a, b) => b.total - a.total)
+            .map((p) => (
+              <li key={p.id} className="flex justify-between gap-4">
+                <span>{p.name}</span>
+                <span className="tabular-nums">{p.total}</span>
+              </li>
+            ))}
+        </ol>
+      </>
+    ) : card ? (
+      <>
+        <p className="prompt">{card.prompt}</p>
+        {card.choices && (
+          <div className="flex max-w-full flex-wrap justify-center gap-[5px]">
+            {card.choices.map(({ choice, used }) => (
+              <button
+                key={choice}
+                type="button"
+                className={cls("choice", used && "used")}
+                disabled={!armed || used}
+                onClick={() => submit(choice)}
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
+        )}
+        {armed && !card.choices && (
+          <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
+            <input
+              name="answer"
+              className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
+              autoComplete="off"
+              aria-label="Answer"
+              maxLength={60}
+              ref={(input) => input?.focus()}
+            />
+            <button
+              className="grid place-items-center rounded-full bg-ink px-3 text-board"
+              aria-label="Answer"
+            >
+              <ArrowIcon />
+            </button>
+          </form>
+        )}
+      </>
+    ) : (
+      <p className="prompt">No cards yet</p>
+    );
+
+  const timer = (
+    <>
+      <div
+        ref={timerRef}
+        className={cls("timer", paused && "paused")}
+        style={{ "--left": lobby ? 1 : 0, "--ring": "rgb(37 48 45 / 15%)" } as CSSProperties}
+      />
+      {meP?.host && playing && game.turnSeconds > 0 && (
+        <button
+          type="button"
+          className="pause"
+          aria-label={paused ? "Resume timer" : "Pause timer"}
+          onClick={() => pause.mutate({ params, body: { paused: !paused } })}
+        >
+          {paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="shell">
+      <Header>
+        <button
+          type="button"
+          className="pill tracking-[0.14em]"
+          onClick={copyInvite}
+          aria-label="Copy invite link"
+        >
+          {code}
+          <CopyIcon />
+        </button>
+        <form method="post" action="/play/leave">
+          <button
+            className={cls("pill leave", confirmLeave && "confirm")}
+            aria-label="Leave game"
+            onClick={(event) => {
+              if (confirmLeave) return;
+              event.preventDefault();
+              setConfirmLeave(true);
+            }}
+          >
+            <LeaveIcon />
+            <span className="label">Leave</span>
+          </button>
+        </form>
+      </Header>
+
+      <main className="grid flex-1 content-start gap-2.5">
+        <div className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-0.5 pt-1 pb-1.5 md:justify-center">
+          {game.players.map((p) => (
+            <div
+              key={p.id}
+              className={cls(
+                "seat",
+                playing && p.id === game.turn && "turn",
+                playing && p.out && "out",
+              )}
+              style={{ "--seat": seatColor(p.seat) } as CSSProperties}
+            >
+              <span className="pawn">
+                {initial(p.name)}
+                {lobby && p.ready && (
+                  <span className="ready">
+                    <CheckIcon size={9} />
+                  </span>
+                )}
+              </span>
+              <span className="grid gap-[3px]">
+                <span className="flex items-baseline gap-2 text-sm leading-none font-semibold">
+                  {p.name}
+                  {!lobby && <span className="font-medium text-muted tabular-nums">{p.total}</span>}
+                </span>
+                <span className="flex h-1.5 gap-[3px]">
+                  {Array.from({ length: p.points }, (_, i) => (
+                    <i key={i} className="size-1.5 rounded-full bg-(--seat)" />
+                  ))}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid place-items-center">
+          <Board
+            key={game.roundNumber}
+            className={cls("play dealt", myTurn && "myturn", armed && "armed")}
+            centre={centre}
+            timer={timer}
+          >
+            {game.phase !== "finished" &&
+              card?.tokens.map((token, index) => {
+                const isOpen = playing && game.opened === index;
+                const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
+                return (
+                  <Token
+                    key={index}
+                    token={token}
+                    index={index}
+                    count={card.tokens.length}
+                    by={by}
+                    open={isOpen}
+                    pop={pops?.[index]}
+                    disabled={!myTurn || token.result !== null}
+                    onClick={() => {
+                      open.mutate({ params, body: { index: isOpen ? null : index } });
+                      if (!isOpen && matchMedia("(max-width: 720px)").matches) {
+                        document
+                          .querySelector(".centre")
+                          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }
+                    }}
+                  />
+                );
+              })}
+          </Board>
+        </div>
+
+        <div className="flex min-h-11 flex-wrap items-center justify-center gap-2.5">
+          {lobby && meP && (
+            <>
+              {meP.host && (
+                <fieldset className="seg" aria-label="Turn timer">
+                  <ClockIcon />
+                  {([0, 20, 40, 60] as const).map((seconds) => (
+                    <button
+                      key={seconds}
+                      type="button"
+                      aria-pressed={game.turnSeconds === seconds}
+                      onClick={() => settings.mutate({ params, body: { turnSeconds: seconds } })}
+                    >
+                      {seconds ? `${seconds}s` : "Off"}
+                    </button>
+                  ))}
+                </fieldset>
+              )}
+              <button
+                type="button"
+                className="toggle"
+                aria-pressed={meP.ready}
+                onClick={() => ready.mutate({ params, body: { ready: !meP.ready } })}
+              >
+                <span className="box">
+                  <CheckIcon />
+                </span>
+                Ready
+              </button>
+              {meP.host ? (
+                <button
+                  type="button"
+                  className="btn bg-token text-token-ink"
+                  disabled={!allReady || !card || start.isPending}
+                  onClick={() => start.mutate({ params })}
+                >
+                  Start
+                </button>
+              ) : (
+                allReady &&
+                host && <span className="text-sm text-muted">{host.name} starts the game</span>
+              )}
+            </>
+          )}
+          {myTurn && meP && (
+            <button
+              type="button"
+              className="btn bg-board text-ink shadow-[0_3px_0_var(--color-board-edge)]"
+              disabled={bank.isPending}
+              onClick={() => bank.mutate({ params })}
+            >
+              {meP.points ? `Bank +${meP.points}` : "Pass"}
+            </button>
+          )}
+          {game.phase === "finished" && (
+            <form method="post" action="/play/leave">
+              <button className="btn bg-board text-ink">Back to start</button>
+            </form>
+          )}
+        </div>
+      </main>
+
+      {lobby && <Footer />}
+      {toast && <output className="toast">{toast}</output>}
+    </div>
+  );
+}

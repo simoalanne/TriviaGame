@@ -1,0 +1,324 @@
+import type { CardInput } from "../schemas.ts";
+
+const MAX_PLAYERS = 4;
+export const ROUND_PAUSE_MS = 3500;
+
+export type Player = {
+  id: string;
+  name: string;
+  seat: number;
+  host: boolean;
+  ready: boolean;
+  total: number;
+  points: number;
+  out: boolean;
+};
+
+type Token = {
+  text: string;
+  answer: string;
+  result: "right" | "wrong" | "missed" | null;
+  by: string | null;
+};
+
+export type Round = {
+  cardId: number;
+  prompt: string;
+  choices: string[] | null;
+  uniqueChoices: boolean;
+  tokens: Token[];
+};
+
+type Phase = "lobby" | "playing" | "roundOver" | "finished";
+
+export type Game = {
+  code: string;
+  phase: Phase;
+  players: Player[];
+  round: Round | null;
+  roundNumber: number;
+  played: number[];
+  turn: string | null;
+  opened: number | null;
+  turnSeconds: number;
+  deadline: number | null;
+  pausedLeft: number | null;
+};
+
+export type Rejection =
+  | "GAME_FULL"
+  | "NAME_TAKEN"
+  | "GAME_FINISHED"
+  | "HOST_ONLY"
+  | "NOT_IN_LOBBY"
+  | "NOT_READY"
+  | "NO_CARDS"
+  | "NOT_YOUR_TURN"
+  | "TOKEN_TAKEN"
+  | "PAUSED";
+
+export class Rejected extends Error {
+  constructor(readonly reason: Rejection) {
+    super(reason);
+  }
+}
+
+const shuffle = <T>(items: T[]) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j] as T, result[i] as T];
+  }
+  return result;
+};
+
+export function toRound(id: number, card: CardInput): Round {
+  return {
+    cardId: id,
+    prompt: card.prompt,
+    choices: card.answerMode === "CHOICES" ? (card.choices ?? []) : null,
+    uniqueChoices: card.answerMode === "CHOICES" && Boolean(card.choicesAreUnique),
+    tokens: shuffle(card.entries).map(({ text, answer }) => ({
+      text,
+      answer,
+      result: null,
+      by: null,
+    })),
+  };
+}
+
+const player = (game: Game, id: string) => {
+  const found = game.players.find((p) => p.id === id);
+  if (!found) throw new Rejected("NOT_YOUR_TURN");
+  return found;
+};
+
+const requireHost = (game: Game, id: string) => {
+  if (!player(game, id).host) throw new Rejected("HOST_ONLY");
+};
+
+const requireTurn = (game: Game, id: string) => {
+  if (game.phase !== "playing" || game.turn !== id) throw new Rejected("NOT_YOUR_TURN");
+  if (game.pausedLeft !== null) throw new Rejected("PAUSED");
+};
+
+const freeSeat = (game: Game) =>
+  [0, 1, 2, 3].find((seat) => !game.players.some((p) => p.seat === seat)) ?? 0;
+
+const newPlayer = (game: Game, name: string, host: boolean): Player => ({
+  id: crypto.randomUUID(),
+  name,
+  seat: freeSeat(game),
+  host,
+  ready: false,
+  total: 0,
+  points: 0,
+  out: false,
+});
+
+export function createGame(code: string, hostName: string, firstRound: Round | null) {
+  const game: Game = {
+    code,
+    phase: "lobby",
+    players: [],
+    round: firstRound,
+    roundNumber: 1,
+    played: firstRound ? [firstRound.cardId] : [],
+    turn: null,
+    opened: null,
+    turnSeconds: 20,
+    deadline: null,
+    pausedLeft: null,
+  };
+  const host = newPlayer(game, hostName, true);
+  game.players.push(host);
+  return { game, playerId: host.id };
+}
+
+export function join(game: Game, name: string) {
+  if (game.phase === "finished") throw new Rejected("GAME_FINISHED");
+  if (game.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+    throw new Rejected("NAME_TAKEN");
+  }
+  if (game.players.length >= MAX_PLAYERS) throw new Rejected("GAME_FULL");
+  const joined = newPlayer(game, name, false);
+  if (game.phase !== "lobby") Object.assign(joined, { ready: true, out: true });
+  game.players.push(joined);
+  return joined.id;
+}
+
+export function setReady(game: Game, id: string, ready: boolean) {
+  if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
+  player(game, id).ready = ready;
+}
+
+export function setTurnSeconds(game: Game, id: string, seconds: number) {
+  requireHost(game, id);
+  if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
+  game.turnSeconds = seconds;
+}
+
+const armTurn = (game: Game, now: number) => {
+  game.opened = null;
+  game.pausedLeft = null;
+  game.deadline = game.turnSeconds ? now + game.turnSeconds * 1000 : null;
+};
+
+export function start(game: Game, id: string, now: number) {
+  requireHost(game, id);
+  if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
+  if (!game.players.every((p) => p.ready)) throw new Rejected("NOT_READY");
+  if (!game.round) throw new Rejected("NO_CARDS");
+  game.phase = "playing";
+  game.turn = game.players[0]?.id ?? null;
+  armTurn(game, now);
+}
+
+export function open(game: Game, id: string, index: number | null) {
+  requireTurn(game, id);
+  if (index !== null && game.round?.tokens[index]?.result !== null)
+    throw new Rejected("TOKEN_TAKEN");
+  game.opened = index;
+}
+
+const matches = (expected: string, given: string) =>
+  expected.trim().toLowerCase() === given.trim().toLowerCase();
+
+export function answer(game: Game, id: string, index: number, given: string, now: number) {
+  requireTurn(game, id);
+  const token = game.round?.tokens[index];
+  if (!token || token.result !== null) throw new Rejected("TOKEN_TAKEN");
+  const answerer = player(game, id);
+  const isCorrect = matches(token.answer, given);
+  token.result = isCorrect ? "right" : "wrong";
+  token.by = id;
+  answerer.points = isCorrect ? answerer.points + 1 : 0;
+  advance(game, now);
+  return { isCorrect, correctAnswer: token.answer };
+}
+
+export function bank(game: Game, id: string, now: number) {
+  requireTurn(game, id);
+  player(game, id).out = true;
+  advance(game, now);
+}
+
+export function pause(game: Game, id: string, paused: boolean, now: number) {
+  requireHost(game, id);
+  if (game.phase !== "playing" || !game.turnSeconds || game.deadline === null) return;
+  if (paused && game.pausedLeft === null) {
+    game.pausedLeft = Math.max(0, game.deadline - now);
+  } else if (!paused && game.pausedLeft !== null) {
+    game.deadline = now + game.pausedLeft;
+    game.pausedLeft = null;
+  }
+}
+
+export function leave(game: Game, id: string, now: number) {
+  const index = game.players.findIndex((p) => p.id === id);
+  const [left] = index === -1 ? [] : game.players.splice(index, 1);
+  if (!left) return;
+  if (left.host && game.players[0]) game.players[0].host = true;
+  if (game.phase === "playing" && game.turn === id && game.players.length > 0) {
+    advance(game, now, index - 1);
+  }
+}
+
+export function disconnect(game: Game, id: string) {
+  if (game.turn === id) game.opened = null;
+}
+
+function advance(
+  game: Game,
+  now: number,
+  from = game.players.findIndex((p) => p.id === game.turn),
+) {
+  const tokens = game.round?.tokens ?? [];
+  const active = game.players.filter((p) => !p.out);
+  if (tokens.every((t) => t.result !== null) || active.length === 0) return endRound(game, now);
+  for (let step = 1; step <= game.players.length; step += 1) {
+    const next = game.players[(from + step) % game.players.length];
+    if (next && !next.out) {
+      game.turn = next.id;
+      break;
+    }
+  }
+  armTurn(game, now);
+}
+
+function endRound(game: Game, now: number) {
+  for (const p of game.players) {
+    p.total += p.points;
+    p.points = 0;
+  }
+  for (const t of game.round?.tokens ?? []) if (t.result === null) t.result = "missed";
+  game.phase = "roundOver";
+  game.turn = null;
+  game.opened = null;
+  game.pausedLeft = null;
+  game.deadline = now + ROUND_PAUSE_MS;
+}
+
+export function nextRound(game: Game, round: Round | null, now: number) {
+  if (!round) {
+    Object.assign(game, { phase: "finished", round: null, turn: null, deadline: null });
+    return;
+  }
+  game.round = round;
+  game.played.push(round.cardId);
+  game.roundNumber += 1;
+  game.phase = "playing";
+  for (const p of game.players) p.out = false;
+  game.turn = game.players[(game.roundNumber - 1) % game.players.length]?.id ?? null;
+  armTurn(game, now);
+}
+
+/** Applies a passed deadline. Returns "deal" when the next card is needed. */
+export function expire(game: Game, now: number): "changed" | "deal" | null {
+  if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
+  if (game.phase === "roundOver") return "deal";
+  if (game.phase !== "playing" || !game.turn) return null;
+  player(game, game.turn).out = true;
+  advance(game, now);
+  return "changed";
+}
+
+export type GameView = ReturnType<typeof view>;
+
+export function view(game: Game) {
+  const revealAll = game.phase === "roundOver" || game.phase === "finished";
+  const { round } = game;
+  const taken = new Set(
+    round?.uniqueChoices ? round.tokens.filter((t) => t.result).map((t) => t.answer) : [],
+  );
+  return {
+    code: game.code,
+    phase: game.phase,
+    roundNumber: game.roundNumber,
+    turn: game.turn,
+    opened: game.opened,
+    turnSeconds: game.turnSeconds,
+    deadline: game.deadline,
+    pausedLeft: game.pausedLeft,
+    players: game.players.map(({ id, name, seat, host, ready, total, points, out }) => ({
+      id,
+      name,
+      seat,
+      host,
+      ready,
+      total,
+      points,
+      out,
+    })),
+    card: round && {
+      prompt: round.prompt,
+      choices: round.choices?.map((choice) => ({ choice, used: taken.has(choice) })) ?? null,
+      tokens: round.tokens.map((t) => ({
+        text: t.text,
+        answer: t.result || revealAll ? t.answer : null,
+        result: t.result,
+        by: t.by,
+      })),
+    },
+  };
+}

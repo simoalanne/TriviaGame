@@ -1,0 +1,3 @@
+[install]
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["@rest-rpc/server", "@rest-rpc/core", "@rest-rpc/tanstack-query"]

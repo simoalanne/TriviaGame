@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "bunVersion": "1.4.x",
+  "buildCommand": "bun run build",
+  "regions": ["fra1"],
+  "functions": {
+    "src/server.ts": { "includeFiles": "public/**", "maxDuration": 300 }
+  }
+}

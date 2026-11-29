@@ -1,0 +1,201 @@
+import { describe, expect, test } from "bun:test";
+
+import {
+  answer,
+  bank,
+  createGame,
+  expire,
+  join,
+  leave,
+  nextRound,
+  open,
+  pause,
+  Rejected,
+  ROUND_PAUSE_MS,
+  setReady,
+  start,
+  view,
+  type Game,
+  type Rejection,
+  type Round,
+} from "./rules.ts";
+
+const round = (id = 1, size = 3): Round => ({
+  cardId: id,
+  prompt: "Capitals",
+  choices: null,
+  uniqueChoices: false,
+  tokens: Array.from({ length: size }, (_, i) => ({
+    text: `Q${i}`,
+    answer: `A${i}`,
+    result: null,
+    by: null,
+  })),
+});
+
+function playing(names = ["Ann", "Ben"], size = 3) {
+  const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", round(1, size));
+  const ids = [playerId, ...names.slice(1).map((name) => join(game, name))];
+  for (const id of ids) setReady(game, id, true);
+  start(game, playerId, 0);
+  return { game, ids: ids as [string, string, ...string[]] };
+}
+
+const rejects = (fn: () => unknown, reason: Rejection) => {
+  try {
+    fn();
+  } catch (error) {
+    expect(error).toBeInstanceOf(Rejected);
+    expect((error as Rejected).reason).toBe(reason);
+    return;
+  }
+  throw new Error(`Expected ${reason}`);
+};
+
+const turnName = (game: Game) => game.players.find((p) => p.id === game.turn)?.name;
+
+describe("lobby", () => {
+  test("names are unique and games hold four players", () => {
+    const { game } = createGame("ABCDEF", "Ann", round());
+    rejects(() => join(game, "ann"), "NAME_TAKEN");
+    join(game, "Ben");
+    join(game, "Cid");
+    join(game, "Dee");
+    rejects(() => join(game, "Eve"), "GAME_FULL");
+    expect(game.players.map((p) => p.seat)).toEqual([0, 1, 2, 3]);
+  });
+
+  test("only the host starts, once everyone is ready", () => {
+    const { game, playerId } = createGame("ABCDEF", "Ann", round());
+    const ben = join(game, "Ben");
+    setReady(game, playerId, true);
+    rejects(() => start(game, ben, 0), "HOST_ONLY");
+    rejects(() => start(game, playerId, 0), "NOT_READY");
+    setReady(game, ben, true);
+    start(game, playerId, 0);
+    expect(game.phase).toBe("playing");
+    expect(game.turn).toBe(playerId);
+  });
+
+  test("a player joining mid-round waits for the next card", () => {
+    const { game } = playing();
+    const cid = join(game, "Cid");
+    expect(game.players.find((p) => p.id === cid)?.out).toBe(true);
+  });
+});
+
+describe("turns", () => {
+  test("a right answer scores, a wrong one wipes the round points", () => {
+    const { game, ids } = playing(["Ann", "Ben"], 6);
+    const [ann, ben] = ids;
+    expect(answer(game, ann, 0, " a0 ", 1).isCorrect).toBe(true);
+    answer(game, ben, 1, "nope", 2);
+    answer(game, ann, 2, "A2", 3);
+    expect(game.players[0]?.points).toBe(2);
+    answer(game, ben, 3, "A3", 4);
+    answer(game, ann, 4, "wrong", 5);
+    expect(game.players[0]?.points).toBe(0);
+    rejects(() => answer(game, ben, 0, "A0", 6), "TOKEN_TAKEN");
+  });
+
+  test("only the current player acts, and banked players are skipped", () => {
+    const { game, ids } = playing(["Ann", "Ben", "Cid"], 6);
+    const [ann, ben] = ids;
+    rejects(() => open(game, ben, 0), "NOT_YOUR_TURN");
+    bank(game, ann, 1);
+    expect(turnName(game)).toBe("Ben");
+    answer(game, ben, 0, "A0", 2);
+    expect(turnName(game)).toBe("Cid");
+    answer(game, ids[2] as string, 1, "A1", 3);
+    expect(turnName(game)).toBe("Ben");
+  });
+
+  test("the round ends when every token is answered, adding points to totals", () => {
+    const { game, ids } = playing(["Ann", "Ben"], 2);
+    answer(game, ids[0], 0, "A0", 1);
+    answer(game, ids[1], 1, "A1", 2);
+    expect(game.phase).toBe("roundOver");
+    expect(game.players.map((p) => p.total)).toEqual([1, 1]);
+    expect(game.deadline).toBe(2 + ROUND_PAUSE_MS);
+  });
+
+  test("the round ends when everyone banks, revealing the rest as missed", () => {
+    const { game, ids } = playing();
+    bank(game, ids[0], 1);
+    bank(game, ids[1], 2);
+    expect(game.round?.tokens.every((t) => t.result === "missed")).toBe(true);
+  });
+});
+
+describe("deadlines", () => {
+  test("a timed-out player sits out the round", () => {
+    const { game } = playing();
+    const deadline = game.deadline ?? 0;
+    expect(expire(game, deadline - 1)).toBeNull();
+    expect(expire(game, deadline)).toBe("changed");
+    expect(game.players[0]?.out).toBe(true);
+    expect(turnName(game)).toBe("Ben");
+  });
+
+  test("pausing freezes the clock", () => {
+    const { game, ids } = playing();
+    const deadline = game.deadline ?? 0;
+    pause(game, ids[0], true, deadline - 1000);
+    expect(expire(game, deadline + 10_000)).toBeNull();
+    rejects(() => answer(game, ids[0], 0, "A0", deadline), "PAUSED");
+    pause(game, ids[0], false, deadline + 10_000);
+    expect(game.deadline).toBe(deadline + 11_000);
+  });
+
+  test("after the round pause the next card is dealt, or the game finishes", () => {
+    const { game, ids } = playing();
+    bank(game, ids[0], 1);
+    bank(game, ids[1], 2);
+    expect(expire(game, 2 + ROUND_PAUSE_MS)).toBe("deal");
+    nextRound(game, round(2), 5000);
+    expect(game.phase).toBe("playing");
+    expect(game.players.every((p) => !p.out)).toBe(true);
+    expect(turnName(game)).toBe("Ben");
+    bank(game, ids[1], 6000);
+    bank(game, ids[0], 7000);
+    nextRound(game, null, 9000);
+    expect(game.phase).toBe("finished");
+  });
+
+  test("the first turn gets the same time as every other turn", () => {
+    const { game } = playing();
+    expect(game.deadline).toBe(game.turnSeconds * 1000);
+  });
+
+  test("no timer means no deadline", () => {
+    const { game, playerId } = createGame("ABCDEF", "Ann", round());
+    game.turnSeconds = 0;
+    setReady(game, playerId, true);
+    start(game, playerId, 0);
+    expect(game.deadline).toBeNull();
+  });
+});
+
+describe("leaving", () => {
+  test("leaving on your turn passes it on and hands over the host", () => {
+    const { game, ids } = playing(["Ann", "Ben", "Cid"]);
+    leave(game, ids[0], 1);
+    expect(turnName(game)).toBe("Ben");
+    expect(game.players[0]?.host).toBe(true);
+  });
+
+  test("the last player to leave empties the game", () => {
+    const { game, ids } = playing(["Ann"]);
+    leave(game, ids[0], 1);
+    expect(game.players).toHaveLength(0);
+  });
+});
+
+test("the view hides unanswered answers until the round is over", () => {
+  const { game, ids } = playing();
+  answer(game, ids[0], 0, "A0", 1);
+  expect(view(game).card?.tokens.map((t) => t.answer)).toEqual(["A0", null, null]);
+  bank(game, ids[1], 2);
+  bank(game, ids[0], 3);
+  expect(view(game).card?.tokens.map((t) => t.answer)).toEqual(["A0", "A1", "A2"]);
+});

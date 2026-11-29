@@ -1,20 +1,53 @@
 {
-	"name": "trivia-game",
-	"private": true,
-	"type": "module",
-	"description": "Turn-based multiplayer trivia game in a TypeScript monorepo.",
-	"packageManager": "pnpm@11.24.0",
-	"scripts": {
-		"dev:frontend": "pnpm --filter frontend dev",
-		"dev:backend": "pnpm --filter backend start",
-		"typecheck": "pnpm -r --parallel --no-bail typecheck",
-		"test": "pnpm -r --parallel --no-bail --if-present test",
-		"lint": "biome check --write",
-		"lint:unsafe": "biome check --write --unsafe ."
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.5.11",
-		"lefthook": "2.1.12",
-		"typescript": "^7.0.2"
-	}
+  "name": "trivia-game",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "build": "NODE_ENV=production bun scripts/build.ts",
+    "start": "NODE_ENV=production bun src/server.ts",
+    "typecheck": "tsc",
+    "check": "oxfmt --check && oxlint && bun run typecheck && knip && bun test",
+    "fix": "oxfmt && oxlint --fix",
+    "test": "bun test",
+    "db:push": "drizzle-kit push",
+    "db:seed": "bun scripts/seed.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@rest-rpc/core": "0.8.1",
+    "@rest-rpc/server": "0.8.1",
+    "@rest-rpc/tanstack-query": "0.8.1",
+    "@tanstack/react-query": "^5.108.4",
+    "bun-plugin-tailwind": "^0.1.2",
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "1.0.0-rc.6",
+    "knip": "^6.48.0",
+    "lefthook": "^2.2.3",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2008",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "lefthook"
+  ]
 }

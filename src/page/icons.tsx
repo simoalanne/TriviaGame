@@ -1,0 +1,77 @@
+const stroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+export const CopyIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <rect x="9" y="9" width="12" height="12" rx="2" />
+    <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+  </svg>
+);
+
+export const LeaveIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h11" />
+  </svg>
+);
+
+export const CheckIcon = ({ size = 11 }: { size?: number }) => (
+  <svg
+    viewBox="0 0 12 12"
+    width={size}
+    height={size}
+    fill="none"
+    stroke="#fff"
+    strokeWidth={2.4}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M2.5 6.5l2.3 2.3 4.7-5" />
+  </svg>
+);
+
+export const ClockIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width={15}
+    height={15}
+    className="mr-1.5 ml-2 opacity-70"
+    {...stroke}
+    aria-hidden
+  >
+    <circle cx="12" cy="13" r="8" />
+    <path d="M12 9v4l2 2M9 2h6" />
+  </svg>
+);
+
+export const PauseIcon = () => (
+  <svg viewBox="0 0 12 12" width={12} height={12} fill="currentColor" aria-hidden>
+    <rect x="2" y="1" width="3" height="10" rx="1" />
+    <rect x="7" y="1" width="3" height="10" rx="1" />
+  </svg>
+);
+
+export const PlayIcon = () => (
+  <svg viewBox="0 0 12 12" width={12} height={12} fill="currentColor" aria-hidden>
+    <path d="M3 1.5v9l7.5-4.5z" />
+  </svg>
+);
+
+export const ArrowIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width={16}
+    height={16}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.5}
+    aria-hidden
+  >
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
