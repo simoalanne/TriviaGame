@@ -7,14 +7,19 @@ export function LocaleSwitcher({ path = "" }: { path?: string }) {
   const t = useMessages();
   return (
     <>
-      <button type="button" className="pill" aria-label={t.language} popoverTarget="locale-menu">
+      <button
+        type="button"
+        className="pill locale-button"
+        aria-label={t.language}
+        popoverTarget="locale-menu"
+      >
         <GlobeIcon />
       </button>
       <nav
         id="locale-menu"
         popover="auto"
         aria-label={t.language}
-        className="inset-auto top-14 right-4 m-0 min-w-32 rounded-2xl bg-board p-1 text-ink shadow-lg"
+        className="locale-menu min-w-32 rounded-2xl bg-board p-1 text-ink shadow-lg"
       >
         {locales.map((option) => (
           <a
