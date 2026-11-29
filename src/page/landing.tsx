@@ -1,6 +1,6 @@
 import { DemoBoard } from "../board/board.tsx";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
-import { Footer, Header } from "./document.tsx";
+import { appName, Footer, Header } from "./document.tsx";
 
 export function Landing({
   error,
@@ -24,7 +24,7 @@ export function Landing({
       <main className="grid flex-1 grid-cols-1 content-start items-center gap-6 pt-[2vh] [grid-template-areas:'title''play''demo''rules'] md:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] md:content-center md:gap-x-12 md:pt-[3vh] md:[grid-template-areas:'title_play''demo_play''rules_play']">
         <div className="[grid-area:title]">
           <h1 className="font-display text-[clamp(48px,8vw,96px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
-            {invite ? `${t.join} ${invite}` : "Ringside"}
+            {invite ? `${t.join} ${invite}` : appName}
           </h1>
           <p className="mt-3 text-[17px] text-muted">{t.description}</p>
         </div>

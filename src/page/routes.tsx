@@ -17,7 +17,7 @@ import {
 } from "../i18n/locale.ts";
 import { gameCode, playerName } from "../schemas.ts";
 import type { Assets } from "./assets.ts";
-import { Document } from "./document.tsx";
+import { appName, Document } from "./document.tsx";
 import { GameRoot } from "./game.tsx";
 import { Landing, NotFound } from "./landing.tsx";
 
@@ -106,7 +106,7 @@ export function pageRoutes(assets: Assets) {
         if (!row) {
           return html(
             locale,
-            <Document assets={assets} locale={locale} title={`${t.noGame} · Ringside`}>
+            <Document assets={assets} locale={locale} title={`${t.noGame} · ${appName}`}>
               <NotFound />
             </Document>,
             404,
@@ -118,7 +118,7 @@ export function pageRoutes(assets: Assets) {
         if (!me || !row.state.players.some((p) => p.id === me)) {
           return html(
             locale,
-            <Document assets={assets} locale={locale} title={`${t.join} ${row.code} · Ringside`}>
+            <Document assets={assets} locale={locale} title={`${t.join} ${row.code} · ${appName}`}>
               <Landing {...query} invite={row.code} />
             </Document>,
           );
@@ -130,7 +130,12 @@ export function pageRoutes(assets: Assets) {
         };
         return html(
           locale,
-          <Document assets={assets} locale={locale} title={`${row.code} · Ringside`} island={props}>
+          <Document
+            assets={assets}
+            locale={locale}
+            title={`${row.code} · ${appName}`}
+            island={props}
+          >
             <GameRoot {...props} />
           </Document>,
         );

@@ -1,4 +1,4 @@
-# Ringside
+# Trivia
 
 A turn-based trivia game for 2 to 4 players around one board. One developer, no users depending on it yet. Local data is disposable, breaking changes are fine. Prefer the simplest thing that works.
 
