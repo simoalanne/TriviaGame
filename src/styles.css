@@ -682,7 +682,12 @@
     background: var(--color-table);
     color: var(--color-text);
     text-align: start;
+    overscroll-behavior: contain;
     box-shadow: 0 24px 48px rgb(0 0 0 / 45%);
+  }
+
+  html:has(.sheet[open]) {
+    overflow: hidden;
   }
 
   .sheet[open] {
