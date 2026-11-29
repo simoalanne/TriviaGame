@@ -67,7 +67,8 @@
     "bank": "Bank",
     "pass": "Pass",
     "backToStart": "Back to start",
-    "finalScores": "Final scores",
+    "winner": "Winner",
+    "tie": "Tie",
     "noCards": "No cards yet",
     "demo": {
       "prompt": "Name the capital",
@@ -150,7 +151,8 @@
     "bank": "Talleta",
     "pass": "Ohita",
     "backToStart": "Takaisin alkuun",
-    "finalScores": "Lopputulokset",
+    "winner": "Voittaja",
+    "tie": "Tasapeli",
     "noCards": "Ei vielä kortteja",
     "demo": {
       "prompt": "Mikä on pääkaupunki?",

@@ -255,6 +255,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
   const lobby = game.phase === "lobby";
   const playing = game.phase === "playing";
   const paused = game.pausedLeft !== null;
+  const finished = game.phase === "finished";
   const myTurn = playing && game.turn === me && !paused;
   const armed = myTurn && game.opened !== null;
   const allReady = game.players.every((p) => p.ready);
@@ -325,20 +326,25 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
     </>
   );
 
+  const best = Math.max(...game.players.map((p) => p.total));
+  const winners = game.players.filter((p) => p.total === best);
+
   const finishedCentre = (
     <>
-      <p className="prompt">{t.finalScores}</p>
-      <ol className="grid gap-1 text-sm font-semibold">
-        {[...game.players]
-          .sort((a, b) => b.total - a.total)
-          .map((p) => (
-            <li key={p.id} className="flex justify-between gap-4">
-              <span>{p.name}</span>
-              <span className="tabular-nums">{p.total}</span>
-            </li>
-          ))}
-      </ol>
-      <form method="post" action={`/${locale}/play/leave`}>
+      <p className="eyebrow">{winners.length > 1 ? t.tie : t.winner}</p>
+      <p className="flex flex-wrap justify-center gap-1.5">
+        {winners.map((p) => (
+          <span
+            key={p.id}
+            className="pawn"
+            style={{ "--seat": seatColor(p.seat) } as CSSProperties}
+          >
+            {initial(p.name)}
+          </span>
+        ))}
+      </p>
+      <p className="score">{best}</p>
+      <form method="post" action={`/${locale}/play/leave`} className="mt-2">
         <button className="btn bg-ink text-board">{t.backToStart}</button>
       </form>
     </>
@@ -414,7 +420,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
 
   const centre = lobby
     ? lobbyCentre
-    : game.phase === "finished"
+    : finished
       ? finishedCentre
       : paused
         ? pausedCentre
@@ -533,6 +539,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
               armed && "armed",
               playing && !myTurn && "idle",
               paused && "paused",
+              finished && "finished",
             )}
             centre={centre}
             timer={timer}
@@ -542,7 +549,6 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
                 <Token key={index} token={token} index={index} count={6} disabled />
               ))}
             {!lobby &&
-              game.phase !== "finished" &&
               card?.tokens.map((token, index) => {
                 const isOpen = playing && game.opened === index;
                 const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);

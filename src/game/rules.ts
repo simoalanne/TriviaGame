@@ -274,7 +274,7 @@ function endRound(game: Game, now: number) {
 
 export function nextRound(game: Game, round: Round | null, now: number) {
   if (!round) {
-    Object.assign(game, { phase: "finished", round: null, turn: null, deadline: null });
+    Object.assign(game, { phase: "finished", turn: null, deadline: null });
     return;
   }
   game.round = round;

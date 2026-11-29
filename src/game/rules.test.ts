@@ -162,6 +162,7 @@ describe("deadlines", () => {
     bank(game, ids[0], 7000);
     nextRound(game, null, 9000);
     expect(game.phase).toBe("finished");
+    expect(game.round?.cardId).toBe(2);
   });
 
   test("the game finishes after the host's number of rounds", () => {
