@@ -66,7 +66,7 @@ export const cardRoutes = {
     .body(cardInput)
     .openAPI({
       summary:
-        "Create a question card: a prompt and 2–10 entries, each with an answer. CHOICES cards also list the choices players pick from.",
+        "Create a question card: a prompt and 6–10 entries, each with an answer. CHOICES cards also list the choices players pick from.",
     })
     .handler(async ({ body }) =>
       found((await db.insert(cards).values({ card: body }).returning())[0]),

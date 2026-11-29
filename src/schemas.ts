@@ -13,9 +13,15 @@ export const cardInput = z
     tags: z.array(text(30)).max(5).refine(unique, "Tags must be unique").default([]),
     answerMode: z.enum(["TEXT", "CHOICES"]),
     entries: z
-      .array(z.object({ text: text(60), answer: text(30) }))
-      .min(2)
-      .max(10),
+      .array(
+        z.object({
+          text: text(60),
+          answer: text(30),
+        }),
+      )
+      .min(6, "A card needs at least 6 entries so players can choose when to stop")
+      .max(10)
+      .refine((entries) => unique(entries.map((entry) => entry.text)), "Entries must be unique"),
     choices: z
       .array(text(30))
       .min(2)
@@ -32,6 +38,16 @@ export const cardInput = z
     if (card.answerMode === "TEXT") {
       if (card.choices)
         ctx.addIssue({ code: "custom", message: "TEXT cards have no choices", path: ["choices"] });
+      card.entries.forEach((entry, index) => {
+        if (/\s/.test(entry.answer)) {
+          ctx.addIssue({
+            code: "custom",
+            message:
+              "TEXT answers are matched exactly, so they must be one word or number; use CHOICES for longer answers",
+            path: ["entries", index, "answer"],
+          });
+        }
+      });
       return;
     }
     if (!card.choices) {
@@ -48,11 +64,43 @@ export const cardInput = z
         });
       }
     });
+    const isOrdering = choices.every((choice) => /^\d+$/.test(choice));
+    if (
+      isOrdering &&
+      (!card.choicesAreUnique ||
+        choices.some((choice, index) => choice !== String(index + 1)) ||
+        choices.length !== card.entries.length)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: 'Ordering cards need choices "1" to N, one per entry, with choicesAreUnique true',
+        path: ["choices"],
+      });
+    }
+    const used = card.entries.map((entry) => entry.answer);
+    const leastUsed = Math.min(
+      ...choices.map((choice) => used.filter((answer) => answer === choice).length),
+    );
+    if (choices.length === 2 && leastUsed < 2) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Two-choice cards (like true/false) need each choice as the answer at least twice",
+        path: ["entries"],
+      });
+    }
+    if (!card.choicesAreUnique && choices.length > 2 && new Set(used).size < 3) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Matching cards need at least 3 different answers",
+        path: ["entries"],
+      });
+    }
     if (card.choicesAreUnique) {
       if (choices.length !== card.entries.length) {
         ctx.addIssue({
           code: "custom",
-          message: "Unique choices need one choice per entry",
+          message:
+            "Unique choices need one choice per entry; set choicesAreUnique false to keep extra choices as distractors",
           path: ["choices"],
         });
       }
