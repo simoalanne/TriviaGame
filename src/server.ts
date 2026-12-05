@@ -20,7 +20,7 @@ const app = createApp(
       via: "api" as const,
       request,
     }),
-    sse: { keepAlive: 20_000, initialComment: true },
+    sse: { keepAlive: 5_000, initialComment: true },
   },
 );
 
