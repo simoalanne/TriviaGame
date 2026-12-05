@@ -197,8 +197,14 @@ export function open(game: Game, id: string, index: number | null) {
   game.opened = index;
 }
 
-const matches = (expected: string, given: string) =>
-  expected.trim().toLowerCase() === given.trim().toLowerCase();
+const slug = (text: string) =>
+  text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+
+const matches = (expected: string, given: string) => slug(expected) === slug(given);
 
 export function answer(game: Game, id: string, index: number, given: string, now: number) {
   requireTurn(game, id);

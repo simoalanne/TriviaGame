@@ -99,6 +99,24 @@ describe("turns", () => {
     rejects(() => answer(game, ben, 0, "A0", 6), "TOKEN_TAKEN");
   });
 
+  test("answers match ignoring case, spacing and punctuation, but not spelling", () => {
+    const judge = (expected: string, given: string) => {
+      const { game, ids } = playing();
+      const token = game.round?.tokens[0];
+      if (token) token.answer = expected;
+      return answer(game, ids[0], 0, given, 1).isCorrect;
+    };
+    expect(judge("Jean-Paul Sartre", "  jean paul sartre!")).toBe(true);
+    expect(judge("St. Petersburg", "st petersburg")).toBe(true);
+    expect(judge("Rock 'n' Roll", "rock-n-roll")).toBe(true);
+    expect(judge("Hämeenlinna", "HÄMEENLINNA")).toBe(true);
+    expect(judge("Hämeenlinna", "Ha\u0308meenlinna")).toBe(true);
+    expect(judge("1984", "1984.")).toBe(true);
+    expect(judge("Hämeenlinna", "Hameenlinna")).toBe(false);
+    expect(judge("Sartre", "Satre")).toBe(false);
+    expect(judge("New York", "Newyork")).toBe(false);
+  });
+
   test("only the current player acts, and banked players are skipped", () => {
     const { game, ids } = playing(["Ann", "Ben", "Cid"], 6);
     const [ann, ben] = ids;
