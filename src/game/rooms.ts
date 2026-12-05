@@ -1,12 +1,12 @@
 import { routeError } from "@rest-rpc/server";
-import { and, count, eq, inArray, lt, notInArray, sql } from "drizzle-orm";
+import { eq, lt, sql } from "drizzle-orm";
 import { Client } from "pg";
 import * as z from "zod";
 
 import { db, type Db } from "../db/index.ts";
 import { cards, games } from "../db/schema.ts";
 import type { Deck } from "../schemas.ts";
-import { anyCard, createGame, Rejected, toRound, type Game } from "./rules.ts";
+import { anyCard, createGame, deckOptions, inDeck, Rejected, toRound, type Game } from "./rules.ts";
 
 export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
 export const NotInGame = routeError("NOT_IN_GAME", { status: 403 });
@@ -20,45 +20,23 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const CHANNEL = "games";
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
-const inDeck = (deck: Deck) => [
-  deck.tags.length
-    ? sql`${cards.card}->'tags' ?| array[${sql.join(
-        deck.tags.map((tag) => sql`${tag}`),
-        sql`, `,
-      )}]::text[]`
-    : undefined,
-  deck.difficulties.length
-    ? inArray(sql`${cards.card}->>'difficulty'`, deck.difficulties)
-    : undefined,
-];
+const deckCards = async (tx: Db | Tx, deck: Deck) =>
+  (await tx.select({ id: cards.id, card: cards.card }).from(cards)).filter((row) =>
+    inDeck(row.card, deck),
+  );
 
 export async function drawRound(tx: Db | Tx, played: number[], deck: Deck) {
-  const [row] = await tx
-    .select()
-    .from(cards)
-    .where(and(...inDeck(deck), played.length ? notInArray(cards.id, played) : undefined))
-    .orderBy(sql`random()`)
-    .limit(1);
+  const left = (await deckCards(tx, deck)).filter((row) => !played.includes(row.id));
+  const row = left[Math.floor(Math.random() * left.length)];
   return row ? toRound(row.id, row.card) : null;
 }
 
 export async function countCards(tx: Db | Tx, deck: Deck) {
-  const [row] = await tx
-    .select({ matching: count() })
-    .from(cards)
-    .where(and(...inDeck(deck)));
-  return row?.matching ?? 0;
+  return (await deckCards(tx, deck)).length;
 }
 
-export async function topics(limit = 12) {
-  const rows = await db.select({ tags: sql<string[]>`${cards.card}->'tags'` }).from(cards);
-  const counts = new Map<string, number>();
-  for (const tag of rows.flatMap((row) => row.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  return [...counts]
-    .filter(([, n]) => n > 2)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([tag]) => tag);
+export async function options() {
+  return deckOptions((await db.select({ card: cards.card }).from(cards)).map((row) => row.card));
 }
 
 const newCode = () =>

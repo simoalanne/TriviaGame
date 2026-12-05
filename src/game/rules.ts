@@ -1,7 +1,60 @@
-import type { CardInput, Deck, Media, Settings } from "../schemas.ts";
+import { locales } from "../i18n/locale.ts";
+import {
+  formats,
+  mediaKinds,
+  type CardInput,
+  type Deck,
+  type Media,
+  type Settings,
+} from "../schemas.ts";
 
 const MAX_PLAYERS = 4;
-export const anyCard: Deck = { tags: [], difficulties: [], rounds: null };
+export const anyCard: Deck = {
+  tags: [],
+  difficulties: [],
+  languages: [],
+  formats: [],
+  media: [],
+  rounds: null,
+};
+
+export function cardFormat(card: CardInput) {
+  if (card.answerMode === "TEXT") return "TEXT";
+  const choices = card.choices ?? [];
+  if (choices.length === 2) return "TRUE_FALSE";
+  if (choices.every((choice) => /^\d+$/.test(choice))) return "ORDERING";
+  return "MATCHING";
+}
+
+const cardMedia = (card: CardInput) => [
+  ...new Set(card.entries.map((entry) => entry.media?.kind ?? "TEXT")),
+];
+
+const allowed = <T>(picked: readonly T[], value: T) => !picked.length || picked.includes(value);
+
+export const inDeck = (card: CardInput, deck: Deck) =>
+  (!deck.tags.length || card.tags.some((tag) => deck.tags.includes(tag))) &&
+  allowed(deck.difficulties, card.difficulty) &&
+  allowed(deck.languages, card.language) &&
+  allowed(deck.formats, cardFormat(card)) &&
+  (!deck.media.length || cardMedia(card).every((kind) => deck.media.includes(kind)));
+
+export function deckOptions(pool: CardInput[]) {
+  const present = <T>(order: readonly T[], values: T[]) =>
+    order.filter((value) => values.includes(value));
+  const topics = [...new Set(pool.flatMap((card) => card.tags.slice(0, 1)))];
+  return {
+    topics: topics.sort((a, b) => a.localeCompare(b)),
+    languages: present(
+      locales,
+      pool.map((card) => card.language),
+    ),
+    formats: present(formats, pool.map(cardFormat)),
+    media: present(mediaKinds, pool.flatMap(cardMedia)),
+  };
+}
+
+export type DeckOptions = ReturnType<typeof deckOptions>;
 
 export type Player = {
   id: string;

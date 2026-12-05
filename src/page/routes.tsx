@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 
 import { clearedPlayerCookie, playerCookie, readPlayer } from "../api/games.ts";
-import { act, ActionRejected, create, GameNotFound, load, topics } from "../game/rooms.ts";
+import { act, ActionRejected, create, GameNotFound, load, options } from "../game/rooms.ts";
 import { join, leave, view } from "../game/rules.ts";
 import {
   isLocale,
@@ -95,7 +95,7 @@ export function pageRoutes(assets: Assets) {
         const props = {
           code: seat.row.code,
           me: seat.me,
-          topics: await topics(),
+          options: await options(),
           snapshot: { game: view(seat.row.state), now: Date.now(), version: seat.row.version },
         };
         return html(

@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { Board, initial, seatColor, Token } from "../board/board.tsx";
-import type { GameView } from "../game/rules.ts";
+import type { DeckOptions, GameView } from "../game/rules.ts";
 import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
@@ -41,7 +41,7 @@ type Snapshot = { game: GameView | null; now: number; version: number };
 type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
 
 let patchIds = 0;
-export type GameProps = { code: string; me: string; topics: string[]; snapshot: Snapshot };
+export type GameProps = { code: string; me: string; options: DeckOptions; snapshot: Snapshot };
 
 const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -150,7 +150,7 @@ function useTimerRing(game: GameView | null, offset: number) {
   return ref;
 }
 
-function GameApp({ code, me, topics, snapshot }: GameProps) {
+function GameApp({ code, me, options, snapshot }: GameProps) {
   const t = useMessages();
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -287,7 +287,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
   const settingsSheet = (className: string, trigger: ReactNode) => (
     <Settings
       game={game}
-      topics={topics}
+      options={options}
       readOnly={!lobby || !meP?.host}
       note={!meP?.host ? t.settingsHostOnly : lobby ? t.settingsBeforeGame : t.settingsLocked}
       className={className}

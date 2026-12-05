@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
-import type { GameView } from "../game/rules.ts";
+import type { DeckOptions, GameView } from "../game/rules.ts";
+import { messages } from "../i18n/locale.ts";
 import { useMessages } from "../i18n/use-messages.ts";
 import { CloseIcon } from "./icons.tsx";
 
@@ -108,9 +109,43 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
   );
 }
 
+function Chips<T extends string>({
+  label,
+  options,
+  picked,
+  name,
+  onChange,
+}: {
+  label: string;
+  options: readonly T[];
+  picked: T[];
+  name: (option: T) => string;
+  onChange: (picked: T[]) => void;
+}) {
+  if (options.length < 2) return null;
+  return (
+    <fieldset>
+      <legend className="mb-2.5 text-sm font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="chip"
+            aria-pressed={picked.includes(option)}
+            onClick={() => onChange(flip(picked, option))}
+          >
+            {name(option)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 type SettingsProps = {
   game: GameView;
-  topics: string[];
+  options: DeckOptions;
   readOnly: boolean;
   note: string;
   className: string;
@@ -123,7 +158,7 @@ type SettingsProps = {
 
 export function Settings({
   game,
-  topics,
+  options,
   readOnly,
   note,
   className,
@@ -217,22 +252,34 @@ export function Settings({
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend className="mb-2.5 text-sm font-semibold">{t.topics}</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {topics.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              className="chip"
-              aria-pressed={deck.tags.includes(tag)}
-              onClick={() => setDeck({ tags: flip(deck.tags, tag) })}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <Chips
+        label={t.cardType}
+        options={options.formats}
+        picked={deck.formats}
+        name={(format) => t.formats[format]}
+        onChange={(formats) => setDeck({ formats })}
+      />
+      <Chips
+        label={t.content}
+        options={options.media}
+        picked={deck.media}
+        name={(kind) => t.mediaKinds[kind]}
+        onChange={(media) => setDeck({ media })}
+      />
+      <Chips
+        label={t.language}
+        options={options.languages}
+        picked={deck.languages}
+        name={(language) => messages[language].languageName}
+        onChange={(languages) => setDeck({ languages })}
+      />
+      <Chips
+        label={t.topics}
+        options={options.topics}
+        picked={deck.tags}
+        name={(tag) => tag}
+        onChange={(tags) => setDeck({ tags })}
+      />
     </Sheet>
   );
 }

@@ -41,7 +41,14 @@ export const cardInput = z
         "Optional free-text label grouping cards written together, like a session or theme",
       ),
     difficulty,
-    tags: z.array(text(30)).max(5).refine(unique, "Tags must be unique").default([]),
+    tags: z
+      .array(text(30))
+      .max(5)
+      .refine(unique, "Tags must be unique")
+      .default([])
+      .describe(
+        "The first tag is the card's main topic, which hosts pick decks by; the rest narrow it down",
+      ),
     answerMode: z.enum(["TEXT", "CHOICES"]),
     entries: z
       .array(
@@ -175,9 +182,15 @@ export const gameCode = z
   .toUpperCase()
   .regex(/^[A-Z0-9]{6}$/);
 
+export const formats = ["TEXT", "TRUE_FALSE", "ORDERING", "MATCHING"] as const;
+export const mediaKinds = ["TEXT", "IMAGE", "AUDIO"] as const;
+
 export const deck = z.object({
   tags: z.array(text(30)).max(20),
   difficulties: z.array(difficulty),
+  languages: z.array(z.enum(locales)),
+  formats: z.array(z.enum(formats)),
+  media: z.array(z.enum(mediaKinds)),
   rounds: z.int().min(1).max(1000).nullable(),
 });
 

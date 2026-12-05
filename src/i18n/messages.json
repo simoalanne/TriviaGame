@@ -86,6 +86,19 @@
     "media": {
       "IMAGE": "Image",
       "AUDIO": "Sound"
+    },
+    "cardType": "Card type",
+    "formats": {
+      "TEXT": "Typed",
+      "TRUE_FALSE": "True or false",
+      "ORDERING": "Ordering",
+      "MATCHING": "Choices"
+    },
+    "content": "Content",
+    "mediaKinds": {
+      "TEXT": "Text",
+      "IMAGE": "Images",
+      "AUDIO": "Sounds"
     }
   },
   "fi": {
@@ -175,6 +188,19 @@
     "media": {
       "IMAGE": "Kuva",
       "AUDIO": "Ääni"
+    },
+    "cardType": "Korttityyppi",
+    "formats": {
+      "TEXT": "Kirjoitus",
+      "TRUE_FALSE": "Tosi vai epätosi",
+      "ORDERING": "Järjestys",
+      "MATCHING": "Valinta"
+    },
+    "content": "Sisältö",
+    "mediaKinds": {
+      "TEXT": "Teksti",
+      "IMAGE": "Kuvat",
+      "AUDIO": "Äänet"
     }
   }
 }
