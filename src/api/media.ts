@@ -89,7 +89,7 @@ const wikidataApi = {
     ),
 };
 
-const options = { globalHeaders: { "user-agent": userAgent }, validateResponses: true };
+const options = { headers: { "user-agent": userAgent }, validateResponses: true };
 const commonsClient = createClient(commonsApi, {
   origin: "https://commons.wikimedia.org",
   ...options,
@@ -99,7 +99,7 @@ const wikidataClient = createClient(wikidataApi, {
   ...options,
 });
 
-const timeout = () => ({ signal: AbortSignal.timeout(20_000) });
+const fetchOptions = () => ({ signal: AbortSignal.timeout(20_000) });
 
 async function upstream<T>(request: PromiseLike<{ body: T }>) {
   try {
@@ -150,22 +150,20 @@ async function commons(
   >,
 ) {
   const body = await upstream(
-    commonsClient.query(
-      {
-        query: {
-          action: "query",
-          format: "json",
-          formatversion: 2,
-          prop: "imageinfo|videoinfo",
-          iiprop: "url|mediatype|extmetadata",
-          iiurlwidth: 960,
-          iiextmetadatafilter: "ImageDescription|ObjectName|Artist|Credit|LicenseShortName",
-          viprop: "derivatives",
-          ...params,
-        },
+    commonsClient.query({
+      query: {
+        action: "query",
+        format: "json",
+        formatversion: 2,
+        prop: "imageinfo|videoinfo",
+        iiprop: "url|mediatype|extmetadata",
+        iiurlwidth: 960,
+        iiextmetadatafilter: "ImageDescription|ObjectName|Artist|Credit|LicenseShortName",
+        viprop: "derivatives",
+        ...params,
       },
-      timeout(),
-    ),
+      fetchOptions: fetchOptions(),
+    }),
   );
   if ("error" in body) {
     throw new UpstreamError({
@@ -312,7 +310,10 @@ export const wikidataRoutes = {
     })
     .handler(async ({ body }) => {
       return upstream(
-        wikidataClient.sparql({ query: { query: body.query, format: "json" } }, timeout()),
+        wikidataClient.sparql({
+          query: { query: body.query, format: "json" },
+          fetchOptions: fetchOptions(),
+        }),
       );
     }),
 };

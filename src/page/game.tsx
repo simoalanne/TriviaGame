@@ -68,10 +68,10 @@ function useStream(code: string, onSnapshot: (snapshot: Snapshot) => void) {
     void (async () => {
       while (!controller.signal.aborted) {
         try {
-          const { body } = await client.games.events(
-            { params: { code } },
-            { signal: controller.signal },
-          );
+          const { body } = await client.games.events({
+            params: { code },
+            fetchOptions: { signal: controller.signal },
+          });
           for await (const event of body) receive(event.data);
         } catch (error) {
           if (controller.signal.aborted) return;

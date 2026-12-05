@@ -1,16 +1,12 @@
-import { route } from "@rest-rpc/server";
 import type { ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
-import * as z from "zod";
 
-import { root } from "../api/base.ts";
 import { clearedPlayerCookie, playerCookie, readPlayer } from "../api/games.ts";
 import { act, ActionRejected, create, GameNotFound, load, topics } from "../game/rooms.ts";
 import { join, leave, view } from "../game/rules.ts";
 import {
   isLocale,
   localeCookieHeader,
-  locales,
   messages,
   requestLocale,
   type Locale,
@@ -67,112 +63,99 @@ const back = (locale: Locale, error: string, fields: Record<string, string>, inv
   );
 };
 
-export function pageRoutes(assets: Assets) {
-  const page = root.meta({ access: "public" });
-  const cookieHeader = z.object({ cookie: z.string().optional() });
-  const preferenceHeaders = cookieHeader.extend({ "accept-language": z.string().optional() });
-  const localeParams = z.object({ locale: z.enum(locales) });
-  const form = z.instanceof(URLSearchParams);
-  const formHeaders = cookieHeader.extend({
-    "content-type": z.literal("application/x-www-form-urlencoded"),
-  });
-  const landingQuery = z.object({
-    error: z.string().optional(),
-    name: z.string().optional(),
-    code: z.string().optional(),
-  });
+const cookies = (request: Request) => request.headers.get("cookie") ?? undefined;
 
+const preference = (request: Request, path = "") =>
+  byPreference(
+    {
+      cookie: cookies(request),
+      "accept-language": request.headers.get("accept-language") ?? undefined,
+    },
+    path,
+  );
+
+const landingQuery = (request: Request) => {
+  const query = new URL(request.url).searchParams;
+  const field = (key: string) => query.get(key) ?? undefined;
+  return { error: field("error"), name: field("name"), code: field("code") };
+};
+
+const form = async (request: Request) => new URLSearchParams(await request.text());
+
+export function pageRoutes(assets: Assets) {
   return {
-    robots: page.get("/robots.txt").handler(() => text(robots)),
-    llms: page.get("/llms.txt").handler(() => text(llms, "text/markdown")),
-    home: page
-      .get("/")
-      .headers(preferenceHeaders)
-      .handler(({ headers }) => byPreference(headers)),
-    landing: page
-      .get("/:locale")
-      .params(z.object({ locale: z.string() }))
-      .query(landingQuery)
-      .headers(preferenceHeaders)
-      .handler(async ({ params, query, headers }) => {
-        const { locale } = params;
-        if (!isLocale(locale)) return byPreference(headers);
-        const seat = await seated(headers.cookie);
-        if (seat) {
-          const props = {
-            code: seat.row.code,
-            me: seat.me,
-            topics: await topics(),
-            snapshot: { game: view(seat.row.state), now: Date.now(), version: seat.row.version },
-          };
-          return html(
-            locale,
-            <Document
-              assets={assets}
-              locale={locale}
-              title={`${seat.row.code} · ${appName}`}
-              island={props}
-            >
-              <GameRoot {...props} />
-            </Document>,
-          );
-        }
-        return html(
-          locale,
-          <Document assets={assets} locale={locale}>
-            <Landing {...query} />
-          </Document>,
-          readPlayer(headers.cookie) ? clearedPlayerCookie : undefined,
-        );
-      }),
-    invite: page
-      .get("/g/:code")
-      .params(z.object({ code: z.string() }))
-      .headers(preferenceHeaders)
-      .handler(({ params, headers }) => byPreference(headers, `/g/${params.code}`)),
-    join: page
-      .get("/:locale/g/:code")
-      .params(z.object({ locale: z.string(), code: z.string() }))
-      .query(landingQuery)
-      .headers(preferenceHeaders)
-      .handler(async ({ params, query, headers }) => {
-        const { locale } = params;
-        if (!isLocale(locale)) return byPreference(headers, `/g/${params.code}`);
-        if (await seated(headers.cookie)) return redirect(`/${locale}`);
-        const code = gameCode.safeParse(params.code);
-        const row = code.success ? await load(code.data) : null;
-        if (!row) return redirect(`/${locale}?error=GAME_NOT_FOUND`);
-        if (row.code !== params.code) return redirect(`/${locale}/g/${row.code}`);
+    "/robots.txt": () => text(robots),
+    "/llms.txt": () => text(llms, "text/markdown"),
+    "/": (request: Request) => preference(request),
+    "/:locale": async (request: Bun.BunRequest<"/:locale">) => {
+      const { locale } = request.params;
+      if (!isLocale(locale)) return preference(request);
+      const seat = await seated(cookies(request));
+      if (seat) {
+        const props = {
+          code: seat.row.code,
+          me: seat.me,
+          topics: await topics(),
+          snapshot: { game: view(seat.row.state), now: Date.now(), version: seat.row.version },
+        };
         return html(
           locale,
           <Document
             assets={assets}
             locale={locale}
-            title={`${messages[locale].join} ${row.code} · ${appName}`}
+            title={`${seat.row.code} · ${appName}`}
+            island={props}
           >
-            <Landing {...query} invite={row.code} />
+            <GameRoot {...props} />
           </Document>,
         );
-      }),
-    host: page
-      .post("/:locale/play/new")
-      .params(localeParams)
-      .headers(formHeaders)
-      .body(form)
-      .handler(async ({ params: { locale }, headers, body }) => {
-        if (await seated(headers.cookie)) return redirect(`/${locale}`);
-        const name = playerName.safeParse(body.get("name"));
+      }
+      return html(
+        locale,
+        <Document assets={assets} locale={locale}>
+          <Landing {...landingQuery(request)} />
+        </Document>,
+        readPlayer(cookies(request)) ? clearedPlayerCookie : undefined,
+      );
+    },
+    "/g/:code": (request: Bun.BunRequest<"/g/:code">) =>
+      preference(request, `/g/${request.params.code}`),
+    "/:locale/g/:code": async (request: Bun.BunRequest<"/:locale/g/:code">) => {
+      const { locale, code: rawCode } = request.params;
+      if (!isLocale(locale)) return preference(request, `/g/${rawCode}`);
+      if (await seated(cookies(request))) return redirect(`/${locale}`);
+      const code = gameCode.safeParse(rawCode);
+      const row = code.success ? await load(code.data) : null;
+      if (!row) return redirect(`/${locale}?error=GAME_NOT_FOUND`);
+      if (row.code !== rawCode) return redirect(`/${locale}/g/${row.code}`);
+      return html(
+        locale,
+        <Document
+          assets={assets}
+          locale={locale}
+          title={`${messages[locale].join} ${row.code} · ${appName}`}
+        >
+          <Landing {...landingQuery(request)} invite={row.code} />
+        </Document>,
+      );
+    },
+    "/:locale/play/new": {
+      POST: async (request: Bun.BunRequest<"/:locale/play/new">) => {
+        const { locale } = request.params;
+        if (!isLocale(locale)) return preference(request);
+        if (await seated(cookies(request))) return redirect(`/${locale}`);
+        const name = playerName.safeParse((await form(request)).get("name"));
         if (!name.success) return back(locale, "NAME", {}, false);
         const { code, playerId } = await create(name.data);
         return redirect(`/${locale}`, playerCookie(code, playerId));
-      }),
-    joinForm: page
-      .post("/:locale/play/join")
-      .params(localeParams)
-      .headers(formHeaders)
-      .body(form)
-      .handler(async ({ params: { locale }, headers, body }) => {
-        if (await seated(headers.cookie)) return redirect(`/${locale}`);
+      },
+    },
+    "/:locale/play/join": {
+      POST: async (request: Bun.BunRequest<"/:locale/play/join">) => {
+        const { locale } = request.params;
+        if (!isLocale(locale)) return preference(request);
+        if (await seated(cookies(request))) return redirect(`/${locale}`);
+        const body = await form(request);
         const invite = body.get("invite") === "1";
         const rawName = body.get("name") ?? "";
         const name = playerName.safeParse(rawName);
@@ -189,24 +172,23 @@ export function pageRoutes(assets: Assets) {
           if (error instanceof GameNotFound) return back(locale, "GAME_NOT_FOUND", fields, invite);
           throw error;
         }
-      }),
-    leave: page
-      .post("/:locale/play/leave")
-      .params(localeParams)
-      .headers(cookieHeader)
-      .handler(async ({ params: { locale }, headers }) => {
-        const player = readPlayer(headers.cookie);
+      },
+    },
+    "/:locale/play/leave": {
+      POST: async (request: Bun.BunRequest<"/:locale/play/leave">) => {
+        const { locale } = request.params;
+        if (!isLocale(locale)) return preference(request);
+        const player = readPlayer(cookies(request));
         if (player) {
           await act(player.code, (game, now) => leave(game, player.id, now)).catch(() => {});
         }
         return redirect(`/${locale}`, clearedPlayerCookie);
-      }),
-    assets: Object.fromEntries(
+      },
+    },
+    ...Object.fromEntries(
       assets.paths.map((path) => [
         path,
-        route
-          .get(path)
-          .handler(() => new Response(Bun.file(`public${path}`), { headers: cacheForever })),
+        () => new Response(Bun.file(`public${path}`), { headers: cacheForever }),
       ]),
     ),
   };
