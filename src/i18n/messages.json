@@ -1,7 +1,7 @@
 {
   "en": {
-    "description": "Trivia around one board, for 2 to 4 players.",
-    "players": "2–4 players",
+    "description": "Trivia around one board, for 1 to 4 players.",
+    "players": "1-4 players",
     "language": "Language",
     "languageName": "English",
     "flag": "🇬🇧",
@@ -104,8 +104,8 @@
     "collections": "Collections"
   },
   "fi": {
-    "description": "Tietovisa yhden pelilaudan ääressä 2–4 pelaajalle.",
-    "players": "2–4 pelaajaa",
+    "description": "Tietovisa yhden pelilaudan ääressä 1-4 pelaajalle.",
+    "players": "1-4 pelaajaa",
     "language": "Kieli",
     "languageName": "Suomi",
     "flag": "🇫🇮",

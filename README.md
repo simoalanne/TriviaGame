@@ -1,6 +1,6 @@
 # Trivia
 
-A turn-based trivia game for 2 to 4 players around one board. Host a game, share the code, and take turns revealing the answers around each question card. A right answer scores a point, a wrong one wipes your points for the round, and banking keeps them but sits you out until the next card.
+A turn-based trivia game for 1 to 4 players around one board. Host a game, share the code, and take turns revealing the answers around each question card. A right answer scores a point, a wrong one wipes your points for the round, and banking keeps them but sits you out until the next card.
 
 ```sh
 cp .env.example .env   # DATABASE_URL, and OWNER_TOKEN to edit cards

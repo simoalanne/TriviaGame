@@ -1,6 +1,6 @@
 # Trivia
 
-A turn-based trivia game for 2 to 4 players around one board. One developer, no users depending on it yet. Local data is disposable, breaking changes are fine. Prefer the simplest thing that works.
+A turn-based trivia game for 1 to 4 players around one board. One developer, no users depending on it yet. Local data is disposable, breaking changes are fine. Prefer the simplest thing that works.
 
 - `bun check` passing means done. Commit straight to `main`; no branches or pull requests.
 - Pages render on the server. Only the game page hydrates (`src/page/client.tsx`); keep everything else free of client JavaScript.
