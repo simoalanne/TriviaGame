@@ -1,12 +1,21 @@
 import { routeError } from "@rest-rpc/server";
-import { eq, lt, sql } from "drizzle-orm";
+import { eq, inArray, lt, sql } from "drizzle-orm";
 import { Client } from "pg";
 import * as z from "zod";
 
 import { db, type Db } from "../db/index.ts";
 import { cards, games } from "../db/schema.ts";
 import type { Deck } from "../schemas.ts";
-import { anyCard, createGame, deckOptions, inDeck, Rejected, toRound, type Game } from "./rules.ts";
+import {
+  anyCard,
+  createGame,
+  deckOptions,
+  inDeck,
+  Rejected,
+  toRound,
+  type Deal,
+  type Game,
+} from "./rules.ts";
 
 export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
 export const NotInGame = routeError("NOT_IN_GAME", { status: 403 });
@@ -25,10 +34,28 @@ const deckCards = async (tx: Db | Tx, deck: Deck) =>
     inDeck(row.card, deck),
   );
 
-export async function drawRound(tx: Db | Tx, played: number[], deck: Deck) {
-  const left = (await deckCards(tx, deck)).filter((row) => !played.includes(row.id));
-  const row = left[Math.floor(Math.random() * left.length)];
-  return row ? toRound(row.id, row.card) : null;
+export async function pickCards(tx: Db | Tx, deck: Deck) {
+  const ids = (await deckCards(tx, deck)).map((row) => row.id);
+  for (let i = ids.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j] as number, ids[i] as number];
+  }
+  return ids.slice(0, deck.rounds ?? ids.length);
+}
+
+export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Promise<Deal> {
+  const ahead = queue.slice(from);
+  const rows = ahead.length
+    ? await tx
+        .select({ id: cards.id, card: cards.card })
+        .from(cards)
+        .where(inArray(cards.id, ahead))
+    : [];
+  const found = new Map(rows.map((row) => [row.id, row.card]));
+  const kept = [...queue.slice(0, from), ...ahead.filter((id) => found.has(id))];
+  const next = kept[from];
+  const card = next === undefined ? undefined : found.get(next);
+  return { queue: kept, round: next !== undefined && card ? toRound(next, card) : null };
 }
 
 export async function countCards(tx: Db | Tx, deck: Deck) {

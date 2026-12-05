@@ -5,10 +5,11 @@ import {
   act,
   ActionRejected,
   countCards,
-  drawRound,
+  dealFrom,
   GameNotFound,
   load,
   NotInGame,
+  pickCards,
   requirePlayer,
   subscribe,
 } from "../game/rooms.ts";
@@ -66,7 +67,7 @@ const sleep = (ms: number, signal: AbortSignal) =>
 async function tick(code: string) {
   await act(code, async (g, now, tx) => {
     if (rules.expire(g, now) === "deal")
-      rules.nextRound(g, await drawRound(tx, g.played, g.deck), now);
+      rules.nextRound(g, await dealFrom(tx, g.queue, g.roundNumber), now);
   });
 }
 
@@ -134,7 +135,7 @@ export const gameRoutes = {
   start: game.post("/start").handler(({ params, context }) =>
     act(params.code, async (g, now, tx) => {
       const me = requirePlayer(g, context.player);
-      rules.start(g, me, await drawRound(tx, [], g.deck), now);
+      rules.start(g, me, await dealFrom(tx, await pickCards(tx, g.deck), 0), now);
     }),
   ),
   open: game

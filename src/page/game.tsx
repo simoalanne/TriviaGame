@@ -298,13 +298,12 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     </Settings>
   );
 
-  const rounds = Math.min(game.deck.rounds ?? game.matching, game.matching);
   const status = !lobby && (
     <div className="status">
       {settingsSheet("pill", <SettingsIcon />)}
       <span className="pill tabular-nums" title={t.rounds}>
         <CardIcon />
-        {game.roundNumber}/{rounds}
+        {game.roundNumber}/{game.rounds}
       </span>
       {game.targetScore > 0 && (
         <span className="pill tabular-nums" title={t.targetScore}>

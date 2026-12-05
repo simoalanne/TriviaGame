@@ -91,7 +91,7 @@ export type Game = {
   players: Player[];
   round: Round | null;
   roundNumber: number;
-  played: number[];
+  queue: number[];
   turn: string | null;
   opened: number | null;
   turnSeconds: number;
@@ -182,7 +182,7 @@ export function createGame(code: string, hostName: string, matching: number) {
     players: [],
     round: null,
     roundNumber: 1,
-    played: [],
+    queue: [],
     turn: null,
     opened: null,
     turnSeconds: 20,
@@ -233,13 +233,15 @@ const armTurn = (game: Game, now: number) => {
   game.deadline = game.turnSeconds ? now + game.turnSeconds * 1000 : null;
 };
 
-export function start(game: Game, id: string, firstRound: Round | null, now: number) {
+export type Deal = { queue: number[]; round: Round | null };
+
+export function start(game: Game, id: string, deal: Deal, now: number) {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
   if (!game.players.every((p) => p.ready)) throw new Rejected("NOT_READY");
-  if (!firstRound) throw new Rejected("NO_CARDS");
-  game.round = firstRound;
-  game.played = [firstRound.cardId];
+  if (!deal.round) throw new Rejected("NO_CARDS");
+  game.queue = deal.queue;
+  game.round = deal.round;
   game.phase = "playing";
   game.turn = game.players[0]?.id ?? null;
   armTurn(game, now);
@@ -337,13 +339,16 @@ function endRound(game: Game, now: number) {
   game.deadline = now + game.revealSeconds * 1000;
 }
 
-export function nextRound(game: Game, round: Round | null, now: number) {
+const finish = (game: Game) =>
+  Object.assign(game, { phase: "finished", turn: null, deadline: null });
+
+export function nextRound(game: Game, { queue, round }: Deal, now: number) {
+  game.queue = queue;
   if (!round) {
-    Object.assign(game, { phase: "finished", turn: null, deadline: null });
+    finish(game);
     return;
   }
   game.round = round;
-  game.played.push(round.cardId);
   game.roundNumber += 1;
   game.phase = "playing";
   for (const p of game.players) p.out = false;
@@ -356,8 +361,8 @@ export function expire(game: Game, now: number): "changed" | "deal" | null {
   if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
   if (game.phase === "roundOver") {
     const reached = game.targetScore && game.players.some((p) => p.total >= game.targetScore);
-    if (game.roundNumber !== game.deck.rounds && !reached) return "deal";
-    nextRound(game, null, now);
+    if (game.roundNumber < game.queue.length && !reached) return "deal";
+    finish(game);
     return "changed";
   }
   if (game.phase !== "playing" || !game.turn) return null;
@@ -378,6 +383,7 @@ export function view(game: Game) {
     code: game.code,
     phase: game.phase,
     roundNumber: game.roundNumber,
+    rounds: game.queue.length,
     turn: game.turn,
     opened: game.opened,
     turnSeconds: game.turnSeconds,

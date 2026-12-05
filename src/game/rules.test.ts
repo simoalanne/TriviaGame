@@ -20,6 +20,7 @@ import {
   setReady,
   start,
   view,
+  type Deal,
   type Game,
   type Rejection,
   type Round,
@@ -38,11 +39,13 @@ const round = (id = 1, size = 3): Round => ({
   })),
 });
 
+const deal = (round: Round | null, queue = [1, 2, 3]): Deal => ({ queue, round });
+
 function playing(names = ["Ann", "Ben"], size = 3) {
   const { game, playerId } = createGame("ABCDEF", names[0] ?? "Ann", 1);
   const ids = [playerId, ...names.slice(1).map((name) => join(game, name))];
   for (const id of ids) setReady(game, id, true);
-  start(game, playerId, round(1, size), 0);
+  start(game, playerId, deal(round(1, size)), 0);
   return { game, ids: ids as [string, string, ...string[]] };
 }
 
@@ -74,11 +77,11 @@ describe("lobby", () => {
     const { game, playerId } = createGame("ABCDEF", "Ann", 1);
     const ben = join(game, "Ben");
     setReady(game, playerId, true);
-    rejects(() => start(game, ben, round(), 0), "HOST_ONLY");
-    rejects(() => start(game, playerId, round(), 0), "NOT_READY");
+    rejects(() => start(game, ben, deal(round()), 0), "HOST_ONLY");
+    rejects(() => start(game, playerId, deal(round()), 0), "NOT_READY");
     setReady(game, ben, true);
-    rejects(() => start(game, playerId, null, 0), "NO_CARDS");
-    start(game, playerId, round(), 0);
+    rejects(() => start(game, playerId, deal(null, []), 0), "NO_CARDS");
+    start(game, playerId, deal(round()), 0);
     expect(game.phase).toBe("playing");
     expect(game.turn).toBe(playerId);
   });
@@ -176,13 +179,13 @@ describe("deadlines", () => {
     bank(game, ids[0], 1);
     bank(game, ids[1], 2);
     expect(expire(game, 2 + game.revealSeconds * 1000)).toBe("deal");
-    nextRound(game, round(2), 5000);
+    nextRound(game, deal(round(2)), 5000);
     expect(game.phase).toBe("playing");
     expect(game.players.every((p) => !p.out)).toBe(true);
     expect(turnName(game)).toBe("Ben");
     bank(game, ids[1], 6000);
     bank(game, ids[0], 7000);
-    nextRound(game, null, 9000);
+    nextRound(game, deal(null), 9000);
     expect(game.phase).toBe("finished");
     expect(game.round?.cardId).toBe(2);
   });
@@ -193,8 +196,8 @@ describe("deadlines", () => {
     rejects(() => setDeck(game, ben, { ...anyCard, rounds: 5 }, 9), "HOST_ONLY");
     setDeck(game, playerId, { ...anyCard, tags: ["Art"], difficulties: ["HARD"], rounds: 5 }, 9);
     for (const id of [playerId, ben]) setReady(game, id, true);
-    start(game, playerId, round(7), 0);
-    expect(game.played).toEqual([7]);
+    start(game, playerId, deal(round(7), [7, 8, 9, 10, 11]), 0);
+    expect(view(game).rounds).toBe(5);
     game.roundNumber = 5;
     bank(game, playerId, 1);
     bank(game, ben, 2);
@@ -232,7 +235,7 @@ describe("deadlines", () => {
     const { game, playerId } = createGame("ABCDEF", "Ann", 1);
     game.turnSeconds = 0;
     setReady(game, playerId, true);
-    start(game, playerId, round(), 0);
+    start(game, playerId, deal(round()), 0);
     expect(game.deadline).toBeNull();
   });
 });
