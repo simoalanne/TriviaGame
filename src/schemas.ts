@@ -82,11 +82,11 @@ function checkCard(card: z.infer<typeof cardFields>, ctx: z.RefinementCtx) {
     if (card.choices)
       ctx.addIssue({ code: "custom", message: "TEXT cards have no choices", path: ["choices"] });
     card.entries.forEach((entry, index) => {
-      if (/\s/.test(entry.answer)) {
+      if (entry.answer.split(/\s+/).length > 3) {
         ctx.addIssue({
           code: "custom",
           message:
-            "TEXT answers are matched exactly, so they must be one word or number; use CHOICES for longer answers",
+            "TEXT answers are matched exactly, so they can be up to 3 words; use CHOICES for longer answers",
           path: ["entries", index, "answer"],
         });
       }

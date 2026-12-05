@@ -73,12 +73,15 @@ describe("cardInput", () => {
     ).toEqual(["Matching cards need at least 3 different answers"]);
   });
 
-  test("rejects multi-word TEXT answers", () => {
-    const answers = ["1917", "Fe", "Hämeenlinna", "6", "7", "C-vitamiini"];
+  test("allows TEXT answers of up to 3 words", () => {
+    const answers = ["1917", "Fe", "Hämeenlinna", "6", "C-vitamiini", "Vincent van Gogh"];
     expect(messages(card({ answerMode: "TEXT", entries: entries(answers) }))).toEqual([]);
     expect(
       messages(
-        card({ answerMode: "TEXT", entries: entries([...answers.slice(0, 5), "New York"]) }),
+        card({
+          answerMode: "TEXT",
+          entries: entries([...answers.slice(0, 5), "Kuningas Kustaa Aadolf Suuri"]),
+        }),
       ),
     ).toHaveLength(1);
   });
