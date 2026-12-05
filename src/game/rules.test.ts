@@ -306,6 +306,9 @@ describe("decks", () => {
     expect(keep({ media: ["TEXT"] })).not.toContain(sounds);
     expect(keep({ media: ["TEXT", "AUDIO"] })).toContain(sounds);
     expect(keep({ formats: ["TEXT"], media: ["TEXT"] })).toEqual([typed]);
+    expect(inDeck(typed, { ...anyCard, collections: [4] }, 4)).toBe(true);
+    expect(inDeck(typed, { ...anyCard, collections: [4] }, 5)).toBe(false);
+    expect(inDeck(typed, { ...anyCard, collections: [4] })).toBe(false);
   });
 
   test("offers main topics and only the kinds the pool has", () => {

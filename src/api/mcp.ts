@@ -3,10 +3,12 @@ import { createToolsFromRoutes } from "@rest-rpc/server";
 
 import { isOwner } from "./base.ts";
 import { cardRoutes } from "./cards.ts";
+import { collectionRoutes } from "./collections.ts";
 import { commonsRoutes, wikidataRoutes } from "./media.ts";
 
 const tools = createToolsFromRoutes({
   cards: cardRoutes,
+  collections: collectionRoutes,
   commons: commonsRoutes,
   wikidata: wikidataRoutes,
 });

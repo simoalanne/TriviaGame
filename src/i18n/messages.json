@@ -99,7 +99,9 @@
       "TEXT": "Text",
       "IMAGE": "Images",
       "AUDIO": "Sounds"
-    }
+    },
+    "advanced": "Advanced",
+    "collections": "Collections"
   },
   "fi": {
     "description": "Tietovisa yhden pelilaudan ääressä 2–4 pelaajalle.",
@@ -201,6 +203,8 @@
       "TEXT": "Teksti",
       "IMAGE": "Kuvat",
       "AUDIO": "Äänet"
-    }
+    },
+    "advanced": "Lisäasetukset",
+    "collections": "Kokoelmat"
   }
 }

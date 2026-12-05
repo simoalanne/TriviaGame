@@ -109,20 +109,22 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
   );
 }
 
-function Chips<T extends string>({
+function Chips<T extends string | number>({
   label,
   options,
   picked,
   name,
   onChange,
+  least = 2,
 }: {
   label: string;
   options: readonly T[];
   picked: T[];
   name: (option: T) => string;
   onChange: (picked: T[]) => void;
+  least?: number;
 }) {
-  if (options.length < 2) return null;
+  if (options.length < least) return null;
   return (
     <fieldset>
       <legend className="mb-2.5 text-sm font-semibold">{label}</legend>
@@ -280,6 +282,24 @@ export function Settings({
         name={(tag) => tag}
         onChange={(tags) => setDeck({ tags })}
       />
+      {options.collections.length > 0 && (
+        <details className="group">
+          <summary className="cursor-pointer text-sm font-semibold text-muted group-open:mb-4">
+            {t.advanced}
+          </summary>
+          <Chips
+            label={t.collections}
+            options={options.collections.map((collection) => collection.id)}
+            picked={deck.collections}
+            name={(id) => {
+              const collection = options.collections.find((c) => c.id === id);
+              return collection ? `${collection.name} · ${collection.cards}` : String(id);
+            }}
+            onChange={(collections) => setDeck({ collections })}
+            least={1}
+          />
+        </details>
+      )}
     </Sheet>
   );
 }

@@ -1,10 +1,10 @@
 import { routeError } from "@rest-rpc/server";
-import { eq, inArray, lt, sql } from "drizzle-orm";
+import { asc, eq, inArray, lt, sql } from "drizzle-orm";
 import { Client } from "pg";
 import * as z from "zod";
 
 import { db, type Db } from "../db/index.ts";
-import { cards, games } from "../db/schema.ts";
+import { cards, collections, games } from "../db/schema.ts";
 import type { Deck } from "../schemas.ts";
 import {
   anyCard,
@@ -14,6 +14,7 @@ import {
   Rejected,
   toRound,
   type Deal,
+  type DeckOptions,
   type Game,
 } from "./rules.ts";
 
@@ -30,9 +31,11 @@ const CHANNEL = "games";
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
 const deckCards = async (tx: Db | Tx, deck: Deck) =>
-  (await tx.select({ id: cards.id, card: cards.card }).from(cards)).filter((row) =>
-    inDeck(row.card, deck),
-  );
+  (
+    await tx
+      .select({ id: cards.id, card: cards.card, collectionId: cards.collectionId })
+      .from(cards)
+  ).filter((row) => inDeck(row.card, deck, row.collectionId));
 
 export async function pickCards(tx: Db | Tx, deck: Deck) {
   const ids = (await deckCards(tx, deck)).map((row) => row.id);
@@ -62,8 +65,19 @@ export async function countCards(tx: Db | Tx, deck: Deck) {
   return (await deckCards(tx, deck)).length;
 }
 
-export async function options() {
-  return deckOptions((await db.select({ card: cards.card }).from(cards)).map((row) => row.card));
+export async function options(): Promise<DeckOptions> {
+  const rows = await db.select({ card: cards.card, collectionId: cards.collectionId }).from(cards);
+  const named = await db.select().from(collections).orderBy(asc(collections.name));
+  return {
+    ...deckOptions(rows.map((row) => row.card)),
+    collections: named
+      .map(({ id, name }) => ({
+        id,
+        name,
+        cards: rows.filter((row) => row.collectionId === id).length,
+      }))
+      .filter((collection) => collection.cards > 0),
+  };
 }
 
 const newCode = () =>

@@ -15,6 +15,7 @@ export const anyCard: Deck = {
   languages: [],
   formats: [],
   media: [],
+  collections: [],
   rounds: null,
 };
 
@@ -32,7 +33,9 @@ const cardMedia = (card: CardInput) => [
 
 const allowed = <T>(picked: readonly T[], value: T) => !picked.length || picked.includes(value);
 
-export const inDeck = (card: CardInput, deck: Deck) =>
+export const inDeck = (card: CardInput, deck: Deck, collectionId: number | null = null) =>
+  (!deck.collections.length ||
+    (collectionId !== null && deck.collections.includes(collectionId))) &&
   (!deck.tags.length || card.tags.some((tag) => deck.tags.includes(tag))) &&
   allowed(deck.difficulties, card.difficulty) &&
   allowed(deck.languages, card.language) &&
@@ -54,7 +57,9 @@ export function deckOptions(pool: CardInput[]) {
   };
 }
 
-export type DeckOptions = ReturnType<typeof deckOptions>;
+export type DeckOptions = ReturnType<typeof deckOptions> & {
+  collections: { id: number; name: string; cards: number }[];
+};
 
 export type Player = {
   id: string;
