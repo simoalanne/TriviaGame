@@ -17,7 +17,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { Board, initial, seatColor, Token } from "../board/board.tsx";
+import { Board, initial, playClip, seatColor, stopClip, Token } from "../board/board.tsx";
 import type { DeckOptions, GameView } from "../game/rules.ts";
 import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
@@ -174,6 +174,11 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     if (!next.game) location.assign("/");
   });
   const timerRef = useTimerRing(game, offset);
+  const paused = game?.pausedLeft != null;
+
+  useEffect(() => {
+    if (paused) stopClip();
+  }, [paused]);
 
   useEffect(() => {
     if (!confirmLeave) return;
@@ -258,7 +263,6 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   const turnPlayer = game.players.find((p) => p.id === game.turn) ?? null;
   const lobby = game.phase === "lobby";
   const playing = game.phase === "playing";
-  const paused = game.pausedLeft !== null;
   const finished = game.phase === "finished";
   const myTurn = playing && game.turn === me && !paused;
   const armed = myTurn && game.opened !== null;
@@ -399,22 +403,11 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     </>
   );
 
-  const staged = playing && game.opened !== null ? card?.tokens[game.opened]?.media : null;
-  const credits = [
-    ...new Map(
-      card?.tokens.flatMap((token) =>
-        token.media?.credit ? [[token.media.credit.sourceUrl, token.media.credit] as const] : [],
-      ),
-    ).values(),
-  ];
+  const shown = playing && game.opened !== null ? card?.tokens[game.opened] : null;
 
   const cardCentre = card && (
     <>
-      {staged?.kind === "IMAGE" && <img className="stage" src={staged.url} alt="" />}
-      {staged?.kind === "AUDIO" && (
-        // oxlint-disable-next-line jsx-a11y/media-has-caption
-        <audio className="stage" key={staged.url} src={staged.url} controls autoPlay={myTurn} />
-      )}
+      {shown?.text && <p className="answering min-[721px]:hidden">{shown.text}</p>}
       <p className="prompt">{card.prompt}</p>
       {card.choices && (
         <div className="flex max-w-full flex-wrap justify-center gap-[5px]">
@@ -432,29 +425,24 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
         </div>
       )}
       {armed && !card.choices && (
-        <>
-          <p className="-mt-1 hidden text-[13px] leading-tight font-semibold text-ink/70 max-[720px]:block">
-            {card.tokens[game.opened ?? 0]?.text}
-          </p>
-          <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
-            <input
-              name="answer"
-              size={1}
-              enterKeyHint="send"
-              className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
-              autoComplete="off"
-              aria-label={t.answer}
-              maxLength={60}
-              ref={(input) => input?.focus()}
-            />
-            <button
-              className="grid place-items-center rounded-full bg-ink px-3 text-board max-[720px]:hidden"
-              aria-label={t.answer}
-            >
-              <ArrowIcon />
-            </button>
-          </form>
-        </>
+        <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
+          <input
+            name="answer"
+            size={1}
+            enterKeyHint="send"
+            className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
+            autoComplete="off"
+            aria-label={t.answer}
+            maxLength={60}
+            ref={(input) => input?.focus()}
+          />
+          <button
+            className="grid place-items-center rounded-full bg-ink px-3 text-board max-[720px]:hidden"
+            aria-label={t.answer}
+          >
+            <ArrowIcon />
+          </button>
+        </form>
       )}
     </>
   );
@@ -582,6 +570,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
               playing && !myTurn && "idle",
               paused && "paused",
               finished && "finished",
+              card?.tokens.some((token) => token.media?.kind === "IMAGE") && "pictures",
             )}
             centre={centre}
             timer={timer}
@@ -593,6 +582,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
             {!lobby &&
               card?.tokens.map((token, index) => {
                 const isOpen = playing && game.opened === index;
+                const { media } = token;
                 const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
                 return (
                   <Token
@@ -605,6 +595,8 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
                     pop={pops?.[index]}
                     disabled={!myTurn || token.result !== null}
                     onClick={() => {
+                      stopClip();
+                      if (!isOpen && media?.kind === "AUDIO") playClip(media.url);
                       open.mutate({ params, body: { index: isOpen ? null : index } });
                       if (!isOpen && matchMedia("(max-width: 720px)").matches) {
                         document
@@ -630,22 +622,6 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
             </button>
           )}
         </div>
-
-        {credits.length > 0 && (
-          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted">
-            {credits.map((credit) => (
-              <a
-                key={credit.sourceUrl}
-                href={credit.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-text"
-              >
-                {credit.author} · {credit.license}
-              </a>
-            ))}
-          </p>
-        )}
       </main>
 
       {lobby && <Footer />}

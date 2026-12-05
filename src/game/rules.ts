@@ -420,7 +420,6 @@ export function view(game: Game) {
                 kind: t.media.kind,
                 url: t.media.url,
                 alt: shown ? t.media.alt : null,
-                credit: shown ? (t.media.credit ?? null) : null,
               }
             : null,
           answer: shown ? t.answer : null,

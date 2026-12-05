@@ -14,14 +14,6 @@ const media = z.object({
   alt: text(200).describe(
     "What the file shows or sounds like, in the card's language. Players see it only once the entry is answered, so it may name the answer",
   ),
-  credit: z
-    .object({
-      author: text(100),
-      license: text(40).describe('Like "CC BY-SA 4.0" or "CC0"'),
-      sourceUrl: z.url().describe("The page that credits the file, like its Commons file page"),
-    })
-    .optional()
-    .describe("Leave out only for public domain and CC0 files"),
 });
 
 export type Media = z.infer<typeof media>;

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import type { GameView } from "../game/rules.ts";
 import { useMessages } from "../i18n/use-messages.ts";
-import { SoundIcon } from "../page/icons.tsx";
+import { InfoIcon, SoundIcon } from "../page/icons.tsx";
 
 type Card = NonNullable<GameView["card"]>;
 export type TokenView = Card["tokens"][number];
@@ -41,6 +41,30 @@ function ring(count: number, index: number) {
   return { x, y, corner: (y > 1 ? "b" : "t") + (x < -1 ? "l" : "r") };
 }
 
+function commonsPage(url: string) {
+  const file = url.match(
+    /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/|transcoded\/)?\w\/\w\w\/([^/]+)/,
+  )?.[1];
+  return file && `https://commons.wikimedia.org/wiki/File:${file}`;
+}
+
+let clip: { audio: HTMLAudioElement; timer: ReturnType<typeof setTimeout> } | null = null;
+
+export function stopClip() {
+  if (!clip) return;
+  clip.audio.pause();
+  clearTimeout(clip.timer);
+  clip = null;
+}
+
+export function playClip(url: string) {
+  stopClip();
+  const audio = new Audio(url);
+  audio.volume = 0.4;
+  audio.play().catch(() => {});
+  clip = { audio, timer: setTimeout(() => audio.pause(), 5000) };
+}
+
 export function Token({
   token,
   index,
@@ -63,6 +87,7 @@ export function Token({
   const t = useMessages();
   const { x, y, corner } = ring(count, index);
   const { media } = token;
+  const source = media && commonsPage(media.url);
   const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
   const style = {
     "--x": x,
@@ -74,34 +99,58 @@ export function Token({
     .filter(Boolean)
     .join(" ");
   return (
-    <button
-      type="button"
-      className={className}
-      data-corner={corner}
-      style={style}
-      disabled={disabled}
-      onClick={onClick}
-      aria-label={token.answer ? `${label}: ${token.answer}` : label}
-    >
-      <span className="inner">
-        <span className="face front" ref={fitText}>
+    <div className={className} data-corner={corner} style={style}>
+      <div className="inner">
+        <button
+          type="button"
+          className="face front"
+          ref={fitText}
+          inert={Boolean(token.result)}
+          disabled={disabled}
+          onClick={onClick}
+          aria-label={label}
+        >
           {media?.kind === "IMAGE" ? (
-            <img src={media.url} alt="" draggable={false} />
+            <>
+              <img className="backdrop" src={media.url} alt="" draggable={false} />
+              <img className="photo" src={media.url} alt="" draggable={false} />
+            </>
           ) : media ? (
             <SoundIcon />
           ) : (
             token.text
           )}
-        </span>
-        <span className="face back" ref={fitText}>
-          {media?.kind === "IMAGE" && <img src={media.url} alt="" draggable={false} />}
+        </button>
+        <button
+          type="button"
+          className="face back"
+          ref={fitText}
+          inert={!token.result}
+          disabled={media?.kind !== "AUDIO"}
+          onClick={() => media && playClip(media.url)}
+        >
+          {media?.kind === "IMAGE" ? (
+            <img className="photo" src={media.url} alt="" draggable={false} />
+          ) : (
+            media && <SoundIcon />
+          )}
           {token.text && <small>{token.text}</small>}
           <b>{token.answer}</b>
-        </span>
-      </span>
+        </button>
+      </div>
       {by && (open || token.result) && <span className="badge">{initial(by.name)}</span>}
       {pop && <span className="pop">{pop}</span>}
-    </button>
+      {source && (
+        <button
+          type="button"
+          className="credit"
+          aria-label={t.source}
+          onClick={() => window.open(source, "_blank", "noopener,noreferrer")}
+        >
+          <InfoIcon />
+        </button>
+      )}
+    </div>
   );
 }
 

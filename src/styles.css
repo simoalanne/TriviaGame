@@ -418,32 +418,80 @@
       0 9px 14px rgb(0 0 0 / 22%);
   }
 
-  .face img {
+  .face .photo,
+  .face .backdrop {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    object-fit: cover;
+    object-fit: contain;
   }
 
-  .back img {
+  .front:has(.photo) {
+    overflow: hidden;
+  }
+
+  .face .backdrop {
+    object-fit: cover;
+    filter: blur(10px) brightness(0.85);
+    scale: 1.2;
+  }
+
+  .back .photo {
+    opacity: 0.3;
+  }
+
+  .back svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 70%;
+    margin: auto;
     opacity: 0.3;
   }
 
   .back b,
   .back small {
     position: relative;
+    pointer-events: none;
   }
 
-  .stage {
-    width: 100%;
-    border-radius: 12px;
+  .credit {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-board);
+    color: var(--color-ink);
+    box-shadow: 0 3px 8px rgb(0 0 0 / 30%);
   }
 
-  img.stage {
-    height: calc(40cqw * var(--fit, 1));
-    object-fit: contain;
+  .token[data-corner^="t"] .credit {
+    top: -11px;
+  }
+
+  .token[data-corner^="b"] .credit {
+    bottom: -11px;
+  }
+
+  .token[data-corner$="l"] .credit {
+    right: -11px;
+  }
+
+  .token[data-corner$="r"] .credit {
+    left: -11px;
+  }
+
+  .answering {
+    margin-top: -4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.7;
   }
 
   .back small {
@@ -470,14 +518,8 @@
     transform: rotateY(180deg);
   }
 
-  .myturn .token:not(.revealed) {
-    animation: bob 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.3s);
-  }
-
   .myturn .token:not(.revealed):hover {
     transform: translateY(-5px);
-    animation: none;
   }
 
   .lobby .token .face {
@@ -516,7 +558,6 @@
   .token.open {
     z-index: 5;
     transform: translateY(-8px) scale(1.07) !important;
-    animation: none !important;
   }
 
   .token.open .front {
@@ -527,9 +568,12 @@
       0 22px 30px rgb(50 30 0 / 40%);
   }
 
-  .token:focus-visible {
-    border-radius: 16px;
+  .token :focus-visible {
     outline: 3px solid var(--color-text);
+    outline-offset: 3px;
+  }
+
+  .face:focus-visible {
     outline-offset: 5px;
   }
 
@@ -844,6 +888,11 @@
       font-size: calc(15px * var(--fit, 1));
     }
 
+    .play.pictures .token {
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
     .play .token[data-corner] .badge {
       top: -13px;
       bottom: auto;
@@ -857,6 +906,21 @@
     .play .token:nth-child(even)[data-corner] .badge {
       right: -13px;
       left: auto;
+    }
+
+    .play .token[data-corner] .credit {
+      top: -11px;
+      bottom: auto;
+    }
+
+    .play .token:nth-child(odd)[data-corner] .credit {
+      right: -11px;
+      left: auto;
+    }
+
+    .play .token:nth-child(even)[data-corner] .credit {
+      right: auto;
+      left: -11px;
     }
 
     .demo .face {
@@ -883,12 +947,6 @@
   from {
     opacity: 0;
     transform: scale(0.8);
-  }
-}
-
-@keyframes bob {
-  50% {
-    transform: translateY(-3px);
   }
 }
 

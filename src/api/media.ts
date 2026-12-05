@@ -21,7 +21,6 @@ const page = z.object({
       z.object({
         url: z.string(),
         thumburl: z.string().optional(),
-        descriptionurl: z.string(),
         mediatype: z.string(),
         extmetadata: z.record(z.string(), z.object({ value: z.string().optional() })).optional(),
       }),
@@ -158,7 +157,7 @@ async function commons(
         prop: "imageinfo|videoinfo",
         iiprop: "url|mediatype|extmetadata",
         iiurlwidth: 960,
-        iiextmetadatafilter: "ImageDescription|ObjectName|Artist|Credit|LicenseShortName",
+        iiextmetadatafilter: "ImageDescription|ObjectName",
         viprop: "derivatives",
         ...params,
       },
@@ -206,19 +205,10 @@ function toResult(page: Page) {
   const meta = (key: string) => plain(info.extmetadata?.[key]?.value);
   const mp3 = page.videoinfo?.[0]?.derivatives?.find((d) => d.type === "audio/mpeg")?.src;
   const description = meta("ImageDescription");
-  const author = meta("Artist") || meta("Credit").split(". ")[0] || "Unknown";
-  const license = meta("LicenseShortName");
   const media: Media = {
     kind,
     url: withoutQuery((kind === "IMAGE" ? info.thumburl : mp3) ?? info.url),
     alt: clip(description || meta("ObjectName") || page.title.replace(/^File:/, ""), 200),
-    ...(license && {
-      credit: {
-        author: clip(author, 100),
-        license: clip(license, 40),
-        sourceUrl: info.descriptionurl,
-      },
-    }),
   };
   return [{ title: page.title, description: clip(description, 1000), media }];
 }
