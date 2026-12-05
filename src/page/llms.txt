@@ -9,4 +9,4 @@ The site is in English (`/en`) and Finnish (`/fi`). The question cards are in Fi
 ## API
 
 - [OpenAPI description](/api/openapi.json): reading cards and playing are public; writing cards needs the owner token
-- [MCP server](/mcp): manage the question cards; needs the owner token as a bearer token
+- [MCP server](/mcp): manage the question cards and find images and sounds for them on Wikimedia Commons and Wikidata; needs the owner token as a bearer token

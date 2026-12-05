@@ -6,6 +6,28 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 const unique = (items: string[]) =>
   new Set(items.map((item) => item.toLowerCase())).size === items.length;
 
+const media = z.object({
+  kind: z.enum(["IMAGE", "AUDIO"]),
+  url: z
+    .url({ protocol: /^https$/ })
+    .describe("The file itself on a public CDN, like upload.wikimedia.org"),
+  alt: text(200).describe(
+    "What the file shows or sounds like, in the card's language. Players see it only once the entry is answered, so it may name the answer",
+  ),
+  credit: z
+    .object({
+      author: text(100),
+      license: text(40).describe('Like "CC BY-SA 4.0" or "CC0"'),
+      sourceUrl: z.url().describe("The page that credits the file, like its Commons file page"),
+    })
+    .optional()
+    .describe("Leave out only for public domain and CC0 files"),
+});
+
+export type Media = z.infer<typeof media>;
+
+const entryKey = (entry: { text?: string; media?: Media }) => entry.text ?? entry.media?.url ?? "";
+
 // TODO: Let games filter cards by language, and let cards carry translations.
 const difficulty = z.enum(["EASY", "MEDIUM", "HARD"]);
 
@@ -24,13 +46,16 @@ export const cardInput = z
     entries: z
       .array(
         z.object({
-          text: text(60),
+          text: text(60).optional().describe("What players answer; leave out for media entries"),
+          media: media
+            .optional()
+            .describe("An image or sound players answer from, in place of text"),
           answer: text(30),
         }),
       )
       .min(6, "A card needs at least 6 entries so players can choose when to stop")
       .max(10)
-      .refine((entries) => unique(entries.map((entry) => entry.text)), "Entries must be unique"),
+      .refine((entries) => unique(entries.map(entryKey)), "Entries must be unique"),
     choices: z
       .array(text(30))
       .min(2)
@@ -44,6 +69,15 @@ export const cardInput = z
       .describe("CHOICES cards only: each choice answers exactly one entry"),
   })
   .superRefine((card, ctx) => {
+    card.entries.forEach((entry, index) => {
+      if (!entry.text === !entry.media) {
+        ctx.addIssue({
+          code: "custom",
+          message: "An entry has either text or media",
+          path: ["entries", index],
+        });
+      }
+    });
     if (card.answerMode === "TEXT") {
       if (card.choices)
         ctx.addIssue({ code: "custom", message: "TEXT cards have no choices", path: ["choices"] });

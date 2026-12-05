@@ -89,4 +89,26 @@ describe("cardInput", () => {
       ["Entries must be unique"],
     );
   });
+
+  test("takes either text or media in each entry", () => {
+    const media = (index: number) => ({
+      kind: "IMAGE",
+      url: `https://upload.wikimedia.org/${index}.jpg`,
+      alt: `Picture ${index}`,
+    });
+    const pictures = numbers.map((answer, index) => ({ media: media(index), answer }));
+    const ordering = { choices: numbers, choicesAreUnique: true };
+    expect(messages(card({ ...ordering, entries: pictures }))).toEqual([]);
+    expect(
+      messages(card({ ...ordering, entries: [{ answer: "1" }, ...pictures.slice(1)] })),
+    ).toContain("An entry has either text or media");
+    expect(
+      messages(
+        card({ ...ordering, entries: [{ ...pictures[0], text: "Entry" }, ...pictures.slice(1)] }),
+      ),
+    ).toContain("An entry has either text or media");
+    expect(messages(card({ ...ordering, entries: [pictures[1], ...pictures.slice(1)] }))).toContain(
+      "Entries must be unique",
+    );
+  });
 });

@@ -4,9 +4,10 @@ import * as z from "zod";
 
 import { isOwner } from "./base.ts";
 import { cardRoutes } from "./cards.ts";
+import { commonsRoutes, wikidataRoutes } from "./media.ts";
 
 const tools = createToolsFromRoutes(
-  { cards: cardRoutes },
+  { cards: cardRoutes, commons: commonsRoutes, wikidata: wikidataRoutes },
   { schemaConverter: (schema, io) => z.toJSONSchema(schema as z.ZodType, { io }) },
 );
 

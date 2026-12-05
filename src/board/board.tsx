@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import type { GameView } from "../game/rules.ts";
 import { useMessages } from "../i18n/use-messages.ts";
+import { SoundIcon } from "../page/icons.tsx";
 
 type Card = NonNullable<GameView["card"]>;
 export type TokenView = Card["tokens"][number];
@@ -59,7 +60,10 @@ export function Token({
   pop?: string;
   onClick?: () => void;
 }) {
+  const t = useMessages();
   const { x, y, corner } = ring(count, index);
+  const { media } = token;
+  const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
   const style = {
     "--x": x,
     "--y": y,
@@ -77,14 +81,21 @@ export function Token({
       style={style}
       disabled={disabled}
       onClick={onClick}
-      aria-label={token.answer ? `${token.text}: ${token.answer}` : token.text}
+      aria-label={token.answer ? `${label}: ${token.answer}` : label}
     >
       <span className="inner">
         <span className="face front" ref={fitText}>
-          {token.text}
+          {media?.kind === "IMAGE" ? (
+            <img src={media.url} alt="" draggable={false} />
+          ) : media ? (
+            <SoundIcon />
+          ) : (
+            token.text
+          )}
         </span>
         <span className="face back" ref={fitText}>
-          <small>{token.text}</small>
+          {media?.kind === "IMAGE" && <img src={media.url} alt="" draggable={false} />}
+          {token.text && <small>{token.text}</small>}
           <b>{token.answer}</b>
         </span>
       </span>
@@ -139,7 +150,7 @@ export function DemoBoard() {
         return (
           <Token
             key={text}
-            token={{ text, answer, result, by: null }}
+            token={{ text, media: null, answer, result, by: null }}
             index={index}
             count={t.demo.tokens.length}
             by={seat === null ? null : players[seat]}

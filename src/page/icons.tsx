@@ -102,3 +102,9 @@ export const CardIcon = () => (
     <path d="M9 8h6M9 12h6" />
   </svg>
 );
+
+export const SoundIcon = () => (
+  <svg viewBox="0 0 24 24" width={26} height={26} {...stroke} aria-hidden>
+    <path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);

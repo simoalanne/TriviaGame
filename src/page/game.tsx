@@ -400,8 +400,22 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
     </>
   );
 
+  const staged = playing && game.opened !== null ? card?.tokens[game.opened]?.media : null;
+  const credits = [
+    ...new Map(
+      card?.tokens.flatMap((token) =>
+        token.media?.credit ? [[token.media.credit.sourceUrl, token.media.credit] as const] : [],
+      ),
+    ).values(),
+  ];
+
   const cardCentre = card && (
     <>
+      {staged?.kind === "IMAGE" && <img className="stage" src={staged.url} alt="" />}
+      {staged?.kind === "AUDIO" && (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption
+        <audio className="stage" key={staged.url} src={staged.url} controls autoPlay={myTurn} />
+      )}
       <p className="prompt">{card.prompt}</p>
       {card.choices && (
         <div className="flex max-w-full flex-wrap justify-center gap-[5px]">
@@ -456,6 +470,7 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
 
   const placeholders = Array.from({ length: 6 }, () => ({
     text: "",
+    media: null,
     answer: null,
     result: null,
     by: null,
@@ -616,6 +631,22 @@ function GameApp({ code, me, topics, snapshot }: GameProps) {
             </button>
           )}
         </div>
+
+        {credits.length > 0 && (
+          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted">
+            {credits.map((credit) => (
+              <a
+                key={credit.sourceUrl}
+                href={credit.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-text"
+              >
+                {credit.author} · {credit.license}
+              </a>
+            ))}
+          </p>
+        )}
       </main>
 
       {lobby && <Footer />}

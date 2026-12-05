@@ -82,6 +82,10 @@
         ["Peru", "Lima"],
         ["Brazil", "Brasília"]
       ]
+    },
+    "media": {
+      "IMAGE": "Image",
+      "AUDIO": "Sound"
     }
   },
   "fi": {
@@ -167,6 +171,10 @@
         ["Peru", "Lima"],
         ["Brasilia", "Brasília"]
       ]
+    },
+    "media": {
+      "IMAGE": "Kuva",
+      "AUDIO": "Ääni"
     }
   }
 }

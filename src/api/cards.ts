@@ -5,8 +5,9 @@ import * as z from "zod";
 import { db } from "../db/index.ts";
 import { cards } from "../db/schema.ts";
 import { locales } from "../i18n/locale.ts";
-import { cardInput } from "../schemas.ts";
+import { cardInput, type CardInput } from "../schemas.ts";
 import { base } from "./base.ts";
+import { probe } from "./media.ts";
 
 const NotFound = routeError("NOT_FOUND", { status: 404 });
 
@@ -25,7 +26,23 @@ const found = (row: typeof cards.$inferSelect | undefined) => {
   return toCard(row);
 };
 
-const owner = base.meta({ access: "owner" }).error(NotFound);
+const BadMedia = routeError("BAD_MEDIA", {
+  status: 422,
+  data: z.object({
+    entries: z.array(z.object({ index: z.int(), url: z.string(), problem: z.string() })),
+  }),
+});
+
+async function checkMedia(card: CardInput) {
+  const entries = [];
+  for (const [index, { media }] of card.entries.entries()) {
+    const problem = media && (await probe(media));
+    if (problem) entries.push({ index, url: media.url, problem });
+  }
+  if (entries.length) throw new BadMedia({ data: { entries } });
+}
+
+const owner = base.meta({ access: "owner" }).error(NotFound).error(BadMedia);
 
 export const cardRoutes = {
   list: base
@@ -80,21 +97,25 @@ export const cardRoutes = {
     .body(cardInput)
     .openAPI({
       summary:
-        "Create a question card: a prompt and 6–10 entries, each with an answer. CHOICES cards also list the choices players pick from.",
+        "Create a question card: a prompt and 6–10 entries, each with an answer. An entry is text, or an image or sound from a public CDN, found with the Commons and Wikidata tools. CHOICES cards also list the choices players pick from.",
     })
-    .handler(async ({ body, context }) =>
-      found((await db.insert(cards).values({ card: body, source: context.via }).returning())[0]),
-    ),
+    .handler(async ({ body, context }) => {
+      await checkMedia(body);
+      return found(
+        (await db.insert(cards).values({ card: body, source: context.via }).returning())[0],
+      );
+    }),
   update: owner
     .put("/cards/:id")
     .params(id)
     .body(cardInput)
     .openAPI({ summary: "Replace a question card" })
-    .handler(async ({ params, body }) =>
-      found(
+    .handler(async ({ params, body }) => {
+      await checkMedia(body);
+      return found(
         (await db.update(cards).set({ card: body }).where(eq(cards.id, params.id)).returning())[0],
-      ),
-    ),
+      );
+    }),
   delete: owner
     .delete("/cards/:id")
     .params(id)

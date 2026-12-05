@@ -1,4 +1,4 @@
-import type { CardInput, Deck, Settings } from "../schemas.ts";
+import type { CardInput, Deck, Media, Settings } from "../schemas.ts";
 
 const MAX_PLAYERS = 4;
 export const anyCard: Deck = { tags: [], difficulties: [], rounds: null };
@@ -15,7 +15,8 @@ export type Player = {
 };
 
 type Token = {
-  text: string;
+  text?: string;
+  media?: Media;
   answer: string;
   result: "right" | "wrong" | "missed" | null;
   by: string | null;
@@ -82,8 +83,9 @@ export function toRound(id: number, card: CardInput): Round {
     prompt: card.prompt,
     choices: card.answerMode === "CHOICES" ? (card.choices ?? []) : null,
     uniqueChoices: card.answerMode === "CHOICES" && Boolean(card.choicesAreUnique),
-    tokens: shuffle(card.entries).map(({ text, answer }) => ({
+    tokens: shuffle(card.entries).map(({ text, media, answer }) => ({
       text,
+      media,
       answer,
       result: null,
       by: null,
@@ -345,12 +347,23 @@ export function view(game: Game) {
     card: round && {
       prompt: round.prompt,
       choices: round.choices?.map((choice) => ({ choice, used: taken.has(choice) })) ?? null,
-      tokens: round.tokens.map((t) => ({
-        text: t.text,
-        answer: t.result || revealAll ? t.answer : null,
-        result: t.result,
-        by: t.by,
-      })),
+      tokens: round.tokens.map((t) => {
+        const shown = Boolean(t.result || revealAll);
+        return {
+          text: t.text ?? null,
+          media: t.media
+            ? {
+                kind: t.media.kind,
+                url: t.media.url,
+                alt: shown ? t.media.alt : null,
+                credit: shown ? (t.media.credit ?? null) : null,
+              }
+            : null,
+          answer: shown ? t.answer : null,
+          result: t.result,
+          by: t.by,
+        };
+      }),
     },
   };
 }
