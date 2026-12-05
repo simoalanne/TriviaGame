@@ -99,7 +99,7 @@ describe("turns", () => {
     rejects(() => answer(game, ben, 0, "A0", 6), "TOKEN_TAKEN");
   });
 
-  test("answers match ignoring case, spacing and punctuation, but not spelling", () => {
+  test("answers match ignoring case, spacing, punctuation and accents, but not spelling", () => {
     const judge = (expected: string, given: string) => {
       const { game, ids } = playing();
       const token = game.round?.tokens[0];
@@ -110,9 +110,9 @@ describe("turns", () => {
     expect(judge("St. Petersburg", "st petersburg")).toBe(true);
     expect(judge("Rock 'n' Roll", "rock-n-roll")).toBe(true);
     expect(judge("Hämeenlinna", "HÄMEENLINNA")).toBe(true);
-    expect(judge("Hämeenlinna", "Ha\u0308meenlinna")).toBe(true);
+    expect(judge("Hämeenlinna", "Hameenlinna")).toBe(true);
+    expect(judge("Dvořák", "dvorak")).toBe(true);
     expect(judge("1984", "1984.")).toBe(true);
-    expect(judge("Hämeenlinna", "Hameenlinna")).toBe(false);
     expect(judge("Sartre", "Satre")).toBe(false);
     expect(judge("New York", "Newyork")).toBe(false);
   });

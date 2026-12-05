@@ -199,9 +199,10 @@ export function open(game: Game, id: string, index: number | null) {
 
 const slug = (text: string) =>
   text
-    .normalize("NFC")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 
 const matches = (expected: string, given: string) => slug(expected) === slug(given);
