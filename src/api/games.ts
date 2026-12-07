@@ -1,4 +1,4 @@
-import { sseEvent, type InferServerRequest } from "@rest-rpc/server";
+import { sseEvent, type InferServerRequest } from "@better-rest/server";
 import * as z from "zod";
 
 import {

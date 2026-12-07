@@ -1,4 +1,4 @@
-import { createClient, route, routeError } from "@rest-rpc/server";
+import { createClient, route, routeError } from "@better-rest/server";
 import * as z from "zod";
 
 import { locales } from "../i18n/locale.ts";

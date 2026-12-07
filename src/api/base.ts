@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { route } from "@rest-rpc/server";
+import { route } from "@better-rest/server";
 
 export function isOwner(authorization: string | null | undefined) {
   const token = process.env.OWNER_TOKEN;
@@ -10,7 +10,7 @@ export function isOwner(authorization: string | null | undefined) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-declare module "@rest-rpc/server" {
+declare module "@better-rest/server" {
   interface DefaultMeta {
     access: "public" | "owner";
   }

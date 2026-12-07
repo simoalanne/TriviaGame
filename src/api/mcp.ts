@@ -1,5 +1,5 @@
+import { createToolsFromRoutes } from "@better-rest/server";
 import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
-import { createToolsFromRoutes } from "@rest-rpc/server";
 
 import { isOwner } from "./base.ts";
 import { cardRoutes } from "./cards.ts";

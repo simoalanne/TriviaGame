@@ -1,4 +1,4 @@
-import { extractContract } from "@rest-rpc/core";
+import { extractContract } from "@better-rest/core";
 
 import { gameRoutes } from "../api/games.ts";
 

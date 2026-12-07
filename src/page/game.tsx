@@ -1,4 +1,4 @@
-import { isDefinedError } from "@rest-rpc/core";
+import { isDefinedError } from "@better-rest/core";
 import {
   QueryClient,
   QueryClientProvider,

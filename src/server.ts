@@ -1,4 +1,4 @@
-import { createApp, onError, RouteError } from "@rest-rpc/server";
+import { createApp, onError, RouteError } from "@better-rest/server";
 
 import { isOwner } from "./api/base.ts";
 import { mcp } from "./api/mcp.ts";

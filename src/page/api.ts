@@ -1,5 +1,5 @@
-import { createClient } from "@rest-rpc/core";
-import { createTanstackQueryUtils } from "@rest-rpc/tanstack-query";
+import { createClient } from "@better-rest/core";
+import { createTanstackQueryUtils } from "@better-rest/tanstack-query";
 
 import { getContract } from "./contract.ts" with { type: "macro" };
 

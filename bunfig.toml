@@ -1,3 +1,7 @@
 [install]
 minimumReleaseAge = 86400
-minimumReleaseAgeExcludes = ["@rest-rpc/server", "@rest-rpc/core", "@rest-rpc/tanstack-query"]
+minimumReleaseAgeExcludes = [
+  "@better-rest/server",
+  "@better-rest/core",
+  "@better-rest/tanstack-query",
+]

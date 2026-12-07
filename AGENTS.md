@@ -5,7 +5,7 @@ A turn-based trivia game for 1 to 4 players around one board. One developer, no 
 - `bun check` passing means done. Commit straight to `main`; no branches or pull requests.
 - Pages render on the server. Only the game page hydrates (`src/page/client.tsx`); keep everything else free of client JavaScript.
 - Game rules are pure functions in `src/game/rules.ts`, tested in `rules.test.ts`. `src/game/rooms.ts` stores each game as a locked Postgres row and pushes changes with `LISTEN/NOTIFY`, so any server instance can serve any player.
-- rest-rpc is my own library: when it doesn't fit, change it upstream. Read `node_modules/@rest-rpc/server/README.md`.
+- better-rest is my own library: when it doesn't fit, change it upstream. Read `node_modules/@better-rest/server/README.md`.
 - Card writes and `/mcp` need the owner token; everything else is public. A route's `.openAPI({ summary })` is also its MCP tool description.
 - UI: don't show what the board already shows or implies. Prefer visual indicators to text, and initials plus seat colour to colour alone. When in doubt, remove it. Use only the tokens in `src/styles.css`.
 - Don't add a library for what a few readable lines do.

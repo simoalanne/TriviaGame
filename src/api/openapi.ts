@@ -1,4 +1,4 @@
-import { createOpenApiDocument } from "@rest-rpc/server";
+import { createOpenApiDocument } from "@better-rest/server";
 
 import { api } from "./router.ts";
 
