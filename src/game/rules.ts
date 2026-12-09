@@ -267,7 +267,17 @@ const slug = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 
-const matches = (expected: string, given: string) => slug(expected) === slug(given);
+const hasLetter = (word = "") => /\p{L}/u.test(word);
+
+const matches = (expected: string, given: string) => {
+  const want = slug(expected);
+  const words = slug(given).split("-");
+  return (
+    words.join("-") === want ||
+    (words.slice(1).join("-") === want && hasLetter(words[0])) ||
+    (words.slice(0, -1).join("-") === want && hasLetter(words.at(-1)))
+  );
+};
 
 export function answer(game: Game, id: string, index: number, given: string, now: number) {
   requireTurn(game, id);

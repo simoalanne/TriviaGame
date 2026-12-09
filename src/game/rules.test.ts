@@ -125,6 +125,23 @@ describe("turns", () => {
     expect(judge("New York", "Newyork")).toBe(false);
   });
 
+  test("one extra word before or after the answer still counts, but not an extra number", () => {
+    const judge = (expected: string, given: string) => {
+      const { game, ids } = playing();
+      const token = game.round?.tokens[0];
+      if (token) token.answer = expected;
+      return answer(game, ids[0], 0, given, 1).isCorrect;
+    };
+    expect(judge("Neymar", "Neymar Jr.")).toBe(true);
+    expect(judge("Inter", "inter milan")).toBe(true);
+    expect(judge("Doe", "John Doe")).toBe(true);
+    expect(judge("St. Petersburg", "Saint St Petersburg")).toBe(true);
+    expect(judge("Doe", "John Q Doe")).toBe(false);
+    expect(judge("Doe", "John Doe Jr")).toBe(false);
+    expect(judge("1917", "1917 1918")).toBe(false);
+    expect(judge("Neymar", "Neymarjr")).toBe(false);
+  });
+
   test("only the current player acts, and banked players are skipped", () => {
     const { game, ids } = playing(["Ann", "Ben", "Cid"], 6);
     const [ann, ben] = ids;
