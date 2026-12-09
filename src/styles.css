@@ -640,19 +640,37 @@
   }
 
   .actions {
-    display: flex;
+    display: grid;
     width: var(--board-width);
     min-height: 92px;
-    flex-wrap: wrap;
+    grid-template-columns: minmax(92px, 1fr) auto minmax(92px, 1fr);
     align-items: center;
-    justify-content: center;
     gap: 12px 18px;
     margin-inline: auto;
   }
 
+  .actions > :not(.bank) {
+    grid-column: 2;
+  }
+
+  .actions > .bank {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  @media (max-width: 560px) {
+    .actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .actions > :not(.bank),
+    .actions > .bank {
+      grid-column: 1;
+    }
+  }
+
   .choices {
     display: flex;
-    flex: 1 1 100%;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
@@ -682,8 +700,8 @@
 
   .answer-form {
     display: flex;
-    max-width: 460px;
-    flex: 1 1 280px;
+    width: 460px;
+    max-width: 100%;
     gap: 8px;
   }
 
