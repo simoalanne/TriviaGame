@@ -652,7 +652,7 @@
 
   .choices {
     display: flex;
-    flex: 1 1 280px;
+    flex: 1 1 100%;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;

@@ -557,7 +557,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
         ? pausedCentre
         : cardCentre;
 
-  const placeholders = Array.from({ length: 6 }, () => ({
+  const placeholders = Array.from({ length: 10 }, () => ({
     text: "",
     media: null,
     answer: null,
