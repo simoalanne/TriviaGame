@@ -35,7 +35,7 @@ import {
   PlayIcon,
   SettingsIcon,
 } from "./icons.tsx";
-import { Settings } from "./settings.tsx";
+import { Rules, Settings } from "./settings.tsx";
 
 type Snapshot = { game: GameView | null; now: number; version: number };
 type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
@@ -511,6 +511,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   return (
     <div className="shell game">
       <Header start={status} className="game-header">
+        <Rules className="pill w-[34px] justify-center px-0" />
         <button
           type="button"
           className="pill code-pill tracking-[0.14em]"

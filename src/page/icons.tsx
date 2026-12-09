@@ -109,6 +109,13 @@ export const SoundIcon = () => (
   </svg>
 );
 
+export const RulesIcon = () => (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </svg>
+);
+
 export const InfoIcon = () => (
   <svg viewBox="0 0 24 24" width={14} height={14} {...stroke} strokeWidth={2.5} aria-hidden>
     <path d="M12 11v6M12 7h.01" />

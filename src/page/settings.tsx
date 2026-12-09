@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import type { DeckOptions, GameView } from "../game/rules.ts";
 import { messages } from "../i18n/locale.ts";
 import { useMessages } from "../i18n/use-messages.ts";
-import { CloseIcon } from "./icons.tsx";
+import { CloseIcon, RulesIcon } from "./icons.tsx";
 
 type Deck = GameView["deck"];
 
@@ -12,14 +12,14 @@ const flip = <T,>(items: T[], item: T) =>
 
 type SheetProps = {
   label: string;
-  note: string;
+  note?: string;
   trigger: ReactNode;
   className: string;
-  readOnly: boolean;
+  readOnly?: boolean;
   children: ReactNode;
 };
 
-function Sheet({ label, note, trigger, className, readOnly, children }: SheetProps) {
+function Sheet({ label, note, trigger, className, readOnly = false, children }: SheetProps) {
   const t = useMessages();
   const ref = useRef<HTMLDialogElement>(null);
   return (
@@ -37,7 +37,7 @@ function Sheet({ label, note, trigger, className, readOnly, children }: SheetPro
           <form method="dialog" className="flex items-start justify-between gap-4">
             <div className="grid gap-1">
               <h2 className="font-display text-lg font-bold">{label}</h2>
-              <p className="text-sm text-muted">{note}</p>
+              {note && <p className="text-sm text-muted">{note}</p>}
             </div>
             <button className="pill size-9 justify-center p-0" aria-label={t.close}>
               <CloseIcon />
@@ -300,6 +300,19 @@ export function Settings({
           />
         </details>
       )}
+    </Sheet>
+  );
+}
+
+export function Rules({ className }: { className: string }) {
+  const t = useMessages();
+  return (
+    <Sheet label={t.rules} trigger={<RulesIcon />} className={className}>
+      <ul className="grid list-disc gap-2 pl-5 text-[15px] leading-snug marker:text-token">
+        {t.ruleList.map((rule) => (
+          <li key={rule}>{rule}</li>
+        ))}
+      </ul>
     </Sheet>
   );
 }
