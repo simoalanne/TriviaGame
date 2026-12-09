@@ -116,10 +116,12 @@ function moveChips(before: GameView | null, after: GameView | null) {
     const was = before.players.find((p) => p.id === token.by);
     if (before.card?.tokens[index]?.result || !was) return;
     const pot = document.querySelector(`[data-pot="${was.id}"]`);
+    const card = document.querySelector(`[data-token="${index}"]`);
     if (token.result === "right") {
-      flyChip(was.seat, document.querySelector(`[data-token="${index}"]`), pot, false);
+      flyChip(was.seat, card, pot, false);
     } else if (token.result === "wrong") {
       const house = document.querySelector(".prompt-card");
+      flyChip(was.seat, card, house, true);
       for (let i = 0; i < was.points; i += 1) flyChip(was.seat, pot, house, true, i * 60);
     }
   });
