@@ -906,7 +906,8 @@
   }
 
   .sheet::backdrop {
-    background: rgb(0 0 0 / 50%);
+    background: rgb(0 0 0 / 40%);
+    backdrop-filter: blur(6px);
   }
 
   .shell.game {
