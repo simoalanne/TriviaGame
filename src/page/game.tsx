@@ -128,6 +128,10 @@ function moveChips(before: GameView | null, after: GameView | null) {
   });
 }
 
+let keyboardUser = false;
+const finePointer = () => matchMedia("(pointer: fine)").matches;
+const fromKeyboard = () => keyboardUser && finePointer();
+
 const focusCard = (index: number) =>
   document.querySelector<HTMLElement>(`[data-token="${index}"] .front`)?.focus();
 
@@ -255,11 +259,29 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     document
       .querySelector(`[data-token="${opened}"]`)
       ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    if (mine) document.querySelector<HTMLElement>(".choice:not(:disabled)")?.focus();
+    if (!mine) return;
+    const answers = ".choice:not(:disabled), .answer-form input:not(:disabled)";
+    if (fromKeyboard()) document.querySelector<HTMLElement>(answers)?.focus();
+    else if (finePointer()) {
+      document
+        .querySelector<HTMLElement>(".answer-form input:not(:disabled)")
+        ?.focus({ preventScroll: true });
+    }
   }, [opened, mine]);
 
   useEffect(() => {
-    if (!mine || opened !== null) return;
+    const keys = () => (keyboardUser = true);
+    const pointer = () => (keyboardUser = false);
+    addEventListener("keydown", keys);
+    addEventListener("pointerdown", pointer);
+    return () => {
+      removeEventListener("keydown", keys);
+      removeEventListener("pointerdown", pointer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mine || opened !== null || !fromKeyboard()) return;
     const active = document.activeElement;
     if (active && active !== document.body && !active.closest(".actions")) return;
     focusCard(current);
@@ -678,8 +700,8 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
               ))}
             </div>
           )}
-          {armed && !card?.choices && (
-            <form className="answer-form" onSubmit={onText} key={game.opened}>
+          {card && !card.choices && !lobby && !finished && !paused && (
+            <form className="answer-form" onSubmit={onText} key={game.opened ?? "none"}>
               <input
                 name="answer"
                 size={1}
@@ -688,12 +710,13 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
                 autoComplete="off"
                 aria-label={t.answer}
                 maxLength={60}
-                ref={(input) => input?.focus()}
+                disabled={!armed}
                 onKeyDown={onActionKey}
               />
               <button
-                className="grid place-items-center rounded-full bg-board px-4 text-ink"
+                className="grid place-items-center rounded-full bg-board px-4 text-ink disabled:opacity-40"
                 aria-label={t.answer}
+                disabled={!armed}
               >
                 <ArrowIcon />
               </button>

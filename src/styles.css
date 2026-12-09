@@ -140,6 +140,10 @@
     font-weight: 600;
   }
 
+  .input:disabled {
+    opacity: 0.5;
+  }
+
   .input:focus {
     border-color: var(--color-ink);
     outline: none;
