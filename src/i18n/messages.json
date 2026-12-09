@@ -59,6 +59,15 @@
       "The card ends when every entry is answered or everyone has banked. Chips still in pots are kept.",
       "Most chips after the last card wins, or the first to reach the score to win."
     ],
+    "announce": {
+      "card": "New card: {prompt}",
+      "right": "{name} answered right: {answer}.",
+      "wrong": "{name} answered wrong. The answer was {answer}.",
+      "lost": "Chips lost: {chips}.",
+      "out": "{name} sits out with {chips} chips.",
+      "yourTurn": "Your turn."
+    },
+    "cards": "Cards",
     "source": "Source and license",
     "topics": "Topics",
     "difficulty": "Difficulty",
@@ -173,6 +182,15 @@
       "Kortti päättyy, kun kaikkiin kohtiin on vastattu tai kaikki ovat tallettaneet. Potteihin jääneet pelimerkit pidetään.",
       "Eniten pelimerkkejä viimeisen kortin jälkeen voittaa, tai ensimmäisenä voittoon tarvittavat pisteet saanut."
     ],
+    "announce": {
+      "card": "Uusi kortti: {prompt}",
+      "right": "{name} vastasi oikein: {answer}.",
+      "wrong": "{name} vastasi väärin. Oikea vastaus oli {answer}.",
+      "lost": "Pelimerkkejä menetetty: {chips}.",
+      "out": "{name} jää sivuun, pelimerkkejä {chips}.",
+      "yourTurn": "Sinun vuorosi."
+    },
+    "cards": "Kortit",
     "source": "Lähde ja lisenssi",
     "topics": "Aiheet",
     "difficulty": "Vaikeustaso",

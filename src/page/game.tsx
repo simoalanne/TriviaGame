@@ -15,6 +15,7 @@ import {
   type CSSProperties,
   type ReactNode,
   type FormEvent,
+  type KeyboardEvent,
 } from "react";
 
 import { Board, initial, playClip, seatColor, stopClip, Token } from "../board/board.tsx";
@@ -127,6 +128,39 @@ function moveChips(before: GameView | null, after: GameView | null) {
   });
 }
 
+const focusCard = (index: number) =>
+  document.querySelector<HTMLElement>(`[data-token="${index}"] .front`)?.focus();
+
+const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
+
+function announce(before: GameView | null, after: GameView | null, me: string, t: Messages) {
+  if (!before || !after) return "";
+  const said: string[] = [];
+  const dealt = after.card && after.phase === "playing" && after.roundNumber !== before.roundNumber;
+  if (dealt || (before.phase === "lobby" && after.card)) {
+    said.push(fill(t.announce.card, { prompt: after.card?.prompt ?? "" }));
+  } else if (after.card && before.card) {
+    after.card.tokens.forEach((token, index) => {
+      const was = before.players.find((p) => p.id === token.by);
+      if (before.card?.tokens[index]?.result || !was || !token.result) return;
+      const values = { name: was.name, answer: token.answer ?? "", chips: was.points };
+      if (token.result === "right") said.push(fill(t.announce.right, values));
+      if (token.result === "wrong") said.push(fill(t.announce.wrong, values));
+      if (token.result === "wrong" && was.points) said.push(fill(t.announce.lost, values));
+    });
+    for (const p of after.players) {
+      const was = before.players.find((b) => b.id === p.id);
+      if (was && !was.out && p.out)
+        said.push(fill(t.announce.out, { name: p.name, chips: was.points }));
+    }
+  }
+  if (after.phase === "playing" && after.turn === me && before.turn !== me) {
+    said.push(t.announce.yourTurn);
+  }
+  return said.join(" ");
+}
+
 function useFleeting<T>(ms: number) {
   const [value, setValue] = useState<{ value: T; at: number } | null>(null);
   useEffect(() => {
@@ -189,9 +223,13 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   const [offset, setOffset] = useState(0);
   const [toast, show] = useFleeting<string>(1800);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const [news, setNews] = useState("");
 
   useStream(code, (next) => {
     moveChips(server.game, next.game);
+    const said = announce(server.game, next.game, me, t);
+    if (said) setNews(said);
     setOffset(next.now - Date.now());
     queryClient.setQueryData(key, next);
     setPatches((current) => current.filter((patch) => patch.until > next.version));
@@ -205,12 +243,27 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   }, [paused]);
 
   const opened = game?.opened ?? null;
+  const mine = game?.phase === "playing" && game.turn === me && game.pausedLeft === null;
+  const unanswered = game?.card?.tokens.flatMap((token, i) => (token.result ? [] : [i])) ?? [];
+  const current = unanswered.includes(cursor)
+    ? cursor
+    : (unanswered.find((i) => i > cursor) ?? unanswered[0] ?? 0);
+  const resolved = (game?.card?.tokens.length ?? 0) - unanswered.length;
+
   useEffect(() => {
     if (opened === null) return;
     document
       .querySelector(`[data-token="${opened}"]`)
       ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, [opened]);
+    if (mine) document.querySelector<HTMLElement>(".choice:not(:disabled)")?.focus();
+  }, [opened, mine]);
+
+  useEffect(() => {
+    if (!mine || opened !== null) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest(".actions")) return;
+    focusCard(current);
+  }, [mine, opened, resolved, current]);
 
   useEffect(() => {
     if (!confirmLeave) return;
@@ -312,6 +365,29 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   const submit = (given: string) => {
     if (game.opened === null || !given.trim()) return;
     answer.mutate({ params, body: { index: game.opened, answer: given } });
+  };
+
+  const onHandKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = unanswered.indexOf(current);
+    const moves: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      Home: 0,
+      End: unanswered.length - 1,
+    };
+    const step = moves[event.key];
+    if (step === undefined || !unanswered.length) return;
+    event.preventDefault();
+    const index = unanswered[(step + unanswered.length) % unanswered.length] ?? current;
+    setCursor(index);
+    focusCard(index);
+  };
+
+  const onActionKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape" || !armed || game.opened === null) return;
+    event.preventDefault();
+    setCursor(game.opened);
+    open.mutate({ params, body: { index: null } });
   };
 
   const onText = (event: FormEvent<HTMLFormElement>) => {
@@ -509,7 +585,10 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   );
 
   return (
-    <div className="shell game">
+    <div
+      className="shell game"
+      style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
+    >
       <Header start={status} className="game-header">
         <Rules className="pill w-[34px] justify-center px-0" />
         <button
@@ -551,6 +630,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
           )}
           centre={centre}
           seats={seats}
+          onKeyDown={onHandKey}
         >
           {lobby &&
             placeholders.map((token, index) => (
@@ -568,8 +648,10 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
                   index={index}
                   by={by}
                   open={isOpen}
+                  tabIndex={index === current ? 0 : -1}
                   disabled={!myTurn || token.result !== null}
                   onClick={() => {
+                    setCursor(index);
                     stopClip();
                     if (!isOpen && media?.kind === "AUDIO") playClip(media.url);
                     open.mutate({ params, body: { index: isOpen ? null : index } });
@@ -589,6 +671,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
                   className={cls("choice", used && "used")}
                   disabled={!armed || used}
                   onClick={() => submit(choice)}
+                  onKeyDown={onActionKey}
                 >
                   {choice}
                 </button>
@@ -606,6 +689,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
                 aria-label={t.answer}
                 maxLength={60}
                 ref={(input) => input?.focus()}
+                onKeyDown={onActionKey}
               />
               <button
                 className="grid place-items-center rounded-full bg-board px-4 text-ink"
@@ -633,6 +717,9 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
 
       {lobby && <Footer />}
       {toast && <output className="toast">{toast}</output>}
+      <p className="sr-only" aria-live="polite">
+        {news}
+      </p>
     </div>
   );
 }

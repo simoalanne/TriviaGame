@@ -1,4 +1,10 @@
-import { Children, type CSSProperties, type ReactNode, type Ref } from "react";
+import {
+  Children,
+  type CSSProperties,
+  type KeyboardEventHandler,
+  type ReactNode,
+  type Ref,
+} from "react";
 
 import type { GameView } from "../game/rules.ts";
 import { useMessages } from "../i18n/use-messages.ts";
@@ -63,6 +69,7 @@ export function Token({
   index,
   by,
   open,
+  tabIndex,
   disabled,
   onClick,
 }: {
@@ -70,6 +77,7 @@ export function Token({
   index: number;
   by?: Seated | null;
   open?: boolean;
+  tabIndex?: number;
   disabled?: boolean;
   onClick?: () => void;
 }) {
@@ -89,6 +97,7 @@ export function Token({
           className="face front"
           ref={fitText}
           inert={Boolean(token.result)}
+          tabIndex={tabIndex}
           disabled={disabled}
           onClick={onClick}
           aria-label={label}
@@ -151,20 +160,30 @@ export function Board({
   centre,
   seats,
   ref,
+  onKeyDown,
   children,
 }: {
   className?: string;
   centre: ReactNode;
   seats?: ReactNode;
   ref?: Ref<HTMLDivElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   children: ReactNode;
 }) {
+  const t = useMessages();
   return (
     <div className={`board ${className}`} ref={ref}>
       <div className="prompt-card" ref={fitText}>
         {centre}
       </div>
-      <div className="hand" style={{ "--n": Children.count(children) } as CSSProperties}>
+      <div
+        className="hand"
+        role="toolbar"
+        aria-label={t.cards}
+        tabIndex={-1}
+        style={{ "--n": Children.count(children) } as CSSProperties}
+        onKeyDown={onKeyDown}
+      >
         {children}
       </div>
       {seats}
