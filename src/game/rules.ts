@@ -1,6 +1,6 @@
 import { locales } from "../i18n/locale.ts";
 import {
-  formats,
+  cardKinds,
   mediaKinds,
   type CardInput,
   type Deck,
@@ -13,19 +13,11 @@ export const anyCard: Deck = {
   tags: [],
   difficulties: [],
   languages: [],
-  formats: [],
+  kinds: [],
   media: [],
   collections: [],
   rounds: null,
 };
-
-export function cardFormat(card: CardInput) {
-  if (card.answerMode === "TEXT") return "TEXT";
-  const choices = card.choices ?? [];
-  if (choices.length === 2) return "TRUE_FALSE";
-  if (choices.every((choice) => /^\d+$/.test(choice))) return "ORDERING";
-  return "MATCHING";
-}
 
 const cardMedia = (card: CardInput) => [
   ...new Set(card.entries.map((entry) => entry.media?.kind ?? "TEXT")),
@@ -39,7 +31,7 @@ export const inDeck = (card: CardInput, deck: Deck, collectionId: number | null 
   (!deck.tags.length || card.tags.some((tag) => deck.tags.includes(tag))) &&
   allowed(deck.difficulties, card.difficulty) &&
   allowed(deck.languages, card.language) &&
-  allowed(deck.formats, cardFormat(card)) &&
+  allowed(deck.kinds, card.kind) &&
   (!deck.media.length || cardMedia(card).every((kind) => deck.media.includes(kind)));
 
 export function deckOptions(pool: CardInput[]) {
@@ -52,7 +44,10 @@ export function deckOptions(pool: CardInput[]) {
       locales,
       pool.map((card) => card.language),
     ),
-    formats: present(formats, pool.map(cardFormat)),
+    kinds: present(
+      cardKinds,
+      pool.map((card) => card.kind),
+    ),
     media: present(mediaKinds, pool.flatMap(cardMedia)),
   };
 }
@@ -76,6 +71,7 @@ type Token = {
   text?: string;
   media?: Media;
   answer: string;
+  note?: string;
   result: "right" | "wrong" | "missed" | null;
   by: string | null;
 };
@@ -84,7 +80,7 @@ export type Round = {
   cardId: number;
   prompt: string;
   choices: string[] | null;
-  uniqueChoices: boolean;
+  removeUsed: boolean;
   tokens: Token[];
 };
 
@@ -102,6 +98,7 @@ export type Game = {
   turnSeconds: number;
   targetScore: number;
   revealSeconds: number;
+  openPlay: Settings["openPlay"];
   deadline: number | null;
   pausedLeft: number | null;
   deck: Deck;
@@ -135,16 +132,23 @@ const shuffle = <T>(items: T[]) => {
   return result;
 };
 
-export function toRound(id: number, card: CardInput): Round {
+const roundChoices = (card: CardInput, openPlay: Settings["openPlay"]) => {
+  if (card.kind === "ORDER") return card.entries.map((_, index) => String(index + 1));
+  if (card.kind === "CHOICES") return card.choices;
+  return openPlay === "MATCH" ? shuffle([...new Set(card.entries.map((e) => e.answer))]) : null;
+};
+
+export function toRound(id: number, card: CardInput, openPlay: Settings["openPlay"]): Round {
   return {
     cardId: id,
     prompt: card.prompt,
-    choices: card.answerMode === "CHOICES" ? (card.choices ?? []) : null,
-    uniqueChoices: card.answerMode === "CHOICES" && Boolean(card.choicesAreUnique),
-    tokens: shuffle(card.entries).map(({ text, media, answer }) => ({
+    choices: roundChoices(card, openPlay),
+    removeUsed: card.kind === "ORDER",
+    tokens: shuffle(card.entries).map(({ text, media, answer, note }) => ({
       text,
       media,
       answer,
+      note,
       result: null,
       by: null,
     })),
@@ -193,6 +197,7 @@ export function createGame(code: string, hostName: string, matching: number) {
     turnSeconds: 20,
     targetScore: 0,
     revealSeconds: 4,
+    openPlay: "MATCH",
     deadline: null,
     pausedLeft: null,
     deck: anyCard,
@@ -392,7 +397,7 @@ export function view(game: Game) {
   const revealAll = game.phase === "roundOver" || game.phase === "finished";
   const { round } = game;
   const taken = new Set(
-    round?.uniqueChoices ? round.tokens.filter((t) => t.result).map((t) => t.answer) : [],
+    round?.removeUsed ? round.tokens.filter((t) => t.result).map((t) => t.answer) : [],
   );
   return {
     code: game.code,
@@ -404,6 +409,7 @@ export function view(game: Game) {
     turnSeconds: game.turnSeconds,
     targetScore: game.targetScore,
     revealSeconds: game.revealSeconds,
+    openPlay: game.openPlay,
     deadline: game.deadline,
     pausedLeft: game.pausedLeft,
     deck: game.deck,
@@ -420,7 +426,7 @@ export function view(game: Game) {
     })),
     card: round && {
       prompt: round.prompt,
-      choices: round.choices?.map((choice) => ({ choice, used: taken.has(choice) })) ?? null,
+      choices: round.choices?.filter((choice) => !taken.has(choice)) ?? null,
       tokens: round.tokens.map((t) => {
         const shown = Boolean(t.result || revealAll);
         return {
@@ -433,6 +439,7 @@ export function view(game: Game) {
               }
             : null,
           answer: shown ? t.answer : null,
+          note: shown ? (t.note ?? null) : null,
           result: t.result,
           by: t.by,
         };

@@ -561,6 +561,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     text: "",
     media: null,
     answer: null,
+    note: null,
     result: null,
     by: null,
   }));
@@ -686,12 +687,12 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
         <div className="actions">
           {card?.choices && !lobby && !finished && !paused && (
             <div className="choices">
-              {card.choices.map(({ choice, used }) => (
+              {card.choices.map((choice) => (
                 <button
                   key={choice}
                   type="button"
-                  className={cls("choice", used && "used")}
-                  disabled={!armed || used}
+                  className="choice"
+                  disabled={!armed}
                   onClick={() => submit(choice)}
                   onKeyDown={onActionKey}
                 >

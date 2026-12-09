@@ -119,7 +119,7 @@ export const cardRoutes = {
     .body(cardBody)
     .openAPI({
       summary:
-        "Create a question card: a prompt and 6–10 entries, each with an answer. An entry is text, or an image or sound from a public CDN, found with the Commons and Wikidata tools. CHOICES cards also list the choices players pick from.",
+        "Create a question card: a prompt and exactly 10 entries, each with an answer. An entry is text, or an image or sound from a public CDN, found with the Commons and Wikidata tools. Pick the kind from what the question asks: ORDER ranks the entries 1 to 10, CHOICES when the question itself gives a few options, OPEN for anything else.",
     })
     .handler(async ({ body, context }) =>
       found(

@@ -676,11 +676,6 @@
     opacity: 0.4;
   }
 
-  .choice.used {
-    text-decoration: line-through;
-    opacity: 0.2;
-  }
-
   .choice:not(:disabled):hover {
     translate: 0 -2px;
   }

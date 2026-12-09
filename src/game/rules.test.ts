@@ -5,7 +5,7 @@ import {
   answer,
   anyCard,
   bank,
-  cardFormat,
+  toRound,
   deckOptions,
   inDeck,
   createGame,
@@ -30,7 +30,7 @@ const round = (id = 1, size = 3): Round => ({
   cardId: id,
   prompt: "Capitals",
   choices: null,
-  uniqueChoices: false,
+  removeUsed: false,
   tokens: Array.from({ length: size }, (_, i) => ({
     text: `Q${i}`,
     answer: `A${i}`,
@@ -282,58 +282,91 @@ test("the view hides unanswered answers until the round is over", () => {
 });
 
 describe("decks", () => {
-  const card = (overrides: Partial<CardInput>): CardInput => ({
-    prompt: "Prompt",
-    language: "fi",
-    difficulty: "EASY",
-    tags: ["Taide", "Maalaukset"],
-    answerMode: "CHOICES",
-    entries: [],
-    ...overrides,
-  });
-  const typed = card({ answerMode: "TEXT", tags: ["Historia"] });
-  const statements = card({ choices: ["Tosi", "Epätosi"] });
-  const ordering = card({ choices: ["1", "2", "3"], choicesAreUnique: true });
-  const matching = card({ choices: ["A", "B", "C"], language: "en" });
+  const card = (overrides: Partial<CardInput>): CardInput =>
+    ({
+      prompt: "Prompt",
+      language: "fi",
+      difficulty: "EASY",
+      tags: ["Taide", "Maalaukset"],
+      kind: "OPEN",
+      entries: [],
+      ...overrides,
+    }) as CardInput;
+  const open = card({ tags: ["Historia"] });
+  const statements = card({ kind: "CHOICES", choices: ["Kyllä", "Ei"] });
+  const ordering = card({ kind: "ORDER" });
+  const english = card({ language: "en" });
   const sounds = card({
-    answerMode: "TEXT",
     entries: [
       { text: "Entry", answer: "a" },
       { media: { kind: "AUDIO", url: "https://example.com/a.mp3", alt: "A" }, answer: "b" },
     ],
   });
 
-  test("tells card types apart from their choices", () => {
-    expect([typed, statements, ordering, matching].map(cardFormat)).toEqual([
-      "TEXT",
-      "TRUE_FALSE",
-      "ORDERING",
-      "MATCHING",
-    ]);
-  });
-
   test("keeps cards that match every picked filter, and empty filters keep all", () => {
-    const pool = [typed, statements, ordering, matching, sounds];
+    const pool = [open, statements, ordering, english, sounds];
     const keep = (change: Partial<typeof anyCard>) =>
       pool.filter((c) => inDeck(c, { ...anyCard, ...change }));
     expect(keep({})).toHaveLength(5);
     expect(keep({ tags: ["Maalaukset"] })).toHaveLength(4);
-    expect(keep({ formats: ["TEXT", "ORDERING"] })).toEqual([typed, ordering, sounds]);
-    expect(keep({ languages: ["en"] })).toEqual([matching]);
+    expect(keep({ kinds: ["OPEN", "ORDER"] })).toEqual([open, ordering, english, sounds]);
+    expect(keep({ languages: ["en"] })).toEqual([english]);
     expect(keep({ media: ["TEXT"] })).not.toContain(sounds);
     expect(keep({ media: ["TEXT", "AUDIO"] })).toContain(sounds);
-    expect(keep({ formats: ["TEXT"], media: ["TEXT"] })).toEqual([typed]);
-    expect(inDeck(typed, { ...anyCard, collections: [4] }, 4)).toBe(true);
-    expect(inDeck(typed, { ...anyCard, collections: [4] }, 5)).toBe(false);
-    expect(inDeck(typed, { ...anyCard, collections: [4] })).toBe(false);
+    expect(keep({ kinds: ["CHOICES"], media: ["TEXT"] })).toEqual([statements]);
+    expect(inDeck(open, { ...anyCard, collections: [4] }, 4)).toBe(true);
+    expect(inDeck(open, { ...anyCard, collections: [4] }, 5)).toBe(false);
+    expect(inDeck(open, { ...anyCard, collections: [4] })).toBe(false);
   });
 
   test("offers main topics and only the kinds the pool has", () => {
-    expect(deckOptions([typed, statements, matching, sounds])).toEqual({
+    expect(deckOptions([open, statements, english, sounds])).toEqual({
       topics: ["Historia", "Taide"],
       languages: ["en", "fi"],
-      formats: ["TEXT", "TRUE_FALSE", "MATCHING"],
+      kinds: ["CHOICES", "OPEN"],
       media: ["TEXT", "AUDIO"],
     });
+  });
+});
+
+describe("rounds", () => {
+  const entries = (answers: string[]) =>
+    answers.map((answer, index) => ({ text: `Entry ${index}`, answer }));
+  const base = {
+    prompt: "Prompt",
+    language: "fi",
+    difficulty: "EASY",
+    tags: [] as string[],
+  } as const;
+
+  test("open cards show their answers once each to pick from, or none to type", () => {
+    const card: CardInput = {
+      ...base,
+      kind: "OPEN",
+      entries: entries(["Ruotsi", "Ruotsi", "Suomi"]),
+    };
+    expect(toRound(1, card, "MATCH").choices?.toSorted()).toEqual(["Ruotsi", "Suomi"]);
+    expect(toRound(1, card, "TYPE").choices).toBeNull();
+  });
+
+  test("choices cards always show their choices", () => {
+    const card: CardInput = {
+      ...base,
+      kind: "CHOICES",
+      choices: ["Kyllä", "Ei"],
+      entries: entries(["Kyllä", "Ei", "Kyllä", "Ei"]),
+    };
+    expect(toRound(1, card, "TYPE").choices).toEqual(["Kyllä", "Ei"]);
+  });
+
+  test("order cards drop each rank once its entry is settled", () => {
+    const card: CardInput = { ...base, kind: "ORDER", entries: entries(["2", "1", "3"]) };
+    const { game, playerId } = createGame("ABCDEF", "Ann", 1);
+    setReady(game, playerId, true);
+    start(game, playerId, deal(toRound(1, card, "MATCH")), 0);
+    expect(view(game).card?.choices).toEqual(["1", "2", "3"]);
+    const index = game.round?.tokens.findIndex((t) => t.answer === "2") ?? -1;
+    answer(game, playerId, index, "3", 1);
+    expect(view(game).card?.choices).toEqual(["1", "3"]);
   });
 });

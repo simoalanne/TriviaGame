@@ -107,11 +107,15 @@
       "AUDIO": "Sound"
     },
     "cardType": "Card type",
-    "formats": {
-      "TEXT": "Typed",
-      "TRUE_FALSE": "True or false",
-      "ORDERING": "Ordering",
-      "MATCHING": "Choices"
+    "kinds": {
+      "ORDER": "Ordering",
+      "CHOICES": "Given options",
+      "OPEN": "Open"
+    },
+    "openPlay": "Open questions",
+    "openPlays": {
+      "MATCH": "Pick",
+      "TYPE": "Type"
     },
     "content": "Content",
     "mediaKinds": {
@@ -230,11 +234,15 @@
       "AUDIO": "Ääni"
     },
     "cardType": "Korttityyppi",
-    "formats": {
-      "TEXT": "Kirjoitus",
-      "TRUE_FALSE": "Tosi vai epätosi",
-      "ORDERING": "Järjestys",
-      "MATCHING": "Valinta"
+    "kinds": {
+      "ORDER": "Järjestys",
+      "CHOICES": "Annetut vaihtoehdot",
+      "OPEN": "Avoin"
+    },
+    "openPlay": "Avoimet kysymykset",
+    "openPlays": {
+      "MATCH": "Valitse",
+      "TYPE": "Kirjoita"
     },
     "content": "Sisältö",
     "mediaKinds": {

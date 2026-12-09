@@ -128,6 +128,7 @@ export function Token({
             )}
             {token.text && <small>{token.text}</small>}
             <b>{token.answer}</b>
+            {token.note && <small>{token.note}</small>}
           </span>
           {by && (
             <span className="band">
@@ -212,7 +213,7 @@ export function DemoBoard() {
         return (
           <Token
             key={text}
-            token={{ text, media: null, answer, result, by: null }}
+            token={{ text, media: null, answer, note: null, result, by: null }}
             index={index}
             by={seat === null ? null : players[seat]}
             disabled

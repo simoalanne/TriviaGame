@@ -9,88 +9,64 @@ const card = (overrides: object) => ({
   prompt: "Prompt",
   language: "fi",
   difficulty: "MEDIUM",
-  answerMode: "CHOICES",
+  kind: "OPEN",
   ...overrides,
 });
 
 const messages = (input: object) =>
   cardInput.safeParse(input).error?.issues.map((issue) => issue.message) ?? [];
 
-const numbers = ["1", "2", "3", "4", "5", "6"];
+const ranks = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+const yesNo = ["Kyllä", "Ei"];
 
 describe("cardInput", () => {
-  test("accepts a well-formed ordering card", () => {
-    expect(
-      messages(card({ choices: numbers, choicesAreUnique: true, entries: entries(numbers) })),
-    ).toEqual([]);
+  test("accepts an order card ranked 1 to 10", () => {
+    expect(messages(card({ kind: "ORDER", entries: entries(ranks.toReversed()) }))).toEqual([]);
   });
 
-  test("rejects cards with too few entries", () => {
-    expect(
-      messages(
-        card({
-          choices: ["1", "2"],
-          choicesAreUnique: true,
-          entries: entries(["1", "2"]),
-        }),
-      ),
-    ).toContain("A card needs at least 6 entries so players can choose when to stop");
+  test("rejects order cards that skip or repeat a rank", () => {
+    const repeated = [...ranks.slice(0, 9), "9"];
+    expect(messages(card({ kind: "ORDER", entries: entries(repeated) }))).toHaveLength(1);
   });
 
-  test("rejects ordering cards that skip a number or allow repeats", () => {
-    const skipped = ["1", "2", "3", "4", "5", "7"];
-    expect(
-      messages(card({ choices: skipped, choicesAreUnique: true, entries: entries(skipped) })),
-    ).toHaveLength(1);
-    expect(messages(card({ choices: numbers, entries: entries(numbers) }))).toHaveLength(1);
+  test("needs exactly 10 entries", () => {
+    expect(messages(card({ entries: entries(ranks.slice(0, 9)) }))).toEqual([
+      "A card has exactly 10 entries",
+    ]);
   });
 
-  test("needs both answers of a true/false card at least twice", () => {
-    const choices = ["Tosi", "Epätosi"];
-    const lopsided = ["Tosi", "Tosi", "Tosi", "Tosi", "Tosi", "Epätosi"];
-    const balanced = ["Tosi", "Tosi", "Tosi", "Tosi", "Epätosi", "Epätosi"];
-    expect(messages(card({ choices, entries: entries(lopsided) }))).toHaveLength(1);
-    expect(messages(card({ choices, entries: entries(balanced) }))).toEqual([]);
-  });
-
-  test("keeps unused choices as distractors only on non-unique cards", () => {
-    const choices = ["A", "B", "C", "D", "E", "F", "G", "H"];
-    const answers = ["A", "B", "C", "D", "E", "F"];
-    expect(messages(card({ choices, entries: entries(answers) }))).toEqual([]);
+  test("needs every choice to answer at least 2 entries", () => {
+    const balanced = [...Array(8).fill("Kyllä"), "Ei", "Ei"];
+    const lopsided = [...Array(9).fill("Kyllä"), "Ei"];
+    expect(messages(card({ kind: "CHOICES", choices: yesNo, entries: entries(balanced) }))).toEqual(
+      [],
+    );
     expect(
-      messages(card({ choices, choicesAreUnique: true, entries: entries(answers) })),
+      messages(card({ kind: "CHOICES", choices: yesNo, entries: entries(lopsided) })),
     ).toHaveLength(1);
   });
 
-  test("rejects matching cards that use fewer than 3 answers", () => {
+  test("rejects choices answers outside the choices", () => {
+    const answers = [...Array(8).fill("Kyllä"), "Ei", "Ehkä"];
     expect(
-      messages(
-        card({
-          choices: ["A", "B", "C"],
-          entries: entries(["A", "A", "A", "B", "B", "B"]),
-        }),
-      ),
-    ).toEqual(["Matching cards need at least 3 different answers"]);
+      messages(card({ kind: "CHOICES", choices: yesNo, entries: entries(answers) })),
+    ).toContain("Answer must be one of the choices");
   });
 
-  test("allows TEXT answers of up to 3 words", () => {
-    const answers = ["1917", "Fe", "Hämeenlinna", "6", "C-vitamiini", "Vincent van Gogh"];
-    expect(messages(card({ answerMode: "TEXT", entries: entries(answers) }))).toEqual([]);
+  test("takes notes on every entry or none, and only with a digit", () => {
+    const noted = entries(ranks).map((entry, index) => ({ ...entry, note: `${index * 3} kpl` }));
+    expect(messages(card({ entries: noted }))).toEqual([]);
     expect(
-      messages(
-        card({
-          answerMode: "TEXT",
-          entries: entries([...answers.slice(0, 5), "Kuningas Kustaa Aadolf Suuri"]),
-        }),
-      ),
+      messages(card({ entries: [...noted.slice(0, 9), { text: "Entry 10", answer: "10" }] })),
+    ).toEqual(["Give every entry a note or none"]);
+    expect(
+      messages(card({ entries: [...noted.slice(0, 9), { ...noted[9], note: "keksitty" }] })),
     ).toHaveLength(1);
   });
 
   test("rejects repeated entries", () => {
-    const repeated = entries(numbers).map((entry) => ({ ...entry, text: "Same" }));
-    expect(messages(card({ choices: numbers, choicesAreUnique: true, entries: repeated }))).toEqual(
-      ["Entries must be unique"],
-    );
+    const repeated = entries(ranks).map((entry) => ({ ...entry, text: "Same" }));
+    expect(messages(card({ entries: repeated }))).toEqual(["Entries must be unique"]);
   });
 
   test("takes either text or media in each entry", () => {
@@ -99,18 +75,15 @@ describe("cardInput", () => {
       url: `https://upload.wikimedia.org/${index}.jpg`,
       alt: `Picture ${index}`,
     });
-    const pictures = numbers.map((answer, index) => ({ media: media(index), answer }));
-    const ordering = { choices: numbers, choicesAreUnique: true };
-    expect(messages(card({ ...ordering, entries: pictures }))).toEqual([]);
+    const pictures = ranks.map((answer, index) => ({ media: media(index), answer }));
+    expect(messages(card({ entries: pictures }))).toEqual([]);
+    expect(messages(card({ entries: [{ answer: "1" }, ...pictures.slice(1)] }))).toContain(
+      "An entry has either text or media",
+    );
     expect(
-      messages(card({ ...ordering, entries: [{ answer: "1" }, ...pictures.slice(1)] })),
+      messages(card({ entries: [{ ...pictures[0], text: "Entry" }, ...pictures.slice(1)] })),
     ).toContain("An entry has either text or media");
-    expect(
-      messages(
-        card({ ...ordering, entries: [{ ...pictures[0], text: "Entry" }, ...pictures.slice(1)] }),
-      ),
-    ).toContain("An entry has either text or media");
-    expect(messages(card({ ...ordering, entries: [pictures[1], ...pictures.slice(1)] }))).toContain(
+    expect(messages(card({ entries: [pictures[1], ...pictures.slice(1)] }))).toContain(
       "Entries must be unique",
     );
   });

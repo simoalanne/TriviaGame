@@ -5,7 +5,7 @@ import * as z from "zod";
 
 import { db, type Db } from "../db/index.ts";
 import { cards, collections, games } from "../db/schema.ts";
-import type { Deck } from "../schemas.ts";
+import type { Deck, Settings } from "../schemas.ts";
 import {
   anyCard,
   createGame,
@@ -46,7 +46,12 @@ export async function pickCards(tx: Db | Tx, deck: Deck) {
   return ids.slice(0, deck.rounds ?? ids.length);
 }
 
-export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Promise<Deal> {
+export async function dealFrom(
+  tx: Db | Tx,
+  queue: number[],
+  from: number,
+  openPlay: Settings["openPlay"],
+): Promise<Deal> {
   const ahead = queue.slice(from);
   const rows = ahead.length
     ? await tx
@@ -58,7 +63,10 @@ export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Prom
   const kept = [...queue.slice(0, from), ...ahead.filter((id) => found.has(id))];
   const next = kept[from];
   const card = next === undefined ? undefined : found.get(next);
-  return { queue: kept, round: next !== undefined && card ? toRound(next, card) : null };
+  return {
+    queue: kept,
+    round: next !== undefined && card ? toRound(next, card, openPlay) : null,
+  };
 }
 
 export async function countCards(tx: Db | Tx, deck: Deck) {

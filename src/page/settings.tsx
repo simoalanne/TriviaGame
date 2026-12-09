@@ -153,7 +153,7 @@ type SettingsProps = {
   className: string;
   children: ReactNode;
   onSettings: (
-    change: Partial<Pick<GameView, "turnSeconds" | "targetScore" | "revealSeconds">>,
+    change: Partial<Pick<GameView, "turnSeconds" | "targetScore" | "revealSeconds" | "openPlay">>,
   ) => void;
   onDeck: (deck: Deck) => void;
 };
@@ -254,12 +254,27 @@ export function Settings({
           ))}
         </div>
       </fieldset>
+      <fieldset className="grid gap-2.5">
+        <legend className="mb-2.5 text-sm font-semibold">{t.openPlay}</legend>
+        <div className="seg justify-self-start">
+          {(["MATCH", "TYPE"] as const).map((play) => (
+            <button
+              key={play}
+              type="button"
+              aria-pressed={game.openPlay === play}
+              onClick={() => onSettings({ openPlay: play })}
+            >
+              {t.openPlays[play]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <Chips
         label={t.cardType}
-        options={options.formats}
-        picked={deck.formats}
-        name={(format) => t.formats[format]}
-        onChange={(formats) => setDeck({ formats })}
+        options={options.kinds}
+        picked={deck.kinds}
+        name={(kind) => t.kinds[kind]}
+        onChange={(kinds) => setDeck({ kinds })}
       />
       <Chips
         label={t.content}

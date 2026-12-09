@@ -1,146 +1,10 @@
 [
   {
-    "difficulty": "MEDIUM",
-    "tags": ["Historia", "Antiikki ja keskiaika"],
-    "data": {
-      "prompt": "Järjestä tapahtumat vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Marathonin taistelu",
-          "answer": "1"
-        },
-        {
-          "text": "Aleksanteri Suuren kuolema",
-          "answer": "2"
-        },
-        {
-          "text": "Karthagon tuho",
-          "answer": "3"
-        },
-        {
-          "text": "Julius Caesarin murha",
-          "answer": "4"
-        },
-        {
-          "text": "Vesuviuksen purkaus tuhoaa Pompejin",
-          "answer": "5"
-        },
-        {
-          "text": "Länsi-Rooman keisarikunnan tuho",
-          "answer": "6"
-        },
-        {
-          "text": "Kaarle Suuri kruunataan keisariksi",
-          "answer": "7"
-        },
-        {
-          "text": "Hastingsin taistelu",
-          "answer": "8"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
-    "tags": ["Historia", "Rauhansopimukset"],
-    "data": {
-      "prompt": "Järjestä rauhansopimukset vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Westfalenin rauha",
-          "answer": "1"
-        },
-        {
-          "text": "Utrechtin rauha",
-          "answer": "2"
-        },
-        {
-          "text": "Wienin kongressin päätösasiakirja",
-          "answer": "3"
-        },
-        {
-          "text": "Pariisin rauha (Krimin sota)",
-          "answer": "4"
-        },
-        {
-          "text": "Frankfurtin rauha (Ranska–Preussi)",
-          "answer": "5"
-        },
-        {
-          "text": "Versailles'n rauha",
-          "answer": "6"
-        },
-        {
-          "text": "Lausannen sopimus",
-          "answer": "7"
-        },
-        {
-          "text": "Pariisin rauhansopimukset (toinen maailmansota)",
-          "answer": "8"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "MEDIUM",
-    "tags": ["Historia", "Hallitsijat"],
-    "data": {
-      "prompt": "Minkä valtakunnan hallitsija?",
-      "answerMode": "CHOICES",
-      "choices": ["Ranska", "Englanti", "Venäjä", "Preussi", "Espanja"],
-      "choicesAreUnique": false,
-      "entries": [
-        {
-          "text": "Ludvig XIV",
-          "answer": "Ranska"
-        },
-        {
-          "text": "Elisabet I",
-          "answer": "Englanti"
-        },
-        {
-          "text": "Pietari Suuri",
-          "answer": "Venäjä"
-        },
-        {
-          "text": "Fredrik Suuri",
-          "answer": "Preussi"
-        },
-        {
-          "text": "Filip II",
-          "answer": "Espanja"
-        },
-        {
-          "text": "Katariina Suuri",
-          "answer": "Venäjä"
-        },
-        {
-          "text": "Henrik VIII",
-          "answer": "Englanti"
-        },
-        {
-          "text": "Ludvig XVI",
-          "answer": "Ranska"
-        },
-        {
-          "text": "Vilhelm Valloittaja",
-          "answer": "Englanti"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "HARD",
     "tags": ["Historia", "1900-luku"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minä vuonna tapahtui? Vastaa vuosiluvulla.",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Lokakuun vallankumous Venäjällä",
@@ -189,10 +53,8 @@
     "difficulty": "HARD",
     "tags": ["Historia", "Löytöretket"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minkä valtion palveluksessa löytöretkeilijä purjehti?",
-      "answerMode": "CHOICES",
-      "choices": ["Portugali", "Espanja", "Englanti", "Ranska", "Alankomaat"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Vasco da Gama",
@@ -241,10 +103,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Historia", "Myytit ja faktat"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Historian väitteitä: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Viikinkien kypärissä oli sarvet",
@@ -286,17 +146,16 @@
           "text": "Rooman valtakunnan virallinen kieli oli kreikka",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Historia", "1700- ja 1800-luvut"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä tapahtumat vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Englanti ja Skotlanti yhdistyvät",
@@ -345,10 +204,8 @@
     "difficulty": "HARD",
     "tags": ["Historia", "Antiikin kohteet"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä nykyisessä valtiossa kohde sijaitsi tai sijaitsee?",
-      "answerMode": "CHOICES",
-      "choices": ["Egypti", "Irak", "Turkki", "Kreikka", "Jordania", "Iran", "Tunisia"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Gizan suuri pyramidi",
@@ -394,53 +251,11 @@
     }
   },
   {
-    "difficulty": "HARD",
-    "tags": ["Historia", "Kylmä sota"],
-    "data": {
-      "prompt": "Järjestä Neuvostoliiton johtajat vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Vladimir Lenin",
-          "answer": "1"
-        },
-        {
-          "text": "Josif Stalin",
-          "answer": "2"
-        },
-        {
-          "text": "Nikita Hruštšov",
-          "answer": "3"
-        },
-        {
-          "text": "Leonid Brežnev",
-          "answer": "4"
-        },
-        {
-          "text": "Juri Andropov",
-          "answer": "5"
-        },
-        {
-          "text": "Konstantin Tšernenko",
-          "answer": "6"
-        },
-        {
-          "text": "Mihail Gorbatšov",
-          "answer": "7"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "MEDIUM",
     "tags": ["Historia", "Yhdysvallat"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä Yhdysvaltain presidentit virkakauden mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "George Washington",
@@ -489,10 +304,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Suomi", "Presidentit"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä Suomen presidentit virkakauden mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "K. J. Ståhlberg",
@@ -541,8 +354,8 @@
     "difficulty": "HARD",
     "tags": ["Suomi", "Vuosiluvut"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minä vuonna tapahtui? Vastaa vuosiluvulla.",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Suomi julistautuu itsenäiseksi",
@@ -591,10 +404,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Suomi", "Historia"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Suomen historiaa: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Suomen ensimmäinen presidentti oli P. E. Svinhufvud",
@@ -636,125 +447,16 @@
           "text": "Suomi oli autonominen suuriruhtinaskunta 1809–1917",
           "answer": "Tosi"
         }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
-    "tags": ["Suomi", "Ruotsin vallan aika"],
-    "data": {
-      "prompt": "Järjestä tapahtumat vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Pähkinäsaaren rauha",
-          "answer": "1"
-        },
-        {
-          "text": "Kalmarin unioni solmitaan",
-          "answer": "2"
-        },
-        {
-          "text": "Agricolan Abckiria ilmestyy",
-          "answer": "3"
-        },
-        {
-          "text": "Helsinki perustetaan",
-          "answer": "4"
-        },
-        {
-          "text": "Nuijasota",
-          "answer": "5"
-        },
-        {
-          "text": "Turun akatemia perustetaan",
-          "answer": "6"
-        },
-        {
-          "text": "Suuret kuolonvuodet (nälänhätä)",
-          "answer": "7"
-        },
-        {
-          "text": "Uudenkaupungin rauha",
-          "answer": "8"
-        },
-        {
-          "text": "Suomenlinnan rakentaminen alkaa",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "MEDIUM",
-    "tags": ["Suomi", "Kansallissymbolit"],
-    "data": {
-      "prompt": "Mikä on Suomen kansallis…?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Laulujoutsen",
-        "Kielo",
-        "Ahven",
-        "Karhu",
-        "Graniitti",
-        "Seitsenpistepirkko",
-        "Rauduskoivu",
-        "Hirvi",
-        "Hauki",
-        "Kanerva"
       ],
-      "choicesAreUnique": false,
-      "entries": [
-        {
-          "text": "…lintu",
-          "answer": "Laulujoutsen"
-        },
-        {
-          "text": "…kukka",
-          "answer": "Kielo"
-        },
-        {
-          "text": "…kala",
-          "answer": "Ahven"
-        },
-        {
-          "text": "…eläin",
-          "answer": "Karhu"
-        },
-        {
-          "text": "…kivi",
-          "answer": "Graniitti"
-        },
-        {
-          "text": "…hyönteinen",
-          "answer": "Seitsenpistepirkko"
-        },
-        {
-          "text": "…puu",
-          "answer": "Rauduskoivu"
-        }
-      ]
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "HARD",
     "tags": ["Suomi", "Kansallispuistot"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä maakunnassa kansallispuisto sijaitsee?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Uusimaa",
-        "Lappi",
-        "Varsinais-Suomi",
-        "Pohjois-Karjala",
-        "Pirkanmaa",
-        "Keski-Suomi",
-        "Kanta-Häme",
-        "Kainuu"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Nuuksio",
@@ -800,61 +502,11 @@
     }
   },
   {
-    "difficulty": "HARD",
-    "tags": ["Suomi", "Kaupungit"],
-    "data": {
-      "prompt": "Järjestä kaupungit perustamisvuoden mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Rauma",
-          "answer": "1"
-        },
-        {
-          "text": "Helsinki",
-          "answer": "2"
-        },
-        {
-          "text": "Oulu",
-          "answer": "3"
-        },
-        {
-          "text": "Hämeenlinna",
-          "answer": "4"
-        },
-        {
-          "text": "Tampere",
-          "answer": "5"
-        },
-        {
-          "text": "Joensuu",
-          "answer": "6"
-        },
-        {
-          "text": "Kotka",
-          "answer": "7"
-        },
-        {
-          "text": "Lahti",
-          "answer": "8"
-        },
-        {
-          "text": "Espoo",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "MEDIUM",
     "tags": ["Suomi", "Sodat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä sodassa taistelu tai tapahtuma käytiin?",
-      "answerMode": "CHOICES",
-      "choices": ["Sisällissota", "Talvisota", "Jatkosota", "Lapin sota"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Tampereen valtaus",
@@ -901,56 +553,10 @@
   },
   {
     "difficulty": "MEDIUM",
-    "tags": ["Suomi", "Yhteiskunta"],
-    "data": {
-      "prompt": "Suomi lukuina. Vastaa numerolla.",
-      "answerMode": "TEXT",
-      "entries": [
-        {
-          "text": "Kansanedustajien määrä",
-          "answer": "200"
-        },
-        {
-          "text": "Presidentin toimikausi vuosina",
-          "answer": "6"
-        },
-        {
-          "text": "Eduskunnan vaalikausi vuosina",
-          "answer": "4"
-        },
-        {
-          "text": "Presidentin peräkkäisten kausien enimmäismäärä",
-          "answer": "2"
-        },
-        {
-          "text": "Äänioikeuden ikäraja eduskuntavaaleissa",
-          "answer": "18"
-        },
-        {
-          "text": "Kansalliskielten määrä",
-          "answer": "2"
-        },
-        {
-          "text": "Ahvenanmaan kansanedustajien määrä",
-          "answer": "1"
-        },
-        {
-          "text": "Nykyinen perustuslaki tuli voimaan vuonna",
-          "answer": "2000"
-        },
-        {
-          "text": "Maakuntien määrä Ahvenanmaa mukaan lukien",
-          "answer": "19"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "MEDIUM",
     "tags": ["Suomi", "Maakunnat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on maakunnan keskuskaupunki?",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Kainuu",
@@ -999,8 +605,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Maantiede", "Pääkaupungit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on maan pääkaupunki?",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Australia",
@@ -1047,116 +653,10 @@
   },
   {
     "difficulty": "HARD",
-    "tags": ["Maantiede", "Vuoret"],
-    "data": {
-      "prompt": "Järjestä vuoret korkeuden mukaan korkeimmasta matalimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Mount Everest",
-          "answer": "1"
-        },
-        {
-          "text": "K2",
-          "answer": "2"
-        },
-        {
-          "text": "Aconcagua",
-          "answer": "3"
-        },
-        {
-          "text": "Denali",
-          "answer": "4"
-        },
-        {
-          "text": "Kilimanjaro",
-          "answer": "5"
-        },
-        {
-          "text": "Elbrus",
-          "answer": "6"
-        },
-        {
-          "text": "Mont Blanc",
-          "answer": "7"
-        },
-        {
-          "text": "Matterhorn",
-          "answer": "8"
-        },
-        {
-          "text": "Kebnekaise",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
     "tags": ["Maantiede", "Joet"],
     "data": {
-      "prompt": "Järjestä joet pituuden mukaan pisimmästä lyhimpään.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Jangtse",
-          "answer": "1"
-        },
-        {
-          "text": "Kongo",
-          "answer": "2"
-        },
-        {
-          "text": "Niger",
-          "answer": "3"
-        },
-        {
-          "text": "Volga",
-          "answer": "4"
-        },
-        {
-          "text": "Tonava",
-          "answer": "5"
-        },
-        {
-          "text": "Dnepr",
-          "answer": "6"
-        },
-        {
-          "text": "Reini",
-          "answer": "7"
-        },
-        {
-          "text": "Kemijoki",
-          "answer": "8"
-        },
-        {
-          "text": "Thames",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
-    "tags": ["Maantiede", "Joet"],
-    "data": {
+      "kind": "OPEN",
       "prompt": "Mihin mereen tai valtamereen joki laskee?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Atlantti",
-        "Tyyni valtameri",
-        "Intian valtameri",
-        "Pohjoinen jäämeri",
-        "Välimeri",
-        "Mustameri",
-        "Kaspianmeri"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Niili",
@@ -1205,10 +705,8 @@
     "difficulty": "HARD",
     "tags": ["Maantiede", "Väitteet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Maantiedettä: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Algeria on Afrikan pinta-alaltaan suurin valtio",
@@ -1250,26 +748,16 @@
           "text": "Andorra on Euroopan unionin jäsen",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Maantiede", "Saaret"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin valtioon saari kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Indonesia",
-        "Kreikka",
-        "Italia",
-        "Ranska",
-        "Espanja",
-        "Tanska",
-        "Japani",
-        "Ruotsi"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Sumatra",
@@ -1318,10 +806,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Maantiede", "Valtiot"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä valtiot pinta-alan mukaan suurimmasta pienimpään.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Venäjä",
@@ -1370,10 +856,8 @@
     "difficulty": "HARD",
     "tags": ["Maantiede", "Kielet"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on maan virallinen kieli?",
-      "answerMode": "CHOICES",
-      "choices": ["portugali", "espanja", "ranska", "englanti", "arabia", "hollanti"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Brasilia",
@@ -1422,10 +906,8 @@
     "difficulty": "HARD",
     "tags": ["Maantiede", "Kaupungit"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä kaupungit pohjoisimmasta eteläisimpään.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Reykjavík",
@@ -1474,20 +956,8 @@
     "difficulty": "HARD",
     "tags": ["Maantiede", "Kaupungit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minkä joen varrella pääkaupunki sijaitsee?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Tonava",
-        "Thames",
-        "Seine",
-        "Tiber",
-        "Spree",
-        "Veiksel",
-        "Vltava",
-        "Tejo",
-        "Dnepr"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Budapest",
@@ -1536,8 +1006,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Kemia"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on alkuaineen kemiallinen merkki?",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Rauta",
@@ -1586,21 +1056,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Yksiköt"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minkä suureen SI-yksikkö?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Voima",
-        "Energia",
-        "Teho",
-        "Paine",
-        "Taajuus",
-        "Sähkövaraus",
-        "Jännite",
-        "Resistanssi",
-        "Magneettivuon tiheys",
-        "Valovoima"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "newton",
@@ -1649,10 +1106,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Fysiikka"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Fysiikkaa: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Tyhjiössä raskas esine putoaa nopeammin kuin kevyt",
@@ -1694,17 +1149,16 @@
           "text": "Elektroni on protonia raskaampi",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "HARD",
     "tags": ["Luonnontieteet", "Jaksollinen järjestelmä"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä alkuaineet järjestysluvun mukaan pienimmästä suurimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Helium",
@@ -1753,21 +1207,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Lait ja ilmiöt"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kenen nimeä laki tai ilmiö kantaa?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Arkhimedes",
-        "Kepler",
-        "Hooke",
-        "Boyle",
-        "Faraday",
-        "Ohm",
-        "Doppler",
-        "Pascal",
-        "Joule",
-        "Newton"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Nesteeseen upotetun kappaleen noste",
@@ -1816,10 +1257,8 @@
     "difficulty": "HARD",
     "tags": ["Luonnontieteet", "Lämpötilat"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä lämpötilat kylmimmästä kuumimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Typpi kiehuu",
@@ -1868,10 +1307,8 @@
     "difficulty": "HARD",
     "tags": ["Luonnontieteet", "Olomuodot"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä olomuodossa alkuaine on huoneenlämmössä?",
-      "answerMode": "CHOICES",
-      "choices": ["Kiinteä", "Neste", "Kaasu"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Bromi",
@@ -1920,16 +1357,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Jaksollinen järjestelmä"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin ryhmään alkuaine kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Alkalimetalli",
-        "Maa-alkalimetalli",
-        "Halogeeni",
-        "Jalokaasu",
-        "Siirtymämetalli"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Litium",
@@ -1975,70 +1404,11 @@
     }
   },
   {
-    "difficulty": "HARD",
-    "tags": ["Luonnontieteet", "Luvut"],
-    "data": {
-      "prompt": "Vastaa kokonaisluvulla.",
-      "answerMode": "TEXT",
-      "entries": [
-        {
-          "text": "Neutraalin vesiliuoksen pH",
-          "answer": "7"
-        },
-        {
-          "text": "Hapen järjestysluku",
-          "answer": "8"
-        },
-        {
-          "text": "Hiiliatomin sidosten määrä orgaanisissa yhdisteissä",
-          "answer": "4"
-        },
-        {
-          "text": "Elektroneja mahtuu sisimmälle elektronikuorelle",
-          "answer": "2"
-        },
-        {
-          "text": "Jalokaasujen ryhmän numero jaksollisessa järjestelmässä",
-          "answer": "18"
-        },
-        {
-          "text": "Puhtaan kullan karaattiluku",
-          "answer": "24"
-        },
-        {
-          "text": "Veden jäätymispiste fahrenheitasteina",
-          "answer": "32"
-        },
-        {
-          "text": "Veden kiehumispiste fahrenheitasteina",
-          "answer": "212"
-        },
-        {
-          "text": "Avogadron luku on 6,022 × 10^x. Mikä on x?",
-          "answer": "23"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "MEDIUM",
     "tags": ["Luonnontieteet", "Kemia"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on arkiaineen kemiallinen nimi?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Natriumkloridi",
-        "Natriumvetykarbonaatti",
-        "Etikkahappo",
-        "Kalsiumkarbonaatti",
-        "Dityppioksidi",
-        "Sakkaroosi",
-        "Kalsiumsulfaatti",
-        "Natriumhydroksidi",
-        "Etanoli",
-        "Hiilidioksidi"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Ruokasuola",
@@ -2087,10 +1457,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Biologia", "Taudit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä taudin aiheuttaa?",
-      "answerMode": "CHOICES",
-      "choices": ["Bakteeri", "Virus", "Alkueläin", "Sieni", "Prioni"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Tuberkuloosi",
@@ -2139,10 +1507,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Biologia", "Eläimet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Eläimistä: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Mustekalalla on kolme sydäntä",
@@ -2184,24 +1550,16 @@
           "text": "Kameli varastoi vettä kyttyräänsä",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "HARD",
     "tags": ["Biologia", "Hormonit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä rauhanen tai elin tuottaa hormonia?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Haima",
-        "Kilpirauhanen",
-        "Lisämunuaiset",
-        "Aivolisäke",
-        "Käpylisäke",
-        "Munuaiset"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Insuliini",
@@ -2248,58 +1606,10 @@
   },
   {
     "difficulty": "MEDIUM",
-    "tags": ["Biologia", "Ihmiskeho"],
-    "data": {
-      "prompt": "Ihmiskeho lukuina. Vastaa numerolla.",
-      "answerMode": "TEXT",
-      "entries": [
-        {
-          "text": "Sydämen lokeroiden määrä",
-          "answer": "4"
-        },
-        {
-          "text": "Kaulanikamien määrä",
-          "answer": "7"
-        },
-        {
-          "text": "Kylkiluuparien määrä",
-          "answer": "12"
-        },
-        {
-          "text": "Kallohermoparien määrä",
-          "answer": "12"
-        },
-        {
-          "text": "Maitohampaiden määrä",
-          "answer": "20"
-        },
-        {
-          "text": "Aikuisen hampaiden määrä viisaudenhampaineen",
-          "answer": "32"
-        },
-        {
-          "text": "Kromosomien määrä tavallisessa solussa",
-          "answer": "46"
-        },
-        {
-          "text": "Aikuisen luiden määrä",
-          "answer": "206"
-        },
-        {
-          "text": "Keuhkolohkojen määrä yhteensä",
-          "answer": "5"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "MEDIUM",
     "tags": ["Biologia", "Eläinluokat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin luokkaan eläin kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": ["Nisäkäs", "Lintu", "Matelija", "Sammakkoeläin", "Kala"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Vesinokkaeläin",
@@ -2348,10 +1658,8 @@
     "difficulty": "HARD",
     "tags": ["Biologia", "Evoluutio"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä elämän historian vaiheet vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Ensimmäiset solut",
@@ -2400,21 +1708,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Biologia", "Lääketieteen historia"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka teki löydön?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Jenner",
-        "Pasteur",
-        "Koch",
-        "Fleming",
-        "Harvey",
-        "Mendel",
-        "Watson ja Crick",
-        "Semmelweis",
-        "Landsteiner",
-        "Vesalius"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Isorokkorokote",
@@ -2463,10 +1758,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Biologia", "Eläinmaantiede"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä maanosassa laji elää luonnonvaraisena?",
-      "answerMode": "CHOICES",
-      "choices": ["Afrikka", "Aasia", "Australia", "Etelä-Amerikka", "Pohjois-Amerikka"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Gorilla",
@@ -2515,10 +1808,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Biologia", "Ihmiskeho"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Ihmiskehosta: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Ihminen käyttää vain kymmenesosaa aivoistaan",
@@ -2560,105 +1851,16 @@
           "text": "Ohutsuoli on pidempi kuin paksusuoli",
           "answer": "Tosi"
         }
-      ]
-    }
-  },
-  {
-    "difficulty": "MEDIUM",
-    "tags": ["Biologia", "Luokittelu"],
-    "data": {
-      "prompt": "Järjestä eliöiden luokittelun tasot laajimmasta suppeimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Domeeni",
-          "answer": "1"
-        },
-        {
-          "text": "Kunta",
-          "answer": "2"
-        },
-        {
-          "text": "Pääjakso",
-          "answer": "3"
-        },
-        {
-          "text": "Luokka",
-          "answer": "4"
-        },
-        {
-          "text": "Lahko",
-          "answer": "5"
-        },
-        {
-          "text": "Heimo",
-          "answer": "6"
-        },
-        {
-          "text": "Suku",
-          "answer": "7"
-        },
-        {
-          "text": "Laji",
-          "answer": "8"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
-    "tags": ["Avaruus", "Aurinkokunta"],
-    "data": {
-      "prompt": "Järjestä planeetat halkaisijan mukaan pienimmästä suurimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Merkurius",
-          "answer": "1"
-        },
-        {
-          "text": "Mars",
-          "answer": "2"
-        },
-        {
-          "text": "Venus",
-          "answer": "3"
-        },
-        {
-          "text": "Maa",
-          "answer": "4"
-        },
-        {
-          "text": "Neptunus",
-          "answer": "5"
-        },
-        {
-          "text": "Uranus",
-          "answer": "6"
-        },
-        {
-          "text": "Saturnus",
-          "answer": "7"
-        },
-        {
-          "text": "Jupiter",
-          "answer": "8"
-        }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "HARD",
     "tags": ["Avaruus", "Kuut"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minkä kappaleen kuu?",
-      "answerMode": "CHOICES",
-      "choices": ["Mars", "Jupiter", "Saturnus", "Uranus", "Neptunus", "Pluto"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Phobos",
@@ -2707,8 +1909,8 @@
     "difficulty": "HARD",
     "tags": ["Avaruus", "Avaruuslennot"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minä vuonna tapahtui? Vastaa vuosiluvulla.",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Sputnik 1 laukaistaan",
@@ -2755,60 +1957,10 @@
   },
   {
     "difficulty": "HARD",
-    "tags": ["Avaruus", "Etäisyydet"],
-    "data": {
-      "prompt": "Järjestä kohteet Maasta lähimmästä kaukaisimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Kansainvälinen avaruusasema",
-          "answer": "1"
-        },
-        {
-          "text": "Geostationaarinen satelliitti",
-          "answer": "2"
-        },
-        {
-          "text": "Kuu",
-          "answer": "3"
-        },
-        {
-          "text": "Aurinko",
-          "answer": "4"
-        },
-        {
-          "text": "Voyager 1",
-          "answer": "5"
-        },
-        {
-          "text": "Proxima Centauri",
-          "answer": "6"
-        },
-        {
-          "text": "Sirius",
-          "answer": "7"
-        },
-        {
-          "text": "Betelgeuze",
-          "answer": "8"
-        },
-        {
-          "text": "Andromedan galaksi",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
     "tags": ["Avaruus", "Aurinkokunta"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Aurinkokunnasta: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Venuksen vuorokausi on pidempi kuin sen vuosi",
@@ -2850,17 +2002,16 @@
           "text": "Komeetan pyrstö osoittaa poispäin Auringosta",
           "answer": "Tosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Avaruus", "Ilmakehä"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä ilmakehän kerroksessa?",
-      "answerMode": "CHOICES",
-      "choices": ["Troposfääri", "Stratosfääri", "Mesosfääri", "Termosfääri", "Eksosfääri"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Sää ja useimmat pilvet",
@@ -2909,10 +2060,8 @@
     "difficulty": "HARD",
     "tags": ["Avaruus", "Geologia"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä geologiset kaudet vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Kambri",
@@ -2961,10 +2110,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Avaruus", "Geologia"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin kivilajiryhmään kivi kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": ["Magmakivi", "Sedimenttikivi", "Metamorfinen kivi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Graniitti",
@@ -3013,10 +2160,8 @@
     "difficulty": "HARD",
     "tags": ["Avaruus", "Mineraalit"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä mineraalit Mohsin kovuusasteikolla pehmeimmästä kovimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Talkki",
@@ -3065,20 +2210,8 @@
     "difficulty": "HARD",
     "tags": ["Avaruus", "Tähdet"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä tähdistössä tähti on?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Orion",
-        "Pieni Karhu",
-        "Iso Koira",
-        "Lyyra",
-        "Joutsen",
-        "Härkä",
-        "Skorpioni",
-        "Kotka",
-        "Ajomies"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Betelgeuze",
@@ -3127,10 +2260,8 @@
     "difficulty": "HARD",
     "tags": ["Kirjallisuus", "Venäläinen kirjallisuus"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka kirjoitti teoksen?",
-      "answerMode": "CHOICES",
-      "choices": ["Dostojevski", "Tolstoi", "Gogol", "Tšehov", "Turgenev", "Puškin", "Bulgakov"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Rikos ja rangaistus",
@@ -3179,21 +2310,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kirjallisuus", "Suomalainen kirjallisuus"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka kirjoitti teoksen?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Aleksis Kivi",
-        "Juhani Aho",
-        "Minna Canth",
-        "Väinö Linna",
-        "Mika Waltari",
-        "F. E. Sillanpää",
-        "Tove Jansson",
-        "Volter Kilpi",
-        "Maiju Lassila",
-        "Sofi Oksanen"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Nummisuutarit",
@@ -3242,10 +2360,8 @@
     "difficulty": "HARD",
     "tags": ["Kirjallisuus", "Suomalainen kirjallisuus"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä teokset ilmestymisvuoden mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Kalevala (ensimmäinen laitos)",
@@ -3294,10 +2410,8 @@
     "difficulty": "HARD",
     "tags": ["Kirjallisuus", "Maailmankirjallisuus"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä teokset ilmestymisvuoden mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Jumalainen näytelmä",
@@ -3346,21 +2460,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kirjallisuus", "Henkilöhahmot"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä teoksessa henkilö esiintyy?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Moby Dick",
-        "Kurjat",
-        "Rikos ja rangaistus",
-        "Sieppari ruispellossa",
-        "Kultahattu",
-        "Rouva Bovary",
-        "Vuonna 1984",
-        "Kuin surmaisi satakielen",
-        "Humiseva harju",
-        "Oikeusjuttu"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Kapteeni Ahab",
@@ -3409,21 +2510,8 @@
     "difficulty": "HARD",
     "tags": ["Kirjallisuus", "Nobel-kirjailijat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Minkä maan kirjailija sai kirjallisuuden Nobelin?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Kolumbia",
-        "Japani",
-        "Iso-Britannia",
-        "Yhdysvallat",
-        "Turkki",
-        "Puola",
-        "Chile",
-        "Norja",
-        "Ruotsi",
-        "Ranska"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Gabriel García Márquez",
@@ -3472,10 +2560,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kirjallisuus", "Väitteet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Kirjallisuudesta: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Faustin kirjoitti William Shakespeare",
@@ -3517,26 +2603,16 @@
           "text": "Don Quijoten aseenkantaja on Sancho Panza",
           "answer": "Tosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Kirjallisuus", "Kalevala"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka Kalevalan henkilö?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Väinämöinen",
-        "Ilmarinen",
-        "Lemminkäinen",
-        "Louhi",
-        "Kullervo",
-        "Joukahainen",
-        "Aino",
-        "Marjatta"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Iki-ikuinen tietäjä ja laulaja",
@@ -3585,21 +2661,8 @@
     "difficulty": "HARD",
     "tags": ["Kirjallisuus", "Salanimet"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka kirjoitti salanimellä?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Samuel Clemens",
-        "Eric Blair",
-        "Charles Dodgson",
-        "Mary Ann Evans",
-        "François-Marie Arouet",
-        "Jean-Baptiste Poquelin",
-        "Alexis Stenvall",
-        "Johannes Brofeldt",
-        "Algot Untola",
-        "Armas Lönnbohm"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Mark Twain",
@@ -3648,21 +2711,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kirjallisuus", "Alkulauseet"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mistä teoksesta alku on?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Anna Karenina",
-        "Moby Dick",
-        "Vuonna 1984",
-        "Muodonmuutos",
-        "Lolita",
-        "Kalevala",
-        "Seitsemän veljestä",
-        "Täällä Pohjantähden alla",
-        "Sinuhe egyptiläinen",
-        "Ylpeys ja ennakkoluulo"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Kaikki onnelliset perheet ovat samankaltaisia…",
@@ -3711,21 +2761,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Maalaukset"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka maalasi teoksen?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Botticelli",
-        "Rembrandt",
-        "Vermeer",
-        "Velázquez",
-        "Goya",
-        "Bosch",
-        "Rafael",
-        "Leonardo da Vinci",
-        "Michelangelo",
-        "Pieter Bruegel"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Venuksen syntymä",
@@ -3771,68 +2808,11 @@
     }
   },
   {
-    "difficulty": "HARD",
-    "tags": ["Taide", "Suomalainen taide"],
-    "data": {
-      "prompt": "Kuka maalasi teoksen?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Akseli Gallen-Kallela",
-        "Albert Edelfelt",
-        "Helene Schjerfbeck",
-        "Hugo Simberg",
-        "Eero Järnefelt",
-        "Pekka Halonen"
-      ],
-      "choicesAreUnique": false,
-      "entries": [
-        {
-          "text": "Haavoittunut enkeli",
-          "answer": "Hugo Simberg"
-        },
-        {
-          "text": "Kuoleman puutarha",
-          "answer": "Hugo Simberg"
-        },
-        {
-          "text": "Sammon puolustus",
-          "answer": "Akseli Gallen-Kallela"
-        },
-        {
-          "text": "Lemminkäisen äiti",
-          "answer": "Akseli Gallen-Kallela"
-        },
-        {
-          "text": "Toipilas",
-          "answer": "Helene Schjerfbeck"
-        },
-        {
-          "text": "Louis Pasteur",
-          "answer": "Albert Edelfelt"
-        },
-        {
-          "text": "Leikkiviä poikia rannalla",
-          "answer": "Albert Edelfelt"
-        },
-        {
-          "text": "Raatajat rahanalaiset (Kaski)",
-          "answer": "Eero Järnefelt"
-        },
-        {
-          "text": "Tienraivaajia Karjalassa",
-          "answer": "Pekka Halonen"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Tyylikaudet"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä taiteen tyylikaudet vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Gotiikka",
@@ -3881,20 +2861,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Säveltäjät"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mistä maasta säveltäjä on kotoisin?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Norja",
-        "Tšekki",
-        "Venäjä",
-        "Puola",
-        "Unkari",
-        "Itävalta",
-        "Saksa",
-        "Ranska",
-        "Italia"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Edvard Grieg",
@@ -3943,19 +2911,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Ooppera"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka sävelsi oopperan?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Mozart",
-        "Verdi",
-        "Puccini",
-        "Wagner",
-        "Bizet",
-        "Rossini",
-        "Tšaikovski",
-        "Beethoven"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Don Giovanni",
@@ -4004,21 +2961,8 @@
     "difficulty": "HARD",
     "tags": ["Taide", "Arkkitehtuuri"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka suunnitteli rakennuksen?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Alvar Aalto",
-        "Eliel Saarinen",
-        "C. L. Engel",
-        "Antoni Gaudí",
-        "Le Corbusier",
-        "Frank Lloyd Wright",
-        "Jørn Utzon",
-        "Frank Gehry",
-        "I. M. Pei",
-        "Lars Sonck"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Finlandia-talo",
@@ -4067,10 +3011,8 @@
     "difficulty": "HARD",
     "tags": ["Taide", "Rakennukset"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä rakennukset valmistumisen mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Gizan suuri pyramidi",
@@ -4119,21 +3061,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Klassinen musiikki"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka sävelsi teoksen?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Vivaldi",
-        "Bach",
-        "Händel",
-        "Haydn",
-        "Beethoven",
-        "Sibelius",
-        "Ravel",
-        "Holst",
-        "Stravinski",
-        "Musorgski"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Neljä vuodenaikaa",
@@ -4182,10 +3111,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Väitteet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Taiteesta: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Mona Lisa on maalattu puupaneelille",
@@ -4227,28 +3154,16 @@
           "text": "Pablo Picasso oli ranskalainen",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Taide", "Museot"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä kaupungissa museo on?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Pariisi",
-        "Madrid",
-        "Amsterdam",
-        "Pietari",
-        "Firenze",
-        "Lontoo",
-        "New York",
-        "Helsinki",
-        "Wien",
-        "Oslo"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Musée d'Orsay",
@@ -4297,21 +3212,8 @@
     "difficulty": "HARD",
     "tags": ["Urheilu", "Kesäolympialaiset"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä kaupungissa kesäolympialaiset pidettiin?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Tukholma",
-        "Antwerpen",
-        "Berliini",
-        "Helsinki",
-        "Melbourne",
-        "Rooma",
-        "Tokio",
-        "Moskova",
-        "Barcelona",
-        "Atlanta"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "1912",
@@ -4360,10 +3262,8 @@
     "difficulty": "HARD",
     "tags": ["Urheilu", "Talviolympialaiset"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä kaupungit niiden ensimmäisten talviolympialaisten mukaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Chamonix",
@@ -4412,18 +3312,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Urheilu", "Suomalaiset olympiavoittajat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä lajissa suomalainen voitti olympiakultaa?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Juoksu",
-        "Keihäänheitto",
-        "Hiihto",
-        "Mäkihyppy",
-        "Pikaluistelu",
-        "Soutu",
-        "Voimistelu"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Hannes Kolehmainen",
@@ -4472,21 +3362,8 @@
     "difficulty": "HARD",
     "tags": ["Urheilu", "Mitat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mikä on virallinen mitta?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "42,195 km",
-        "3,05 m",
-        "7,26 kg",
-        "7,32 m",
-        "91,4 cm",
-        "7,62 cm",
-        "50 m",
-        "10,8 cm",
-        "800 g",
-        "2,43 m"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Maratonin pituus",
@@ -4535,8 +3412,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Urheilu", "Joukkuelajit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Montako pelaajaa joukkueella on kentällä kerrallaan?",
-      "answerMode": "TEXT",
       "entries": [
         {
           "text": "Jalkapallo",
@@ -4585,10 +3462,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Urheilu", "Väitteet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Urheilusta: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Ensimmäiset nykyaikaiset olympialaiset pidettiin Ateenassa",
@@ -4630,75 +3505,16 @@
           "text": "Tennis on ollut olympialaji yhtäjaksoisesti vuodesta 1896",
           "answer": "Epätosi"
         }
-      ]
-    }
-  },
-  {
-    "difficulty": "HARD",
-    "tags": ["Urheilu", "Olympialajit"],
-    "data": {
-      "prompt": "Järjestä lajit olympiadebyytin mukaan vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Jalkapallo",
-          "answer": "1"
-        },
-        {
-          "text": "Jääkiekko",
-          "answer": "2"
-        },
-        {
-          "text": "Koripallo",
-          "answer": "3"
-        },
-        {
-          "text": "Lentopallo",
-          "answer": "4"
-        },
-        {
-          "text": "Rantalentopallo",
-          "answer": "5"
-        },
-        {
-          "text": "Lumilautailu",
-          "answer": "6"
-        },
-        {
-          "text": "Taekwondo",
-          "answer": "7"
-        },
-        {
-          "text": "Seitsemän hengen rugby",
-          "answer": "8"
-        },
-        {
-          "text": "Skeittaus",
-          "answer": "9"
-        }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "MEDIUM",
     "tags": ["Urheilu", "Termit"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin lajiin termi kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Golf",
-        "Tennis",
-        "Kriketti",
-        "Curling",
-        "Keilailu",
-        "Jääkiekko",
-        "Pesäpallo",
-        "Amerikkalainen jalkapallo",
-        "Miekkailu"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Albatrossi",
@@ -4747,10 +3563,8 @@
     "difficulty": "HARD",
     "tags": ["Urheilu", "Suomalainen urheiluhistoria"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä suomalaiset urheilusaavutukset vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Hannes Kolehmaisen kolme olympiakultaa",
@@ -4799,21 +3613,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Urheilu", "Legendat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Missä lajissa urheilija tuli kuuluisaksi?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Nyrkkeily",
-        "Tennis",
-        "Golf",
-        "Yleisurheilu",
-        "Uinti",
-        "Formula 1",
-        "Pyöräily",
-        "Jalkapallo",
-        "Taitoluistelu",
-        "Voimistelu"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Muhammad Ali",
@@ -4862,10 +3663,8 @@
     "difficulty": "HARD",
     "tags": ["Kieli ja keksinnöt", "Keksinnöt"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä keksinnöt vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Gutenbergin kirjapaino",
@@ -4914,21 +3713,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kieli ja keksinnöt", "Keksijät"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kuka keksi?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Alfred Nobel",
-        "Alexander Graham Bell",
-        "Nikola Tesla",
-        "Tim Berners-Lee",
-        "Linus Torvalds",
-        "László Bíró",
-        "René Laennec",
-        "Rudolf Diesel",
-        "Louis Braille",
-        "Benjamin Franklin"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Dynamiitti",
@@ -4977,20 +3763,8 @@
     "difficulty": "HARD",
     "tags": ["Kieli ja keksinnöt", "Sanojen alkuperä"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mistä kielestä sana on alun perin peräisin?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "tšekki",
-        "japani",
-        "hindi",
-        "arabia",
-        "nahuatl",
-        "sanskrit",
-        "inuiittikieli",
-        "tonga",
-        "venäjä"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Robotti",
@@ -5039,18 +3813,8 @@
     "difficulty": "HARD",
     "tags": ["Kieli ja keksinnöt", "Kielikunnat"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Mihin kielikuntaan kieli kuuluu?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Uralilainen",
-        "Indoeurooppalainen",
-        "Turkkilainen",
-        "Afroaasialainen",
-        "Dravidakielet",
-        "Austronesialainen",
-        "Isolaatti (ei sukukieliä)"
-      ],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Unkari",
@@ -5099,10 +3863,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kieli ja keksinnöt", "Tieteen historia"],
     "data": {
+      "kind": "ORDER",
       "prompt": "Järjestä tieteen virstanpylväät vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Eratosthenes mittaa Maan ympärysmitan",
@@ -5151,21 +3913,8 @@
     "difficulty": "HARD",
     "tags": ["Kieli ja keksinnöt", "Kirjoitusjärjestelmät"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Millä kielellä tervehdys on kirjoitettu?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "korea",
-        "venäjä",
-        "heprea",
-        "arabia",
-        "hindi",
-        "japani",
-        "georgia",
-        "armenia",
-        "thai",
-        "kreikka"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "안녕하세요",
@@ -5214,10 +3963,8 @@
     "difficulty": "MEDIUM",
     "tags": ["Kieli ja keksinnöt", "Kielet"],
     "data": {
+      "kind": "CHOICES",
       "prompt": "Kielistä: tosi vai epätosi?",
-      "answerMode": "CHOICES",
-      "choices": ["Tosi", "Epätosi"],
-      "choicesAreUnique": false,
       "entries": [
         {
           "text": "Suomi on sukua unkarille",
@@ -5259,28 +4006,16 @@
           "text": "Baski on sukua suomelle",
           "answer": "Epätosi"
         }
-      ]
+      ],
+      "choices": ["Tosi", "Epätosi"]
     }
   },
   {
     "difficulty": "HARD",
     "tags": ["Kieli ja keksinnöt", "Tähtitieteen historia"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kenen saavutus?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Kopernikus",
-        "Galilei",
-        "Herschel",
-        "Halley",
-        "Hubble",
-        "Rømer",
-        "Eratosthenes",
-        "Foucault",
-        "Le Verrier",
-        "Tycho Brahe"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Aurinkokeskinen maailmankuva",
@@ -5326,72 +4061,11 @@
     }
   },
   {
-    "difficulty": "HARD",
-    "tags": ["Kieli ja keksinnöt", "Viestintä"],
-    "data": {
-      "prompt": "Järjestä viestinnän virstanpylväät vanhimmasta uusimpaan.",
-      "answerMode": "CHOICES",
-      "choices": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "choicesAreUnique": true,
-      "entries": [
-        {
-          "text": "Nuolenpääkirjoitus",
-          "answer": "1"
-        },
-        {
-          "text": "Foinikialainen aakkosto",
-          "answer": "2"
-        },
-        {
-          "text": "Paperi Kiinassa",
-          "answer": "3"
-        },
-        {
-          "text": "Gutenbergin Raamattu",
-          "answer": "4"
-        },
-        {
-          "text": "Morsen sähkölennätin",
-          "answer": "5"
-        },
-        {
-          "text": "Marconin radiosähke Atlantin yli",
-          "answer": "6"
-        },
-        {
-          "text": "Ensimmäinen sähköposti",
-          "answer": "7"
-        },
-        {
-          "text": "World Wide Web",
-          "answer": "8"
-        },
-        {
-          "text": "Ensimmäinen iPhone",
-          "answer": "9"
-        }
-      ]
-    }
-  },
-  {
     "difficulty": "MEDIUM",
     "tags": ["Kieli ja keksinnöt", "Matematiikka"],
     "data": {
+      "kind": "OPEN",
       "prompt": "Kenen nimeen saavutus liitetään?",
-      "answerMode": "CHOICES",
-      "choices": [
-        "Pythagoras",
-        "Eukleides",
-        "Arkhimedes",
-        "Fibonacci",
-        "Descartes",
-        "Euler",
-        "al-Khwarizmi",
-        "Leibniz",
-        "Turing",
-        "Napier"
-      ],
-      "choicesAreUnique": true,
       "entries": [
         {
           "text": "Kateettien neliöiden summa on hypotenuusan neliö",
