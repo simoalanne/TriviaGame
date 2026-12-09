@@ -302,17 +302,17 @@ describe("decks", () => {
   const card = (overrides: Partial<CardInput>): CardInput =>
     ({
       prompt: "Prompt",
-      language: "fi",
+      language: "en",
       difficulty: "EASY",
-      tags: ["Taide", "Maalaukset"],
+      tags: ["Art", "Paintings"],
       kind: "OPEN",
       entries: [],
       ...overrides,
     }) as CardInput;
-  const open = card({ tags: ["Historia"] });
-  const statements = card({ kind: "CHOICES", choices: ["Kyllä", "Ei"] });
+  const open = card({ tags: ["History"] });
+  const statements = card({ kind: "CHOICES", choices: ["Yes", "No"] });
   const ordering = card({ kind: "ORDER" });
-  const english = card({ language: "en" });
+  const finnish = card({ language: "fi" });
   const sounds = card({
     entries: [
       { text: "Entry", answer: "a" },
@@ -321,13 +321,13 @@ describe("decks", () => {
   });
 
   test("keeps cards that match every picked filter, and empty filters keep all", () => {
-    const pool = [open, statements, ordering, english, sounds];
+    const pool = [open, statements, ordering, finnish, sounds];
     const keep = (change: Partial<typeof anyCard>) =>
       pool.filter((c) => inDeck(c, { ...anyCard, ...change }));
     expect(keep({})).toHaveLength(5);
-    expect(keep({ tags: ["Maalaukset"] })).toHaveLength(4);
-    expect(keep({ kinds: ["OPEN", "ORDER"] })).toEqual([open, ordering, english, sounds]);
-    expect(keep({ languages: ["en"] })).toEqual([english]);
+    expect(keep({ tags: ["Paintings"] })).toHaveLength(4);
+    expect(keep({ kinds: ["OPEN", "ORDER"] })).toEqual([open, ordering, finnish, sounds]);
+    expect(keep({ languages: ["fi"] })).toEqual([finnish]);
     expect(keep({ media: ["TEXT"] })).not.toContain(sounds);
     expect(keep({ media: ["TEXT", "AUDIO"] })).toContain(sounds);
     expect(keep({ kinds: ["CHOICES"], media: ["TEXT"] })).toEqual([statements]);
@@ -337,8 +337,8 @@ describe("decks", () => {
   });
 
   test("offers main topics and only the kinds the pool has", () => {
-    expect(deckOptions([open, statements, english, sounds])).toEqual({
-      topics: ["Historia", "Taide"],
+    expect(deckOptions([open, statements, finnish, sounds])).toEqual({
+      topics: ["Art", "History"],
       languages: ["en", "fi"],
       kinds: ["CHOICES", "OPEN"],
       media: ["TEXT", "AUDIO"],
@@ -351,7 +351,7 @@ describe("rounds", () => {
     answers.map((answer, index) => ({ text: `Entry ${index}`, answer }));
   const base = {
     prompt: "Prompt",
-    language: "fi",
+    language: "en",
     difficulty: "EASY",
     tags: [] as string[],
   } as const;
@@ -360,9 +360,9 @@ describe("rounds", () => {
     const card: CardInput = {
       ...base,
       kind: "OPEN",
-      entries: entries(["Ruotsi", "Ruotsi", "Suomi"]),
+      entries: entries(["Sweden", "Sweden", "Finland"]),
     };
-    expect(toRound(1, card, "MATCH").choices).toEqual(["Ruotsi", "Suomi"]);
+    expect(toRound(1, card, "MATCH").choices).toEqual(["Finland", "Sweden"]);
     expect(toRound(1, card, "TYPE").choices).toBeNull();
   });
 
@@ -370,10 +370,10 @@ describe("rounds", () => {
     const card: CardInput = {
       ...base,
       kind: "CHOICES",
-      choices: ["Kyllä", "Ei"],
-      entries: entries(["Kyllä", "Ei", "Kyllä", "Ei"]),
+      choices: ["Yes", "No"],
+      entries: entries(["Yes", "No", "Yes", "No"]),
     };
-    expect(toRound(1, card, "TYPE").choices).toEqual(["Ei", "Kyllä"]);
+    expect(toRound(1, card, "TYPE").choices).toEqual(["No", "Yes"]);
   });
 
   test("order cards drop each rank once its entry is settled", () => {

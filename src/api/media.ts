@@ -221,7 +221,7 @@ function fileTitle(name: string) {
 
 const language = z
   .enum(locales)
-  .default("fi")
+  .default("en")
   .describe("The language to prefer for descriptions, when a file has several");
 
 const owner = base.meta({ access: "owner" }).error(UpstreamError);
@@ -296,7 +296,7 @@ export const wikidataRoutes = {
     .body(z.object({ query: z.string().trim().min(1) }))
     .openAPI({
       summary:
-        "Run a read-only SPARQL query on the Wikidata Query Service and get its JSON results as they are. Use it to find subjects, their Finnish labels and their media, like image (P18) or audio (P51).",
+        "Run a read-only SPARQL query on the Wikidata Query Service and get its JSON results as they are. Use it to find subjects, their labels in the card's language and their media, like image (P18) or audio (P51).",
     })
     .handler(async ({ body }) => {
       return upstream(

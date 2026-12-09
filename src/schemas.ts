@@ -63,7 +63,7 @@ const order = z.object({
   kind: z
     .literal("ORDER")
     .describe(
-      "The question asks players to rank the entries, like (1=eniten). Answers are the ranks 1 to 10, each once; put the value behind a rank in note",
+      "The question asks players to rank the entries, like (1=most). Answers are the ranks 1 to 10, each once; put the value behind a rank in note",
     ),
   ...shared,
 });
@@ -80,7 +80,7 @@ const choices = z.object({
     .min(2)
     .max(4)
     .refine(unique, "Choices must be unique")
-    .describe('The options the question gives, in the order it gives them, like ["Kyllä", "Ei"]'),
+    .describe('The options the question gives, in the order it gives them, like ["Yes", "No"]'),
 });
 
 const open = z.object({

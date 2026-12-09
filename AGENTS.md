@@ -9,5 +9,5 @@ A turn-based trivia game for 1 to 4 players around one board. One developer, no 
 - Card writes and `/mcp` need the owner token; everything else is public. A route's `.openAPI({ summary })` is also its MCP tool description.
 - UI: don't show what the board already shows or implies. Prefer visual indicators to text, and initials plus seat colour to colour alone. When in doubt, remove it. Use only the tokens in `src/styles.css`.
 - Don't add a library for what a few readable lines do.
-- Everything is in English except the card content in `scripts/seed.json`, which is Finnish because the author is, and the Finnish UI strings. UI strings live in `src/i18n/messages.json` (English and Finnish); pages read them with `useMessages()` and every page path starts with its locale. Each card records its language; games don't filter by it yet.
+- Everything is in English except the Finnish UI strings and Finnish cards. UI strings live in `src/i18n/messages.json` (English and Finnish); pages read them with `useMessages()` and every page path starts with its locale. Each card records its language.
 - No comments, except marked ones (`TODO:`, `NOTE:`) when the user asks for them. Tests only when asked or when logic is easy to get wrong.

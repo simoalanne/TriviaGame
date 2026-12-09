@@ -3,10 +3,7 @@ import { cards } from "../src/db/schema.ts";
 import { cardInput } from "../src/schemas.ts";
 import seed from "./seed.json";
 
-const rows = seed.map(({ difficulty, tags, data }) => ({
-  card: cardInput.parse({ language: "fi", difficulty, tags, ...data }),
-  source: "seed" as const,
-}));
+const rows = seed.map((card) => ({ card: cardInput.parse(card), source: "seed" as const }));
 
 await db.delete(cards);
 await db.insert(cards).values(rows);
