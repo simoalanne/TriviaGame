@@ -135,8 +135,11 @@ const shuffle = <T>(items: T[]) => {
 
 const roundChoices = (card: CardInput, openPlay: Settings["openPlay"]) => {
   if (card.kind === "ORDER") return card.entries.map((_, index) => String(index + 1));
-  if (card.kind === "CHOICES") return card.choices;
-  return openPlay === "MATCH" ? shuffle([...new Set(card.entries.map((e) => e.answer))]) : null;
+  const { compare } = new Intl.Collator(card.language, { numeric: true });
+  if (card.kind === "CHOICES") return [...card.choices].sort(compare);
+  return openPlay === "MATCH"
+    ? [...new Set(card.entries.map((e) => e.answer))].sort(compare)
+    : null;
 };
 
 export function toRound(id: number, card: CardInput, openPlay: Settings["openPlay"]): Round {

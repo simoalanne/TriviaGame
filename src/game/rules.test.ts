@@ -362,7 +362,7 @@ describe("rounds", () => {
       kind: "OPEN",
       entries: entries(["Ruotsi", "Ruotsi", "Suomi"]),
     };
-    expect(toRound(1, card, "MATCH").choices?.toSorted()).toEqual(["Ruotsi", "Suomi"]);
+    expect(toRound(1, card, "MATCH").choices).toEqual(["Ruotsi", "Suomi"]);
     expect(toRound(1, card, "TYPE").choices).toBeNull();
   });
 
@@ -373,7 +373,7 @@ describe("rounds", () => {
       choices: ["Kyllä", "Ei"],
       entries: entries(["Kyllä", "Ei", "Kyllä", "Ei"]),
     };
-    expect(toRound(1, card, "TYPE").choices).toEqual(["Kyllä", "Ei"]);
+    expect(toRound(1, card, "TYPE").choices).toEqual(["Ei", "Kyllä"]);
   });
 
   test("order cards drop each rank once its entry is settled", () => {
