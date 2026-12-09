@@ -328,7 +328,10 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   });
   const settings = useMutation({
     ...queries.games.settings.mutationOptions(),
-    onMutate: ({ body }) => optimistic((g) => ({ ...g, ...body })),
+    onMutate: ({ body }) =>
+      optimistic((g) =>
+        g.phase === "lobby" ? { ...g, ...body } : { ...g, pending: { ...g.pending, ...body } },
+      ),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
@@ -420,10 +423,19 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
 
   const settingsSheet = (className: string, trigger: ReactNode) => (
     <Settings
-      game={game}
+      game={{ ...game, ...game.pending }}
       options={options}
-      readOnly={!lobby || !meP?.host}
-      note={!meP?.host ? t.settingsHostOnly : lobby ? t.settingsBeforeGame : t.settingsLocked}
+      readOnly={finished || !meP?.host}
+      deckLocked={!lobby}
+      note={
+        !meP?.host
+          ? t.settingsHostOnly
+          : lobby
+            ? t.settingsBeforeGame
+            : finished
+              ? t.settingsLocked
+              : t.settingsNextCard
+      }
       className={className}
       onSettings={(body) => settings.mutate({ params, body })}
       onDeck={(body) => deck.mutate({ params, body })}

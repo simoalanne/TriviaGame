@@ -18,6 +18,7 @@ import {
   Rejected,
   setDeck,
   setReady,
+  setSettings,
   start,
   view,
   type Deal,
@@ -241,6 +242,22 @@ describe("deadlines", () => {
     answer(game, ids[0], 2, "A2", 3);
     expect(game.phase).toBe("playing");
     expect(expire(game, 4)).toBeNull();
+  });
+
+  test("settings changed mid-game apply once the round's reveal is over", () => {
+    const { game, ids } = playing();
+    rejects(() => setSettings(game, ids[1], { turnSeconds: 60 }), "HOST_ONLY");
+    setSettings(game, ids[0], { turnSeconds: 60, revealSeconds: 10 });
+    expect(game.turnSeconds).toBe(20);
+    bank(game, ids[0], 1);
+    bank(game, ids[1], 2);
+    expect(game.deadline).toBe(2 + 4000);
+    setSettings(game, ids[0], { openPlay: "TYPE" });
+    expect(expire(game, 2 + 4000)).toBe("deal");
+    expect(game).toMatchObject({ turnSeconds: 60, revealSeconds: 10, openPlay: "TYPE" });
+    expect(game.pending).toEqual({});
+    nextRound(game, deal(round(2)), 5000);
+    expect(game.deadline).toBe(5000 + 60_000);
   });
 
   test("the first turn gets the same time as every other turn", () => {

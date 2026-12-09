@@ -149,6 +149,7 @@ type SettingsProps = {
   game: GameView;
   options: DeckOptions;
   readOnly: boolean;
+  deckLocked: boolean;
   note: string;
   className: string;
   children: ReactNode;
@@ -162,6 +163,7 @@ export function Settings({
   game,
   options,
   readOnly,
+  deckLocked,
   note,
   className,
   children,
@@ -223,37 +225,6 @@ export function Settings({
         }))}
         onCommit={(targetScore) => onSettings({ targetScore })}
       />
-      <Slider
-        label={t.rounds}
-        value={Math.min(deck.rounds ?? matching, matching)}
-        min={1}
-        max={matching}
-        format={(value) => (value >= matching ? `${t.all} ${matching}` : String(value))}
-        suggested={[
-          ...[5, 10, 20].map((value) => ({
-            value,
-            label: String(value),
-            pressed: deck.rounds === value,
-          })),
-          { value: matching, label: t.all, pressed: deck.rounds === null },
-        ]}
-        onCommit={(value) => setDeck({ rounds: value >= matching ? null : value })}
-      />
-      <fieldset className="grid gap-2.5">
-        <legend className="mb-2.5 text-sm font-semibold">{t.difficulty}</legend>
-        <div className="seg justify-self-start">
-          {(["EASY", "MEDIUM", "HARD"] as const).map((level) => (
-            <button
-              key={level}
-              type="button"
-              aria-pressed={deck.difficulties.includes(level)}
-              onClick={() => setDeck({ difficulties: flip(deck.difficulties, level) })}
-            >
-              {t.difficulties[level]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-sm font-semibold">{t.openPlay}</legend>
         <div className="seg justify-self-start">
@@ -269,52 +240,85 @@ export function Settings({
           ))}
         </div>
       </fieldset>
-      <Chips
-        label={t.cardType}
-        options={options.kinds}
-        picked={deck.kinds}
-        name={(kind) => t.kinds[kind]}
-        onChange={(kinds) => setDeck({ kinds })}
-      />
-      <Chips
-        label={t.content}
-        options={options.media}
-        picked={deck.media}
-        name={(kind) => t.mediaKinds[kind]}
-        onChange={(media) => setDeck({ media })}
-      />
-      <Chips
-        label={t.language}
-        options={options.languages}
-        picked={deck.languages}
-        name={(language) => messages[language].languageName}
-        onChange={(languages) => setDeck({ languages })}
-      />
-      <Chips
-        label={t.topics}
-        options={options.topics}
-        picked={deck.tags}
-        name={(tag) => tag}
-        onChange={(tags) => setDeck({ tags })}
-      />
-      {options.collections.length > 0 && (
-        <details className="group">
-          <summary className="cursor-pointer text-sm font-semibold text-muted group-open:mb-4">
-            {t.advanced}
-          </summary>
-          <Chips
-            label={t.collections}
-            options={options.collections.map((collection) => collection.id)}
-            picked={deck.collections}
-            name={(id) => {
-              const collection = options.collections.find((c) => c.id === id);
-              return collection ? `${collection.name} · ${collection.cards}` : String(id);
-            }}
-            onChange={(collections) => setDeck({ collections })}
-            least={1}
-          />
-        </details>
-      )}
+      <fieldset disabled={deckLocked} className="grid gap-6">
+        <Slider
+          label={t.rounds}
+          value={Math.min(deck.rounds ?? matching, matching)}
+          min={1}
+          max={matching}
+          format={(value) => (value >= matching ? `${t.all} ${matching}` : String(value))}
+          suggested={[
+            ...[5, 10, 20].map((value) => ({
+              value,
+              label: String(value),
+              pressed: deck.rounds === value,
+            })),
+            { value: matching, label: t.all, pressed: deck.rounds === null },
+          ]}
+          onCommit={(value) => setDeck({ rounds: value >= matching ? null : value })}
+        />
+        <fieldset className="grid gap-2.5">
+          <legend className="mb-2.5 text-sm font-semibold">{t.difficulty}</legend>
+          <div className="seg justify-self-start">
+            {(["EASY", "MEDIUM", "HARD"] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={deck.difficulties.includes(level)}
+                onClick={() => setDeck({ difficulties: flip(deck.difficulties, level) })}
+              >
+                {t.difficulties[level]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <Chips
+          label={t.cardType}
+          options={options.kinds}
+          picked={deck.kinds}
+          name={(kind) => t.kinds[kind]}
+          onChange={(kinds) => setDeck({ kinds })}
+        />
+        <Chips
+          label={t.content}
+          options={options.media}
+          picked={deck.media}
+          name={(kind) => t.mediaKinds[kind]}
+          onChange={(media) => setDeck({ media })}
+        />
+        <Chips
+          label={t.language}
+          options={options.languages}
+          picked={deck.languages}
+          name={(language) => messages[language].languageName}
+          onChange={(languages) => setDeck({ languages })}
+        />
+        <Chips
+          label={t.topics}
+          options={options.topics}
+          picked={deck.tags}
+          name={(tag) => tag}
+          onChange={(tags) => setDeck({ tags })}
+        />
+        {options.collections.length > 0 && (
+          <details className="group">
+            <summary className="cursor-pointer text-sm font-semibold text-muted group-open:mb-4">
+              {t.advanced}
+            </summary>
+            <Chips
+              label={t.collections}
+              options={options.collections.map((collection) => collection.id)}
+              picked={deck.collections}
+              name={(id) => {
+                const collection = options.collections.find((c) => c.id === id);
+                return collection ? `${collection.name} · ${collection.cards}` : String(id);
+              }}
+              onChange={(collections) => setDeck({ collections })}
+              least={1}
+            />
+          </details>
+        )}
+      </fieldset>
     </Sheet>
   );
 }

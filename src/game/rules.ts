@@ -99,6 +99,7 @@ export type Game = {
   targetScore: number;
   revealSeconds: number;
   openPlay: Settings["openPlay"];
+  pending: Partial<Settings>;
   deadline: number | null;
   pausedLeft: number | null;
   deck: Deck;
@@ -198,6 +199,7 @@ export function createGame(code: string, hostName: string, matching: number) {
     targetScore: 0,
     revealSeconds: 4,
     openPlay: "MATCH",
+    pending: {},
     deadline: null,
     pausedLeft: null,
     deck: anyCard,
@@ -227,8 +229,9 @@ export function setReady(game: Game, id: string, ready: boolean) {
 
 export function setSettings(game: Game, id: string, change: Partial<Settings>) {
   requireHost(game, id);
-  if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  Object.assign(game, change);
+  if (game.phase === "finished") throw new Rejected("GAME_FINISHED");
+  if (game.phase === "lobby") Object.assign(game, change);
+  else game.pending = { ...game.pending, ...change };
 }
 
 export function setDeck(game: Game, id: string, deck: Deck, matching: number) {
@@ -380,6 +383,8 @@ export function nextRound(game: Game, { queue, round }: Deal, now: number) {
 export function expire(game: Game, now: number): "changed" | "deal" | null {
   if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
   if (game.phase === "roundOver") {
+    Object.assign(game, game.pending);
+    game.pending = {};
     const reached = game.targetScore && game.players.some((p) => p.total >= game.targetScore);
     if (game.roundNumber < game.queue.length && !reached) return "deal";
     finish(game);
@@ -410,6 +415,7 @@ export function view(game: Game) {
     targetScore: game.targetScore,
     revealSeconds: game.revealSeconds,
     openPlay: game.openPlay,
+    pending: game.pending,
     deadline: game.deadline,
     pausedLeft: game.pausedLeft,
     deck: game.deck,
