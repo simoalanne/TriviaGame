@@ -612,11 +612,11 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
               </button>
             </form>
           )}
-          {myTurn && meP && (
+          {!lobby && !finished && meP && (
             <button
               type="button"
               className="bank"
-              disabled={bank.isPending}
+              disabled={!myTurn || bank.isPending}
               onClick={() => bank.mutate({ params })}
             >
               <span>
