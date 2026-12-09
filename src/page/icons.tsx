@@ -25,7 +25,7 @@ export const CheckIcon = ({ size = 11 }: { size?: number }) => (
     width={size}
     height={size}
     fill="none"
-    stroke="#fff"
+    stroke="currentColor"
     strokeWidth={2.4}
     strokeLinecap="round"
     strokeLinejoin="round"

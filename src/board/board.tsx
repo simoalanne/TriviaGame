@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Children, type CSSProperties, type ReactNode, type Ref } from "react";
 
 import type { GameView } from "../game/rules.ts";
 import { useMessages } from "../i18n/use-messages.ts";
-import { InfoIcon, SoundIcon } from "../page/icons.tsx";
+import { CheckIcon, CloseIcon, InfoIcon, SoundIcon } from "../page/icons.tsx";
 
 type Card = NonNullable<GameView["card"]>;
 export type TokenView = Card["tokens"][number];
@@ -34,13 +34,6 @@ function fitText(element: HTMLElement | null) {
   };
 }
 
-function ring(count: number, index: number) {
-  const angle = ((-90 + (360 / count) * index) * Math.PI) / 180;
-  const x = Math.cos(angle) * 37;
-  const y = Math.sin(angle) * 37;
-  return { x, y, corner: (y > 1 ? "b" : "t") + (x < -1 ? "l" : "r") };
-}
-
 function commonsPage(url: string) {
   const file = url.match(
     /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/|transcoded\/)?\w\/\w\w\/([^/]+)/,
@@ -68,38 +61,28 @@ export function playClip(url: string) {
 export function Token({
   token,
   index,
-  count,
   by,
   open,
   disabled,
-  pop,
   onClick,
 }: {
   token: TokenView;
   index: number;
-  count: number;
   by?: Seated | null;
   open?: boolean;
   disabled?: boolean;
-  pop?: string;
   onClick?: () => void;
 }) {
   const t = useMessages();
-  const { x, y, corner } = ring(count, index);
   const { media } = token;
   const source = media && commonsPage(media.url);
   const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
-  const style = {
-    "--x": x,
-    "--y": y,
-    "--i": index,
-    "--seat": by ? seatColor(by.seat) : "transparent",
-  } as CSSProperties;
+  const style = { "--i": index, "--seat": by ? seatColor(by.seat) : undefined } as CSSProperties;
   const className = ["token", token.result && `revealed ${token.result}`, open && "open"]
     .filter(Boolean)
     .join(" ");
   return (
-    <div className={className} data-corner={corner} style={style}>
+    <div className={className} style={style} data-token={index}>
       <div className="inner">
         <button
           type="button"
@@ -124,22 +107,31 @@ export function Token({
         <button
           type="button"
           className="face back"
-          ref={fitText}
           inert={!token.result}
           disabled={media?.kind !== "AUDIO"}
           onClick={() => media && playClip(media.url)}
         >
-          {media?.kind === "IMAGE" ? (
-            <img className="photo" src={media.url} alt="" draggable={false} />
-          ) : (
-            media && <SoundIcon />
+          <span className="reveal" ref={fitText}>
+            {media?.kind === "IMAGE" ? (
+              <img className="photo" src={media.url} alt="" draggable={false} />
+            ) : (
+              media && <SoundIcon />
+            )}
+            {token.text && <small>{token.text}</small>}
+            <b>{token.answer}</b>
+          </span>
+          {by && (
+            <span className="band">
+              {initial(by.name)}
+              {token.result === "right" ? (
+                <CheckIcon size={14} />
+              ) : (
+                token.result === "wrong" && <CloseIcon />
+              )}
+            </span>
           )}
-          {token.text && <small>{token.text}</small>}
-          <b>{token.answer}</b>
         </button>
       </div>
-      {by && (open || token.result) && <span className="badge">{initial(by.name)}</span>}
-      {pop && <span className="pop">{pop}</span>}
       {source && (
         <button
           type="button"
@@ -157,23 +149,25 @@ export function Token({
 export function Board({
   className = "",
   centre,
-  timer,
+  seats,
+  ref,
   children,
 }: {
   className?: string;
   centre: ReactNode;
-  timer?: ReactNode;
+  seats?: ReactNode;
+  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
   return (
-    <div className={`board ${className}`}>
-      <div className="centre">
-        {timer}
-        <div className="disc" ref={fitText}>
-          {centre}
-        </div>
+    <div className={`board ${className}`} ref={ref}>
+      <div className="prompt-card" ref={fitText}>
+        {centre}
       </div>
-      <div className="tokens">{children}</div>
+      <div className="hand" style={{ "--n": Children.count(children) } as CSSProperties}>
+        {children}
+      </div>
+      {seats}
     </div>
   );
 }
@@ -201,7 +195,6 @@ export function DemoBoard() {
             key={text}
             token={{ text, media: null, answer, result, by: null }}
             index={index}
-            count={t.demo.tokens.length}
             by={seat === null ? null : players[seat]}
             disabled
           />

@@ -90,15 +90,39 @@ function useStream(code: string, onSnapshot: (snapshot: Snapshot) => void) {
   }, [code]);
 }
 
-function popsBetween(before: GameView | null, after: GameView | null) {
-  if (!after?.card || !before?.card || before.roundNumber !== after.roundNumber) return null;
-  const pops: Record<number, string> = {};
+function flyChip(seat: number, from: Element | null, to: Element | null, lost: boolean, delay = 0) {
+  if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const hand = from.closest(".hand")?.getBoundingClientRect();
+  const centre = (element: Element, within?: DOMRect) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const clamped = within ? Math.min(Math.max(x, within.left), within.right) : x;
+    return `translate(${clamped}px, ${rect.top + rect.height / 2}px)`;
+  };
+  const chip = document.createElement("i");
+  chip.className = "stake flying";
+  chip.style.setProperty("--seat", seatColor(seat));
+  document.body.append(chip);
+  const flight = chip.animate(
+    [{ transform: centre(from, hand) }, { transform: centre(to), opacity: lost ? 0 : 1 }],
+    { duration: 450, delay, easing: "cubic-bezier(0.5, 0, 0.3, 1)", fill: "backwards" },
+  );
+  flight.onfinish = flight.oncancel = () => chip.remove();
+}
+
+function moveChips(before: GameView | null, after: GameView | null) {
+  if (!after?.card || !before?.card || before.roundNumber !== after.roundNumber) return;
   after.card.tokens.forEach((token, index) => {
-    if (before.card?.tokens[index]?.result || !token.result || !token.by) return;
-    const lost = before.players.find((p) => p.id === token.by)?.points ?? 0;
-    pops[index] = token.result === "right" ? "+1" : lost ? `−${lost}` : "";
+    const was = before.players.find((p) => p.id === token.by);
+    if (before.card?.tokens[index]?.result || !was) return;
+    const pot = document.querySelector(`[data-pot="${was.id}"]`);
+    if (token.result === "right") {
+      flyChip(was.seat, document.querySelector(`[data-token="${index}"]`), pot, false);
+    } else if (token.result === "wrong") {
+      const house = document.querySelector(".prompt-card");
+      for (let i = 0; i < was.points; i += 1) flyChip(was.seat, pot, house, true, i * 60);
+    }
   });
-  return Object.keys(pops).length ? pops : null;
 }
 
 function useFleeting<T>(ms: number) {
@@ -162,12 +186,10 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   const game = server.game && patches.reduce((g, patch) => patch.apply(g), server.game);
   const [offset, setOffset] = useState(0);
   const [toast, show] = useFleeting<string>(1800);
-  const [pops, setPops] = useFleeting<Record<number, string>>(1000);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   useStream(code, (next) => {
-    const popped = popsBetween(server.game, next.game);
-    if (popped) setPops(popped);
+    moveChips(server.game, next.game);
     setOffset(next.now - Date.now());
     queryClient.setQueryData(key, next);
     setPatches((current) => current.filter((patch) => patch.until > next.version));
@@ -179,6 +201,14 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
   useEffect(() => {
     if (paused) stopClip();
   }, [paused]);
+
+  const opened = game?.opened ?? null;
+  useEffect(() => {
+    if (opened === null) return;
+    document
+      .querySelector(`[data-token="${opened}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [opened]);
 
   useEffect(() => {
     if (!confirmLeave) return;
@@ -403,46 +433,18 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     </>
   );
 
-  const shown = playing && game.opened !== null ? card?.tokens[game.opened] : null;
-
   const cardCentre = card && (
     <>
-      {shown?.text && <p className="answering min-[721px]:hidden">{shown.text}</p>}
       <p className="prompt">{card.prompt}</p>
-      {card.choices && (
-        <div className="flex max-w-full flex-wrap justify-center gap-[5px]">
-          {card.choices.map(({ choice, used }) => (
-            <button
-              key={choice}
-              type="button"
-              className={cls("choice", used && "used")}
-              disabled={!armed || used}
-              onClick={() => submit(choice)}
-            >
-              {choice}
-            </button>
-          ))}
-        </div>
-      )}
-      {armed && !card.choices && (
-        <form className="flex w-full gap-1.5" onSubmit={onText} key={game.opened}>
-          <input
-            name="answer"
-            size={1}
-            enterKeyHint="send"
-            className="min-w-0 flex-1 rounded-full border-[1.5px] border-ink bg-[#fffaf0] px-3 py-2 text-[15px] font-semibold text-ink focus:outline-2 focus:outline-offset-1 focus:outline-token"
-            autoComplete="off"
-            aria-label={t.answer}
-            maxLength={60}
-            ref={(input) => input?.focus()}
-          />
-          <button
-            className="grid place-items-center rounded-full bg-ink px-3 text-board max-[720px]:hidden"
-            aria-label={t.answer}
-          >
-            <ArrowIcon />
-          </button>
-        </form>
+      {meP?.host && playing && game.turnSeconds > 0 && (
+        <button
+          type="button"
+          className="pause"
+          aria-label={t.pauseTimer}
+          onClick={() => pause.mutate({ params, body: { paused: true } })}
+        >
+          <PauseIcon />
+        </button>
       )}
     </>
   );
@@ -463,36 +465,49 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     by: null,
   }));
 
-  const timer = (
-    <>
-      <div
-        ref={timerRef}
-        className={cls("timer", paused && "paused")}
-        style={{ "--left": lobby ? 1 : 0, "--ring": "rgb(37 48 45 / 15%)" } as CSSProperties}
-      />
-      {playing && turnPlayer && (
-        <span
-          className="pawn turn-pawn"
-          style={{ "--seat": seatColor(turnPlayer.seat) } as CSSProperties}
+  const seats = (
+    <div className="seats">
+      {game.players.map((p) => (
+        <div
+          key={p.id}
+          className={cls(
+            "seat",
+            playing && p.id === game.turn && "turn",
+            playing && p.out && "out",
+          )}
+          style={{ "--seat": seatColor(p.seat) } as CSSProperties}
         >
-          {initial(turnPlayer.name)}
-        </span>
-      )}
-      {meP?.host && playing && !paused && game.turnSeconds > 0 && (
-        <button
-          type="button"
-          className="pause"
-          aria-label={t.pauseTimer}
-          onClick={() => pause.mutate({ params, body: { paused: true } })}
-        >
-          <PauseIcon />
-        </button>
-      )}
-    </>
+          {!lobby && (
+            <span className="pot" data-pot={p.id}>
+              {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
+                <i key={i} className="stake" style={{ "--n": i } as CSSProperties} />
+              ))}
+            </span>
+          )}
+          <span className="plate">
+            <span className="pawn">
+              {initial(p.name)}
+              {p.host && (
+                <span className="host" title={t.host}>
+                  <CrownIcon />
+                </span>
+              )}
+              {lobby && p.ready && (
+                <span className="ready">
+                  <CheckIcon size={9} />
+                </span>
+              )}
+            </span>
+            <span className="name">{p.name}</span>
+            {!lobby && <span className="total">{p.total}</span>}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 
   return (
-    <div className="shell">
+    <div className="shell game">
       <Header start={status} className="game-header">
         <button
           type="button"
@@ -519,106 +534,95 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
         </form>
       </Header>
 
-      <main className="grid flex-1 content-start gap-2.5">
-        <div className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-0.5 pt-1 pb-1.5 min-[721px]:justify-center">
-          {game.players.map((p) => (
-            <div
-              key={p.id}
-              className={cls(
-                "seat",
-                playing && p.id === game.turn && "turn",
-                playing && p.out && "out",
-              )}
-              style={{ "--seat": seatColor(p.seat) } as CSSProperties}
-            >
-              <span className="pawn">
-                {initial(p.name)}
-                {p.host && (
-                  <span className="host" title={t.host}>
-                    <CrownIcon />
-                  </span>
-                )}
-                {lobby && p.ready && (
-                  <span className="ready">
-                    <CheckIcon size={9} />
-                  </span>
-                )}
-              </span>
-              <span className="grid gap-[3px]">
-                <span className="flex items-baseline gap-2 text-sm leading-none font-semibold">
-                  {p.name}
-                  {!lobby && <span className="font-medium text-muted tabular-nums">{p.total}</span>}
-                </span>
-                <span className="flex h-1.5 gap-[3px]">
-                  {Array.from({ length: p.points }, (_, i) => (
-                    <i key={i} className="size-1.5 rounded-full bg-(--seat)" />
-                  ))}
-                </span>
-              </span>
-            </div>
-          ))}
-        </div>
+      <main className="grid flex-1 content-start gap-4">
+        <Board
+          key={lobby ? "lobby" : game.roundNumber}
+          ref={timerRef}
+          className={cls(
+            lobby ? "lobby" : "dealt",
+            myTurn && "myturn",
+            playing && !myTurn && "idle",
+            paused && "paused",
+            game.phase === "roundOver" && "between",
+            finished && "finished",
+          )}
+          centre={centre}
+          seats={seats}
+        >
+          {lobby &&
+            placeholders.map((token, index) => (
+              <Token key={index} token={token} index={index} disabled />
+            ))}
+          {!lobby &&
+            card?.tokens.map((token, index) => {
+              const isOpen = playing && game.opened === index;
+              const { media } = token;
+              const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
+              return (
+                <Token
+                  key={index}
+                  token={token}
+                  index={index}
+                  by={by}
+                  open={isOpen}
+                  disabled={!myTurn || token.result !== null}
+                  onClick={() => {
+                    stopClip();
+                    if (!isOpen && media?.kind === "AUDIO") playClip(media.url);
+                    open.mutate({ params, body: { index: isOpen ? null : index } });
+                  }}
+                />
+              );
+            })}
+        </Board>
 
-        <div className="grid place-items-center">
-          <Board
-            key={lobby ? "lobby" : game.roundNumber}
-            className={cls(
-              "play",
-              lobby ? "lobby" : "dealt",
-              myTurn && "myturn",
-              armed && "armed",
-              playing && !myTurn && "idle",
-              paused && "paused",
-              finished && "finished",
-              card?.tokens.some((token) => token.media?.kind === "IMAGE") && "pictures",
-            )}
-            centre={centre}
-            timer={timer}
-          >
-            {lobby &&
-              placeholders.map((token, index) => (
-                <Token key={index} token={token} index={index} count={6} disabled />
+        <div className="actions">
+          {card?.choices && !lobby && !finished && !paused && (
+            <div className="choices">
+              {card.choices.map(({ choice, used }) => (
+                <button
+                  key={choice}
+                  type="button"
+                  className={cls("choice", used && "used")}
+                  disabled={!armed || used}
+                  onClick={() => submit(choice)}
+                >
+                  {choice}
+                </button>
               ))}
-            {!lobby &&
-              card?.tokens.map((token, index) => {
-                const isOpen = playing && game.opened === index;
-                const { media } = token;
-                const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
-                return (
-                  <Token
-                    key={index}
-                    token={token}
-                    index={index}
-                    count={card.tokens.length}
-                    by={by}
-                    open={isOpen}
-                    pop={pops?.[index]}
-                    disabled={!myTurn || token.result !== null}
-                    onClick={() => {
-                      stopClip();
-                      if (!isOpen && media?.kind === "AUDIO") playClip(media.url);
-                      open.mutate({ params, body: { index: isOpen ? null : index } });
-                      if (!isOpen && matchMedia("(max-width: 720px)").matches) {
-                        document
-                          .querySelector(".centre")
-                          ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                      }
-                    }}
-                  />
-                );
-              })}
-          </Board>
-        </div>
-
-        <div className="flex min-h-11 flex-wrap items-center justify-center gap-2.5">
+            </div>
+          )}
+          {armed && !card?.choices && (
+            <form className="answer-form" onSubmit={onText} key={game.opened}>
+              <input
+                name="answer"
+                size={1}
+                enterKeyHint="send"
+                className="input min-w-0 flex-1 rounded-full"
+                autoComplete="off"
+                aria-label={t.answer}
+                maxLength={60}
+                ref={(input) => input?.focus()}
+              />
+              <button
+                className="grid place-items-center rounded-full bg-board px-4 text-ink"
+                aria-label={t.answer}
+              >
+                <ArrowIcon />
+              </button>
+            </form>
+          )}
           {myTurn && meP && (
             <button
               type="button"
-              className="btn bg-board text-ink shadow-[0_3px_0_var(--color-board-edge)]"
+              className="bank"
               disabled={bank.isPending}
               onClick={() => bank.mutate({ params })}
             >
-              {meP.points ? `${t.bank} +${meP.points}` : t.pass}
+              <span>
+                <small>{meP.points ? t.bank : t.pass}</small>
+                {meP.points > 0 && <b>{meP.points}</b>}
+              </span>
             </button>
           )}
         </div>
