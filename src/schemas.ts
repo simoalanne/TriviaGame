@@ -46,6 +46,10 @@ const entries = z
 const shared = {
   prompt: text(100),
   language: z.enum(locales).describe("The language the card is written in"),
+  entries,
+};
+
+const deckFields = {
   difficulty,
   tags: z
     .array(text(30))
@@ -55,7 +59,6 @@ const shared = {
     .describe(
       "The first tag is the card's main topic, which hosts pick decks by; the rest narrow it down",
     ),
-  entries,
 };
 
 export const cardKinds = ["ORDER", "CHOICES", "OPEN"] as const;
@@ -95,7 +98,13 @@ const open = z.object({
   ...shared,
 });
 
-const cardFields = z.discriminatedUnion("kind", [order, choices, open]);
+export type CardContent = z.infer<typeof order> | z.infer<typeof choices> | z.infer<typeof open>;
+
+const cardFields = z.discriminatedUnion("kind", [
+  order.extend(deckFields),
+  choices.extend(deckFields),
+  open.extend(deckFields),
+]);
 
 function checkCard(card: z.infer<typeof cardFields>, ctx: z.RefinementCtx) {
   card.entries.forEach((entry, index) => {
@@ -160,17 +169,13 @@ const collectionId = {
 
 export const cardBody = z
   .discriminatedUnion("kind", [
-    order.extend(collectionId),
-    choices.extend(collectionId),
-    open.extend(collectionId),
+    order.extend({ ...deckFields, ...collectionId }),
+    choices.extend({ ...deckFields, ...collectionId }),
+    open.extend({ ...deckFields, ...collectionId }),
   ])
   .superRefine(checkCard);
 
 export type CardInput = z.infer<typeof cardInput>;
-
-type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-
-export type CardContent = Without<CardInput, "difficulty" | "tags">;
 
 export const playerName = z.string().trim().min(1).max(20);
 

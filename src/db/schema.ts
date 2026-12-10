@@ -36,7 +36,7 @@ export const cards = snakeCase.table("cards", {
 });
 
 export const toColumns = ({ difficulty, tags, ...content }: CardInput) => ({
-  content: content as CardContent,
+  content,
   difficulty,
   tags,
 });
