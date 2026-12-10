@@ -141,8 +141,8 @@
         "answer": "Survivor"
       },
       {
-        "text": "The Lion King (1994)",
-        "answer": "Elton John"
+        "text": "The Breakfast Club (1985)",
+        "answer": "Simple Minds"
       }
     ]
   },
@@ -497,7 +497,7 @@
         "note": "1984"
       },
       {
-        "text": "Bridge over Troubled Water",
+        "text": "Bridge over Troubled Water (Simon & Garfunkel)",
         "answer": "4",
         "note": "1970"
       }
@@ -584,8 +584,8 @@
         "answer": "Drake"
       },
       {
-        "text": "Cherilyn Sarkisian",
-        "answer": "Cher"
+        "text": "Marshall Mathers",
+        "answer": "Eminem"
       },
       {
         "text": "Ella Yelich-O'Connor",
@@ -950,8 +950,8 @@
         "answer": "Reprise"
       },
       {
-        "text": "OK Computer",
-        "answer": "Parlophone"
+        "text": "Thriller",
+        "answer": "Epic"
       }
     ]
   },
@@ -1092,7 +1092,7 @@
         "answer": "US"
       },
       {
-        "text": "Britpop",
+        "text": "Trip hop",
         "answer": "UK"
       },
       {
@@ -1424,8 +1424,8 @@
         "answer": "Congo"
       },
       {
-        "text": "Lyon",
-        "answer": "Rhône"
+        "text": "Seville",
+        "answer": "Guadalquivir"
       }
     ]
   },
@@ -1445,8 +1445,8 @@
         "answer": "Dufourspitze"
       },
       {
-        "text": "Kenya",
-        "answer": "Mount Kenya"
+        "text": "Turkey",
+        "answer": "Mount Ararat"
       },
       {
         "text": "Iran",
@@ -1906,8 +1906,8 @@
         "answer": "Rings"
       },
       {
-        "text": "Star ___",
-        "answer": "Wars"
+        "text": "Raiders of the Lost ___",
+        "answer": "Ark"
       },
       {
         "text": "Gone with the ___",
@@ -1934,8 +1934,8 @@
         "answer": "Rabbit"
       },
       {
-        "text": "The Dark ___",
-        "answer": "Knight"
+        "text": "The Silence of the ___",
+        "answer": "Lambs"
       },
       {
         "text": "Eyes Wide ___",
@@ -1979,8 +1979,8 @@
         "answer": "Tom Cruise"
       },
       {
-        "text": "Ruth Elizabeth Davis",
-        "answer": "Bette Davis"
+        "text": "Frances Gumm",
+        "answer": "Judy Garland"
       },
       {
         "text": "Lucille Fay LeSueur",
@@ -2382,20 +2382,20 @@
         "answer": "Whale shark"
       },
       {
-        "text": "Largest living amphibian",
-        "answer": "Chinese giant salamander"
+        "text": "Largest living rodent",
+        "answer": "Capybara"
       },
       {
         "text": "Can hover and fly backwards",
         "answer": "Hummingbird"
       },
       {
-        "text": "Sleeps with half its brain awake",
-        "answer": "Dolphin"
+        "text": "Fastest land animal",
+        "answer": "Cheetah"
       },
       {
-        "text": "Has three hearts",
-        "answer": "Octopus"
+        "text": "Tallest living animal",
+        "answer": "Giraffe"
       },
       {
         "text": "Largest living cat",
@@ -2464,8 +2464,8 @@
     "prompt": "Who is credited with this discovery?",
     "entries": [
       {
-        "text": "Pasteurisation",
-        "answer": "Louis Pasteur"
+        "text": "Penicillin",
+        "answer": "Alexander Fleming"
       },
       {
         "text": "Planet Uranus",
@@ -2496,8 +2496,8 @@
         "answer": "Isaac Newton"
       },
       {
-        "text": "Insulin",
-        "answer": "Banting and Best"
+        "text": "Circulation of the blood",
+        "answer": "William Harvey"
       },
       {
         "text": "Smallpox vaccine",
@@ -2777,7 +2777,7 @@
         "answer": "Electromagnetism"
       },
       {
-        "text": "Makes magnets attract",
+        "text": "Makes a compass needle point north",
         "answer": "Electromagnetism"
       },
       {
@@ -2866,7 +2866,7 @@
     "language": "en",
     "difficulty": "EASY",
     "tags": ["Science & Nature", "Astronomy"],
-    "prompt": "By average distance from the Sun (1 = closest)",
+    "prompt": "Solar System bodies by average distance from the Sun (1 = closest)",
     "entries": [
       {
         "text": "Mercury",
@@ -3072,7 +3072,7 @@
     "language": "en",
     "difficulty": "MEDIUM",
     "tags": ["History", "Rulers"],
-    "prompt": "Which ruler or leader had this nickname?",
+    "prompt": "Which monarch had this nickname?",
     "entries": [
       {
         "text": "The Conqueror",
@@ -3083,8 +3083,8 @@
         "answer": "Richard I"
       },
       {
-        "text": "The Iron Chancellor",
-        "answer": "Otto von Bismarck"
+        "text": "The Virgin Queen",
+        "answer": "Elizabeth I"
       },
       {
         "text": "The Terrible",
@@ -3095,24 +3095,24 @@
         "answer": "Louis XIV"
       },
       {
-        "text": "The Iron Lady",
-        "answer": "Margaret Thatcher"
+        "text": "The Merry Monarch",
+        "answer": "Charles II"
       },
       {
         "text": "The Unready",
         "answer": "Æthelred II"
       },
       {
-        "text": "Il Duce",
-        "answer": "Benito Mussolini"
+        "text": "Farmer George",
+        "answer": "George III"
       },
       {
-        "text": "Old Hickory",
-        "answer": "Andrew Jackson"
+        "text": "The Hammer of the Scots",
+        "answer": "Edward I"
       },
       {
-        "text": "Bloody Mary",
-        "answer": "Mary I"
+        "text": "The Sailor King",
+        "answer": "William IV"
       }
     ]
   },
@@ -3124,8 +3124,8 @@
     "prompt": "Which dynasty did this ruler belong to?",
     "entries": [
       {
-        "text": "Qin Shi Huang",
-        "answer": "Qin"
+        "text": "Peter the Great",
+        "answer": "Romanov"
       },
       {
         "text": "Kangxi Emperor",
@@ -3370,57 +3370,57 @@
     "language": "en",
     "difficulty": "MEDIUM",
     "tags": ["History", "Wars"],
-    "prompt": "Wars by duration (1 = longest)",
+    "prompt": "Wars by start year (1 = earliest)",
     "entries": [
       {
         "text": "Hundred Years' War",
         "answer": "1",
-        "note": "116 years"
+        "note": "1337"
+      },
+      {
+        "text": "Wars of the Roses",
+        "answer": "2",
+        "note": "1455"
       },
       {
         "text": "Eighty Years' War",
-        "answer": "2",
-        "note": "80 years"
+        "answer": "3",
+        "note": "1568"
       },
       {
         "text": "Thirty Years' War",
-        "answer": "3",
-        "note": "30 years"
-      },
-      {
-        "text": "Soviet-Afghan War",
         "answer": "4",
-        "note": "9 years"
-      },
-      {
-        "text": "Iran-Iraq War",
-        "answer": "5",
-        "note": "8 years"
+        "note": "1618"
       },
       {
         "text": "Seven Years' War",
-        "answer": "6",
-        "note": "7 years"
+        "answer": "5",
+        "note": "1756"
       },
       {
-        "text": "Ten-Day War",
+        "text": "Crimean War",
+        "answer": "6",
+        "note": "1853"
+      },
+      {
+        "text": "Franco-Prussian War",
         "answer": "7",
-        "note": "10 days"
+        "note": "1870"
+      },
+      {
+        "text": "Korean War",
+        "answer": "8",
+        "note": "1950"
       },
       {
         "text": "Six-Day War",
-        "answer": "8",
-        "note": "6 days"
-      },
-      {
-        "text": "Football War",
         "answer": "9",
-        "note": "100 hours"
+        "note": "1967"
       },
       {
-        "text": "Anglo-Zanzibar War",
+        "text": "Iran-Iraq War",
         "answer": "10",
-        "note": "38 minutes"
+        "note": "1980"
       }
     ]
   },
@@ -3477,9 +3477,9 @@
         "note": "46 years"
       },
       {
-        "text": "Pope Pius IX",
+        "text": "Henry VIII of England",
         "answer": "10",
-        "note": "31 years"
+        "note": "37 years"
       }
     ]
   },
@@ -3548,24 +3548,24 @@
         "answer": "Wayne Gretzky"
       },
       {
-        "text": "Little Master",
-        "answer": "Sachin Tendulkar"
+        "text": "The Baltimore Bullet",
+        "answer": "Michael Phelps"
       },
       {
         "text": "The Golden Bear",
         "answer": "Jack Nicklaus"
       },
       {
-        "text": "Iron Mike",
-        "answer": "Mike Tyson"
+        "text": "The Greatest",
+        "answer": "Muhammad Ali"
       },
       {
         "text": "The Sultan of Swat",
         "answer": "Babe Ruth"
       },
       {
-        "text": "King James",
-        "answer": "LeBron James"
+        "text": "His Airness",
+        "answer": "Michael Jordan"
       },
       {
         "text": "Der Kaiser",
@@ -3687,16 +3687,16 @@
     "prompt": "Which word is missing from the team name?",
     "entries": [
       {
-        "text": "Golden State ___",
-        "answer": "Warriors"
+        "text": "Green Bay ___",
+        "answer": "Packers"
       },
       {
         "text": "Boston Red ___",
         "answer": "Sox"
       },
       {
-        "text": "Utah ___",
-        "answer": "Jazz"
+        "text": "Toronto Maple ___",
+        "answer": "Leafs"
       },
       {
         "text": "Sacramento ___",
@@ -3707,8 +3707,8 @@
         "answer": "Thunder"
       },
       {
-        "text": "Paris ___",
-        "answer": "Saint-Germain"
+        "text": "Aston ___",
+        "answer": "Villa"
       },
       {
         "text": "Bayern ___",
@@ -3982,7 +3982,7 @@
     "language": "en",
     "difficulty": "HARD",
     "tags": ["Sports", "Equipment"],
-    "prompt": "By official height (1 = highest)",
+    "prompt": "Sports equipment by official height (1 = highest)",
     "entries": [
       {
         "text": "Basketball hoop",
@@ -3990,18 +3990,18 @@
         "note": "3.05 m"
       },
       {
-        "text": "Football crossbar",
-        "answer": "2",
-        "note": "2.44 m"
+        "text": "Dartboard bullseye",
+        "answer": "4",
+        "note": "1.73 m"
       },
       {
         "text": "Volleyball net (men)",
-        "answer": "3",
+        "answer": "2",
         "note": "2.43 m"
       },
       {
         "text": "Handball goal",
-        "answer": "4",
+        "answer": "3",
         "note": "2.00 m"
       },
       {
@@ -4109,16 +4109,16 @@
         "answer": "Cachaça"
       },
       {
-        "text": "Pisco sour",
-        "answer": "Pisco"
+        "text": "Tom Collins",
+        "answer": "Gin"
       },
       {
         "text": "Moscow mule",
         "answer": "Vodka"
       },
       {
-        "text": "Sazerac",
-        "answer": "Rye whiskey"
+        "text": "Paloma",
+        "answer": "Tequila"
       },
       {
         "text": "Daiquiri",
@@ -4195,32 +4195,32 @@
         "answer": "Beef"
       },
       {
-        "text": "Spaghetti ___",
-        "answer": "Bolognese"
+        "text": "Chilli con ___",
+        "answer": "Carne"
       },
       {
-        "text": "Steak ___",
-        "answer": "Tartare"
+        "text": "Fish and ___",
+        "answer": "Chips"
       },
       {
-        "text": "Chicken ___",
-        "answer": "Kiev"
+        "text": "Coq au ___",
+        "answer": "Vin"
       },
       {
-        "text": "Eggs ___",
-        "answer": "Benedict"
+        "text": "Toad in the ___",
+        "answer": "Hole"
       },
       {
-        "text": "Pizza ___",
-        "answer": "Margherita"
+        "text": "Peking ___",
+        "answer": "Duck"
       },
       {
         "text": "Shepherd's ___",
         "answer": "Pie"
       },
       {
-        "text": "Crème ___",
-        "answer": "Brûlée"
+        "text": "Eton ___",
+        "answer": "Mess"
       },
       {
         "text": "Kung ___ chicken",
@@ -4264,8 +4264,8 @@
         "answer": "Carbonara"
       },
       {
-        "text": "Beef in sour cream sauce",
-        "answer": "Beef Stroganoff"
+        "text": "Hungarian paprika beef stew",
+        "answer": "Goulash"
       },
       {
         "text": "Fermented soybean cake from Java",
@@ -4326,7 +4326,7 @@
         "answer": "No"
       },
       {
-        "text": "Soy sauce",
+        "text": "Tempeh",
         "answer": "Yes"
       }
     ]
@@ -4376,7 +4376,7 @@
         "answer": "Apples"
       },
       {
-        "text": "Applejack",
+        "text": "Lambig",
         "answer": "Apples"
       }
     ]
@@ -4670,7 +4670,7 @@
         "answer": "Germany"
       },
       {
-        "text": "British Museum",
+        "text": "Victoria and Albert Museum",
         "answer": "United Kingdom"
       },
       {
@@ -4764,8 +4764,8 @@
         "answer": "Nest"
       },
       {
-        "text": "Lord of the ___",
-        "answer": "Flies"
+        "text": "To Kill a ___",
+        "answer": "Mockingbird"
       },
       {
         "text": "The Hitchhiker's Guide to the ___",
@@ -5174,12 +5174,12 @@
         "answer": "László Bíró"
       },
       {
-        "text": "Diesel engine",
-        "answer": "Rudolf Diesel"
+        "text": "Cotton gin",
+        "answer": "Eli Whitney"
       },
       {
-        "text": "Hot air balloon",
-        "answer": "Montgolfier brothers"
+        "text": "World Wide Web",
+        "answer": "Tim Berners-Lee"
       },
       {
         "text": "Safety pin",
@@ -5212,7 +5212,7 @@
         "answer": "Yes"
       },
       {
-        "text": "Google Search",
+        "text": "Street View",
         "answer": "Yes"
       },
       {
@@ -5232,7 +5232,7 @@
         "answer": "No"
       },
       {
-        "text": "Google Translate",
+        "text": "Waymo",
         "answer": "Yes"
       },
       {
@@ -5463,7 +5463,7 @@
     "language": "en",
     "difficulty": "EASY",
     "tags": ["Science & Nature", "Space exploration"],
-    "prompt": "Who or what was first to achieve this?",
+    "prompt": "Who was first to achieve this?",
     "entries": [
       {
         "text": "First human in space",
@@ -5494,16 +5494,16 @@
         "answer": "Alexei Leonov"
       },
       {
-        "text": "First crew to orbit the Moon",
-        "answer": "Apollo 8"
+        "text": "First American in space",
+        "answer": "Alan Shepard"
       },
       {
-        "text": "First comet nucleus landing",
-        "answer": "Philae"
+        "text": "First Briton in space",
+        "answer": "Helen Sharman"
       },
       {
-        "text": "First asteroid sample return",
-        "answer": "Hayabusa"
+        "text": "First space tourist",
+        "answer": "Dennis Tito"
       }
     ]
   },
@@ -5569,8 +5569,8 @@
         "answer": "Soviet Union"
       },
       {
-        "text": "Human on the Moon",
-        "answer": "United States"
+        "text": "Soft landing on the Moon",
+        "answer": "Soviet Union"
       },
       {
         "text": "Space station",
@@ -5601,8 +5601,8 @@
         "answer": "Japan"
       },
       {
-        "text": "Probe to fly past Pluto",
-        "answer": "United States"
+        "text": "Asteroid sample return",
+        "answer": "Japan"
       }
     ]
   },
@@ -5818,47 +5818,47 @@
     "language": "en",
     "difficulty": "MEDIUM",
     "tags": ["Fashion & Design", "Fashion houses"],
-    "prompt": "Who founded this fashion house?",
+    "prompt": "In which country was this fashion house founded?",
     "entries": [
       {
-        "text": "Versace",
-        "answer": "Gianni Versace"
-      },
-      {
-        "text": "Balenciaga",
-        "answer": "Cristóbal Balenciaga"
-      },
-      {
-        "text": "Givenchy",
-        "answer": "Hubert de Givenchy"
-      },
-      {
-        "text": "Gucci",
-        "answer": "Guccio Gucci"
-      },
-      {
-        "text": "Vivienne Westwood",
-        "answer": "Vivienne Westwood"
-      },
-      {
         "text": "Hermès",
-        "answer": "Thierry Hermès"
+        "answer": "France"
       },
       {
-        "text": "Lanvin",
-        "answer": "Jeanne Lanvin"
+        "text": "Prada",
+        "answer": "Italy"
       },
       {
-        "text": "Schiaparelli",
-        "answer": "Elsa Schiaparelli"
+        "text": "Burberry",
+        "answer": "United Kingdom"
       },
       {
-        "text": "Chanel",
-        "answer": "Coco Chanel"
+        "text": "Comme des Garçons",
+        "answer": "Japan"
       },
       {
-        "text": "Dior",
-        "answer": "Christian Dior"
+        "text": "Loewe",
+        "answer": "Spain"
+      },
+      {
+        "text": "Hugo Boss",
+        "answer": "Germany"
+      },
+      {
+        "text": "Diane von Furstenberg",
+        "answer": "United States"
+      },
+      {
+        "text": "Marimekko",
+        "answer": "Finland"
+      },
+      {
+        "text": "Acne Studios",
+        "answer": "Sweden"
+      },
+      {
+        "text": "Valentino",
+        "answer": "Italy"
       }
     ]
   },
@@ -5883,7 +5883,7 @@
       },
       {
         "text": "Hanbok",
-        "answer": "South Korea"
+        "answer": "Korea"
       },
       {
         "text": "Qipao",
@@ -5902,8 +5902,8 @@
         "answer": "United Kingdom"
       },
       {
-        "text": "Tuxedo",
-        "answer": "United States"
+        "text": "Áo dài",
+        "answer": "Vietnam"
       },
       {
         "text": "Hawaiian shirt",
@@ -5919,9 +5919,9 @@
     "prompt": "Alphabets by number of letters (1 = most)",
     "entries": [
       {
-        "text": "Armenian",
+        "text": "Mongolian Cyrillic",
         "answer": "1",
-        "note": "38 letters"
+        "note": "35 letters"
       },
       {
         "text": "Russian",
@@ -5949,24 +5949,24 @@
         "note": "28 letters"
       },
       {
-        "text": "English",
+        "text": "Spanish",
         "answer": "7",
+        "note": "27 letters"
+      },
+      {
+        "text": "English",
+        "answer": "8",
         "note": "26 letters"
       },
       {
         "text": "Greek",
-        "answer": "8",
+        "answer": "9",
         "note": "24 letters"
       },
       {
         "text": "Hebrew",
-        "answer": "9",
-        "note": "22 letters"
-      },
-      {
-        "text": "Italian",
         "answer": "10",
-        "note": "21 letters"
+        "note": "22 letters"
       }
     ]
   },
@@ -6045,8 +6045,8 @@
         "answer": "Bag"
       },
       {
-        "text": "Spill the ___",
-        "answer": "Beans"
+        "text": "Burn the midnight ___",
+        "answer": "Oil"
       },
       {
         "text": "Once in a blue ___",
@@ -6061,8 +6061,8 @@
         "answer": "Nail"
       },
       {
-        "text": "A piece of ___",
-        "answer": "Cake"
+        "text": "Raining cats and ___",
+        "answer": "Dogs"
       },
       {
         "text": "Barking up the wrong ___",
@@ -6073,8 +6073,8 @@
         "answer": "Leg"
       },
       {
-        "text": "Break the ___",
-        "answer": "Ice"
+        "text": "The elephant in the ___",
+        "answer": "Room"
       }
     ]
   },
@@ -6195,15 +6195,15 @@
       },
       {
         "text": "Norway",
-        "answer": "Norwegian krone"
+        "answer": "Krone"
       },
       {
         "text": "Turkey",
-        "answer": "Turkish lira"
+        "answer": "Lira"
       },
       {
         "text": "India",
-        "answer": "Indian rupee"
+        "answer": "Rupee"
       },
       {
         "text": "South Africa",
@@ -6346,20 +6346,20 @@
         "answer": "Parliament"
       },
       {
-        "text": "Ravens",
-        "answer": "Unkindness"
+        "text": "Hyenas",
+        "answer": "Cackle"
       },
       {
-        "text": "Kittens",
-        "answer": "Kindle"
+        "text": "Rhinos",
+        "answer": "Crash"
       },
       {
         "text": "Wolves",
         "answer": "Pack"
       },
       {
-        "text": "Dolphins",
-        "answer": "Pod"
+        "text": "Giraffes",
+        "answer": "Tower"
       },
       {
         "text": "Ferrets",
@@ -6370,8 +6370,8 @@
         "answer": "Murmuration"
       },
       {
-        "text": "Geese",
-        "answer": "Gaggle"
+        "text": "Flamingos",
+        "answer": "Flamboyance"
       }
     ]
   },
@@ -6396,7 +6396,7 @@
         "answer": "Spanish"
       },
       {
-        "text": "Spain",
+        "text": "Ecuador",
         "answer": "Spanish"
       },
       {
@@ -6404,7 +6404,7 @@
         "answer": "Spanish"
       },
       {
-        "text": "Portugal",
+        "text": "Brazil",
         "answer": "Portuguese"
       },
       {
@@ -6591,12 +6591,12 @@
     "prompt": "Who founded this company?",
     "entries": [
       {
-        "text": "Microsoft",
-        "answer": "Bill Gates and Paul Allen"
+        "text": "Amazon",
+        "answer": "Jeff Bezos"
       },
       {
-        "text": "Dyson",
-        "answer": "James Dyson"
+        "text": "IKEA",
+        "answer": "Ingvar Kamprad"
       },
       {
         "text": "Patagonia",
@@ -6619,16 +6619,16 @@
         "answer": "Richard Branson"
       },
       {
-        "text": "Dell",
-        "answer": "Michael Dell"
+        "text": "Nintendo",
+        "answer": "Fusajiro Yamauchi"
       },
       {
-        "text": "Rolex",
-        "answer": "Hans Wilsdorf"
+        "text": "H&M",
+        "answer": "Erling Persson"
       },
       {
-        "text": "Bloomberg",
-        "answer": "Michael Bloomberg"
+        "text": "SpaceX",
+        "answer": "Elon Musk"
       }
     ]
   },
@@ -6693,16 +6693,16 @@
         "answer": "The number googol"
       },
       {
-        "text": "Pepsi",
-        "answer": "Pepsin enzyme"
+        "text": "Volvo",
+        "answer": "Latin for 'I roll'"
       },
       {
         "text": "Audi",
         "answer": "Latin for 'listen'"
       },
       {
-        "text": "Adidas",
-        "answer": "Founder Adi Dassler"
+        "text": "Häagen-Dazs",
+        "answer": "Made up to sound Danish"
       },
       {
         "text": "Xerox",
@@ -6717,12 +6717,12 @@
         "answer": "Hans Riegel, Bonn"
       },
       {
-        "text": "Tesla",
-        "answer": "Nikola Tesla"
+        "text": "Lego",
+        "answer": "Danish for 'play well'"
       },
       {
-        "text": "Ferrari",
-        "answer": "Enzo Ferrari"
+        "text": "Nike",
+        "answer": "Greek goddess of victory"
       },
       {
         "text": "Shell",
@@ -6783,7 +6783,7 @@
     "kind": "CHOICES",
     "language": "en",
     "difficulty": "MEDIUM",
-    "tags": ["Business & Brands", "Currencies"],
+    "tags": ["Geography", "Currencies"],
     "prompt": "Pound, krona or franc?",
     "choices": ["Pound", "Krona", "Franc"],
     "entries": [
@@ -6950,7 +6950,7 @@
         "answer": "Australia"
       },
       {
-        "text": "Emirates",
+        "text": "Etihad",
         "answer": "United Arab Emirates"
       },
       {
@@ -6966,24 +6966,24 @@
         "answer": "Germany"
       },
       {
-        "text": "Air New Zealand",
-        "answer": "New Zealand"
+        "text": "El Al",
+        "answer": "Israel"
       },
       {
-        "text": "Turkish Airlines",
-        "answer": "Turkey"
+        "text": "Aer Lingus",
+        "answer": "Ireland"
       },
       {
-        "text": "Singapore Airlines",
-        "answer": "Singapore"
+        "text": "Avianca",
+        "answer": "Colombia"
       },
       {
-        "text": "Finnair",
-        "answer": "Finland"
+        "text": "Iberia",
+        "answer": "Spain"
       },
       {
-        "text": "Ethiopian Airlines",
-        "answer": "Ethiopia"
+        "text": "Asiana",
+        "answer": "South Korea"
       }
     ]
   },
@@ -7045,11 +7045,11 @@
     "choices": ["Shinkansen", "TGV", "ICE"],
     "entries": [
       {
-        "text": "Operated by SNCF",
+        "text": "Name means 'high-speed train'",
         "answer": "TGV"
       },
       {
-        "text": "Operated by Deutsche Bahn",
+        "text": "Built by Siemens",
         "answer": "ICE"
       },
       {
@@ -7057,7 +7057,7 @@
         "answer": "Shinkansen"
       },
       {
-        "text": "Name is short for Inter-City Express",
+        "text": "Eschede derailment in 1998",
         "answer": "ICE"
       },
       {
@@ -7065,15 +7065,15 @@
         "answer": "Shinkansen"
       },
       {
-        "text": "Paris to Lyon line opened in 1981",
+        "text": "Set a 574.8 km/h rail record in 2007",
         "answer": "TGV"
       },
       {
-        "text": "Introduced in Germany in 1991",
+        "text": "Entered service in 1991",
         "answer": "ICE"
       },
       {
-        "text": "Japan's first bullet train",
+        "text": "N700 series",
         "answer": "Shinkansen"
       },
       {
@@ -7099,39 +7099,39 @@
         "note": "1903"
       },
       {
-        "text": "Douglas DC-3",
+        "text": "Spirit of St. Louis",
         "answer": "2",
+        "note": "1927"
+      },
+      {
+        "text": "Douglas DC-3",
+        "answer": "3",
         "note": "1935"
       },
       {
-        "text": "Boeing 707",
-        "answer": "3",
-        "note": "1957"
-      },
-      {
-        "text": "Boeing 727",
+        "text": "Supermarine Spitfire",
         "answer": "4",
-        "note": "1963"
+        "note": "1936"
       },
       {
-        "text": "Boeing 737",
+        "text": "de Havilland Comet",
         "answer": "5",
-        "note": "1967"
+        "note": "1949"
       },
       {
-        "text": "Boeing 747",
+        "text": "Boeing B-52",
         "answer": "6",
-        "note": "1969"
+        "note": "1952"
       },
       {
-        "text": "Airbus A300",
+        "text": "Lockheed SR-71",
         "answer": "7",
-        "note": "1972"
+        "note": "1964"
       },
       {
-        "text": "Airbus A320",
+        "text": "Concorde",
         "answer": "8",
-        "note": "1987"
+        "note": "1969"
       },
       {
         "text": "Airbus A380",
@@ -7153,8 +7153,8 @@
     "prompt": "Which franchise is this character from?",
     "entries": [
       {
-        "text": "Mario",
-        "answer": "Super Mario"
+        "text": "Pikachu",
+        "answer": "Pokémon"
       },
       {
         "text": "Master Chief",
@@ -7177,16 +7177,16 @@
         "answer": "Tomb Raider"
       },
       {
-        "text": "Sonic",
-        "answer": "Sonic the Hedgehog"
+        "text": "Cloud Strife",
+        "answer": "Final Fantasy"
       },
       {
         "text": "Samus Aran",
         "answer": "Metroid"
       },
       {
-        "text": "Ryu",
-        "answer": "Street Fighter"
+        "text": "Geralt",
+        "answer": "The Witcher"
       },
       {
         "text": "Ezio Auditore",
@@ -7326,7 +7326,7 @@
         "note": "1972"
       },
       {
-        "text": "PlayStation 5",
+        "text": "Xbox Series X",
         "answer": "9",
         "note": "2020"
       },
@@ -7465,13 +7465,13 @@
       },
       {
         "text": "Toy Story",
-        "answer": "4",
+        "answer": "3",
         "note": "1995"
       },
       {
-        "text": "Pinocchio",
+        "text": "Snow White and the Seven Dwarfs",
         "answer": "1",
-        "note": "1940"
+        "note": "1937"
       },
       {
         "text": "Frozen",
@@ -7489,9 +7489,9 @@
         "note": "2009"
       },
       {
-        "text": "The Lion King",
-        "answer": "3",
-        "note": "1994"
+        "text": "Princess Mononoke",
+        "answer": "4",
+        "note": "1997"
       },
       {
         "text": "Kung Fu Panda",
@@ -7576,8 +7576,8 @@
         "answer": "Green Arrow"
       },
       {
-        "text": "Barry Allen",
-        "answer": "The Flash"
+        "text": "Arthur Curry",
+        "answer": "Aquaman"
       },
       {
         "text": "Wade Wilson",
@@ -7629,8 +7629,8 @@
         "answer": "Tim Allen"
       },
       {
-        "text": "Genie",
-        "answer": "Robin Williams"
+        "text": "Dory",
+        "answer": "Ellen DeGeneres"
       },
       {
         "text": "Po",
@@ -7653,8 +7653,8 @@
         "answer": "Patton Oswalt"
       },
       {
-        "text": "Pumbaa",
-        "answer": "Ernie Sabella"
+        "text": "Shrek",
+        "answer": "Mike Myers"
       }
     ]
   }
