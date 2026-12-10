@@ -7,7 +7,7 @@ cp .env.example .env   # DATABASE_URL, and OWNER_TOKEN to edit cards
 docker compose up -d   # Postgres on port 5434
 bun install
 bun db:push            # applies src/db/schema.ts to DATABASE_URL
-bun db:seed            # resets the cards to scripts/seed.json
+bun db:seed            # replaces the seed cards with scripts/seed.json
 bun dev                # Bun, restarts on change
 ```
 
