@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
 
 import { db } from "../src/db/index.ts";
+import { READER_ROLE, readerPassword } from "../src/db/reader.ts";
 
-const url = new URL(process.env.CARDS_READER_URL ?? "");
-const name = decodeURIComponent(url.username);
+const name = READER_ROLE;
 const role = sql.identifier(name);
-const password = sql.raw(`'${decodeURIComponent(url.password).replaceAll("'", "''")}'`);
+const password = sql.raw(`'${readerPassword().replaceAll("'", "''")}'`);
 
 await db.transaction(async (tx) => {
   const { rows } = await tx.execute<{ exists: number }>(
