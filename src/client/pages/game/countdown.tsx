@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import "./countdown.module.css";
+import styles from "./countdown.module.css";
 
 type CountdownProps = {
   className: string;
@@ -19,8 +19,8 @@ function Running({ className, total, endsAt, pausedLeft, offset, hurry }: Countd
   const [left] = useState(() => (endsAt === null ? pausedLeft : endsAt - Date.now() - offset) ?? 0);
   return (
     <span
-      className={className}
-      data-countdown={hurry ? "hurry" : ""}
+      className={`${styles.countdown} ${hurry ? styles.hurry : ""} ${className}`}
+      data-motion="essential"
       style={{
         animationDuration: `${total}ms`,
         animationDelay: `${Math.min(0, left - total)}ms`,

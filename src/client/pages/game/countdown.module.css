@@ -10,11 +10,11 @@
   initial-value: transparent;
 }
 
-[data-countdown] {
+.countdown {
   animation: countdown linear both;
 }
 
-[data-countdown="hurry"] {
+.hurry {
   animation-name: countdown, hurry;
   animation-timing-function: linear, step-end;
 }
