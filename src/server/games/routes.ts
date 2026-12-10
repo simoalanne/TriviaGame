@@ -69,7 +69,7 @@ type Input = Pick<InferServerRequest<typeof game>, "params" | "context">;
 // Consider returning `{ game: view(state), version }` here and writing it to the cache in
 // `onSuccess`, leaving the stream for other players' changes.
 
-const play = <T>({ params, context }: Input, fn: (g: Game, me: string, now: number) => T) =>
+const play = ({ params, context }: Input, fn: (g: Game, me: string, now: number) => Game) =>
   act(params.code, (g, now) => fn(g, requirePlayer(g, context.player), now));
 
 export const gameRoutes = {
@@ -101,7 +101,8 @@ export const gameRoutes = {
     .handler(async ({ headers, params, body, respond }) => {
       const seat = await seated(headers.cookie);
       if (seat) return respond(seat);
-      const { value: id } = await act(params.code, (g) => rules.join(g, body.name));
+      const id = crypto.randomUUID();
+      await act(params.code, (g) => rules.join(g, id, body.name));
       return respond({ code: params.code }, { cookies: [playerCookie(params.code, id)] });
     }),
   options: base
@@ -135,17 +136,22 @@ export const gameRoutes = {
     .post("/deck")
     .body(deck)
     .handler(({ params, context, body }) =>
-      act(params.code, async (g, _, tx) => {
-        const me = requirePlayer(g, context.player);
-        rules.setDeck(g, me, body, await countCards(tx, body));
-      }),
+      act(params.code, async (g, _, tx) =>
+        rules.setDeck(g, requirePlayer(g, context.player), body, await countCards(tx, body)),
+      ),
     ),
-  start: game.post("/start").handler(({ params, context }) =>
-    act(params.code, async (g, now, tx) => {
-      const me = requirePlayer(g, context.player);
-      rules.start(g, me, await dealFrom(tx, await pickCards(tx, g.deck), 0, g.openPlay), now);
-    }),
-  ),
+  start: game
+    .post("/start")
+    .handler(({ params, context }) =>
+      act(params.code, async (g, now, tx) =>
+        rules.start(
+          g,
+          requirePlayer(g, context.player),
+          await dealFrom(tx, await pickCards(tx, g.deck), 0),
+          now,
+        ),
+      ),
+    ),
   open: game
     .post("/open")
     .body(z.object({ index: z.int().nullable() }))

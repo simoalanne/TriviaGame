@@ -1,19 +1,17 @@
 import type { FormEvent, KeyboardEvent } from "react";
 
-import type { GameView } from "../../../shared/game/view.ts";
+import type { Round } from "../../../shared/game/state.ts";
+import type { GameView, Standing, VisibleToken } from "../../../shared/game/view.ts";
 import { ArrowIcon, PauseIcon, PlayIcon } from "../../components/icons.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
-
-type Card = NonNullable<GameView["card"]>;
-type Player = GameView["players"][number];
 
 export function CardPrompt({
   card,
   canPause,
   actions,
 }: {
-  card: Card;
+  card: Round<VisibleToken>;
   canPause: boolean;
   actions: GameActions;
 }) {
@@ -40,7 +38,7 @@ export function PausedNotice({
   isHost,
   actions,
 }: {
-  host: Player | undefined;
+  host: Standing | undefined;
   isHost: boolean;
   actions: GameActions;
 }) {
@@ -79,16 +77,18 @@ export function AnswerControls({
   onCancel,
 }: {
   game: GameView;
-  me: Player | undefined;
+  me: Standing | undefined;
   myTurn: boolean;
   actions: GameActions;
   onCancel: (index: number) => void;
 }) {
   const t = useMessages();
-  const { card, opened } = game;
-  const armed = myTurn && opened !== null;
   const live = game.phase === "playing" || game.phase === "roundOver";
-  const showAnswers = card && live && game.pausedLeft === null;
+  const card = live ? game.round : null;
+  const opened = game.phase === "playing" ? game.opened : null;
+  const paused = game.phase === "playing" && game.clock !== null && "pausedLeft" in game.clock;
+  const armed = myTurn && opened !== null;
+  const showAnswers = card && !paused;
 
   const submit = (given: string) => {
     if (opened === null || !given.trim()) return;

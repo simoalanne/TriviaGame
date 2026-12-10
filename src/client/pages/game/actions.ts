@@ -1,6 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 
+import { Rejected } from "../../../shared/game/rejections.ts";
 import type { Deck, Settings } from "../../../shared/game/settings.ts";
+import {
+  open as openToken,
+  pause as pauseClock,
+  setDeck,
+  setReady,
+  setSettings,
+} from "../../../shared/game/transitions.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
 import { useLocale } from "../../messages.ts";
@@ -17,51 +25,47 @@ export function useGameActions(
     if (id !== undefined) settle(id);
     onError(error);
   };
-  const setMine = (change: Partial<GameView["players"][number]>) => (g: GameView) => ({
-    ...g,
-    players: g.players.map((p) => (p.id === me ? { ...p, ...change } : p)),
-  });
+  const patch = (move: (game: GameView) => GameView) =>
+    optimistic((game) => {
+      try {
+        return move(game);
+      } catch (error) {
+        if (error instanceof Rejected) return game;
+        throw error;
+      }
+    });
 
   const ready = useMutation({
     ...queries.games.ready.mutationOptions(),
-    onMutate: ({ body }) => optimistic(setMine({ ready: body.ready })),
+    onMutate: ({ body }) => patch((g) => setReady(g, me, body.ready)),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
   const settings = useMutation({
     ...queries.games.settings.mutationOptions(),
-    onMutate: ({ body }) =>
-      optimistic((g) =>
-        g.phase === "lobby" ? { ...g, ...body } : { ...g, pending: { ...g.pending, ...body } },
-      ),
+    onMutate: ({ body }) => patch((g) => setSettings(g, me, body)),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
   const deck = useMutation({
     ...queries.games.deck.mutationOptions(),
-    onMutate: ({ body }) => optimistic((g) => ({ ...g, deck: body })),
+    onMutate: ({ body }) =>
+      patch((g) => setDeck(g, me, body, g.phase === "lobby" ? g.matching : 0)),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
   const open = useMutation({
     ...queries.games.open.mutationOptions(),
-    onMutate: ({ body }) => optimistic((g) => ({ ...g, opened: body.index })),
+    onMutate: ({ body }) => patch((g) => openToken(g, me, body.index)),
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
   const pause = useMutation({
     ...queries.games.pause.mutationOptions(),
-    onMutate: ({ body }) =>
-      optimistic((g) => {
-        const now = Date.now() + offset;
-        if (body.paused && g.deadline !== null && g.pausedLeft === null) {
-          return { ...g, pausedLeft: Math.max(0, g.deadline - now) };
-        }
-        if (!body.paused && g.pausedLeft !== null) {
-          return { ...g, deadline: now + g.pausedLeft, pausedLeft: null };
-        }
-        return g;
-      }),
+    onMutate: ({ body }) => {
+      const now = Date.now() + offset;
+      return patch((g) => pauseClock(g, me, body.paused, now));
+    },
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });

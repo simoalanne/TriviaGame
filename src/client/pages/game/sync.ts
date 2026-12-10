@@ -32,7 +32,10 @@ function useStream(code: string, handlers: StreamHandlers) {
             params: { code },
             fetchOptions: { signal: controller.signal },
           });
-          for await (const event of body) receive(event.data);
+          for await (const event of body) {
+            receive(event.data);
+            if (!event.data.game) return;
+          }
         } catch (error) {
           if (controller.signal.aborted) return;
           if (isDefinedError(error, client.games.events) && error.code === "NOT_IN_GAME") {

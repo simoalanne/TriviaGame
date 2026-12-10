@@ -2,7 +2,27 @@ import type { CardContent } from "../cards.ts";
 import { matches } from "./answers.ts";
 import { Rejected } from "./rejections.ts";
 import { anyCard, type Deck, type Settings } from "./settings.ts";
-import { MAX_PLAYERS, type Game, type Player, type Round } from "./state.ts";
+import {
+  MAX_PLAYERS,
+  type Clock,
+  type Finished,
+  type Game,
+  type Lobby,
+  type Outcome,
+  type Player,
+  type Playing,
+  type Round,
+  type RoundOver,
+} from "./state.ts";
+
+export type Deal = { queue: number[]; card: { id: number; content: CardContent } | null };
+
+const defaultSettings: Settings = {
+  turnSeconds: 20,
+  targetScore: 0,
+  revealSeconds: 4,
+  openPlay: "MATCH",
+};
 
 const shuffle = <T>(items: T[]) => {
   const result = [...items];
@@ -22,239 +42,256 @@ const roundChoices = (card: CardContent, openPlay: Settings["openPlay"]) => {
     : null;
 };
 
-export function toRound(id: number, card: CardContent, openPlay: Settings["openPlay"]): Round {
-  return {
-    cardId: id,
-    prompt: card.prompt,
-    choices: roundChoices(card, openPlay),
-    removeUsed: card.kind === "ORDER",
-    tokens: shuffle(card.entries).map(({ text, media, answer, note }) => ({
-      text,
-      media,
-      answer,
-      note,
-      result: null,
-      by: null,
-    })),
-  };
-}
+const toRound = (
+  { id, content }: NonNullable<Deal["card"]>,
+  openPlay: Settings["openPlay"],
+): Round => ({
+  cardId: id,
+  prompt: content.prompt,
+  choices: roundChoices(content, openPlay),
+  removeUsed: content.kind === "ORDER",
+  tokens: shuffle(content.entries).map(({ text, media, answer, note }) => ({
+    text,
+    media,
+    answer,
+    note,
+    outcome: null,
+  })),
+  points: {},
+  out: [],
+});
 
-const player = (game: Game, id: string) => {
+const member = <T>(game: Game<T>, id: string) => {
   const found = game.players.find((p) => p.id === id);
   if (!found) throw new Rejected("NOT_IN_GAME");
   return found;
 };
 
-const requireHost = (game: Game, id: string) => {
-  if (!player(game, id).host) throw new Rejected("HOST_ONLY");
+const requireHost = <T>(game: Game<T>, id: string) => {
+  member(game, id);
+  if (game.host !== id) throw new Rejected("HOST_ONLY");
 };
 
-const requireTurn = (game: Game, id: string) => {
+const requireTurn = <T>(game: Game<T>, id: string): Playing<T> => {
+  member(game, id);
   if (game.phase !== "playing" || game.turn !== id) throw new Rejected("NOT_YOUR_TURN");
-  if (game.pausedLeft !== null) throw new Rejected("PAUSED");
+  if (game.clock && "pausedLeft" in game.clock) throw new Rejected("PAUSED");
+  return game;
 };
 
-const freeSeat = (game: Game) =>
-  [0, 1, 2, 3].find((seat) => !game.players.some((p) => p.seat === seat)) ?? 0;
+const clockFor = (settings: Settings, now: number): Clock =>
+  settings.turnSeconds ? { endsAt: now + settings.turnSeconds * 1000 } : null;
 
-const newPlayer = (game: Game, name: string, host: boolean): Player => ({
-  id: crypto.randomUUID(),
-  name,
-  seat: freeSeat(game),
-  host,
-  ready: false,
-  total: 0,
-  points: 0,
-  out: false,
-});
+const freeSeat = (players: Player[]) =>
+  [0, 1, 2, 3].find((seat) => !players.some((p) => p.seat === seat)) ?? 0;
 
-export function createGame(code: string, hostName: string, matching: number) {
-  const game: Game = {
+export function createGame(code: string, host: { id: string; name: string }, matching: number) {
+  const game: Lobby = {
     code,
     phase: "lobby",
-    players: [],
-    round: null,
-    roundNumber: 1,
-    queue: [],
-    turn: null,
-    opened: null,
-    turnSeconds: 20,
-    targetScore: 0,
-    revealSeconds: 4,
-    openPlay: "MATCH",
-    pending: {},
-    deadline: null,
-    pausedLeft: null,
+    players: [{ ...host, seat: 0 }],
+    host: host.id,
+    settings: defaultSettings,
     deck: anyCard,
+    ready: [],
     matching,
   };
-  const host = newPlayer(game, hostName, true);
-  game.players.push(host);
-  return { game, playerId: host.id };
+  return game;
 }
 
-export function join(game: Game, name: string) {
+export function join(game: Game, id: string, name: string): Game {
   if (game.phase === "finished") throw new Rejected("GAME_FINISHED");
   if (game.players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
     throw new Rejected("NAME_TAKEN");
   }
   if (game.players.length >= MAX_PLAYERS) throw new Rejected("GAME_FULL");
-  const joined = newPlayer(game, name, false);
-  if (game.phase !== "lobby") Object.assign(joined, { ready: true, out: true });
-  game.players.push(joined);
-  return joined.id;
+  const players = [...game.players, { id, name, seat: freeSeat(game.players) }];
+  if (game.phase === "lobby") return { ...game, players };
+  const totals = { ...game.totals, [id]: 0 };
+  return { ...game, players, totals, round: { ...game.round, out: [...game.round.out, id] } };
 }
 
-export function setReady(game: Game, id: string, ready: boolean) {
+export function setReady<T>(game: Game<T>, id: string, ready: boolean): Game<T> {
+  member(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  player(game, id).ready = ready;
+  const others = game.ready.filter((r) => r !== id);
+  return { ...game, ready: ready ? [...others, id] : others };
 }
 
-export function setSettings(game: Game, id: string, change: Partial<Settings>) {
+export function setSettings<T>(game: Game<T>, id: string, change: Partial<Settings>): Game<T> {
   requireHost(game, id);
   if (game.phase === "finished") throw new Rejected("GAME_FINISHED");
-  if (game.phase === "lobby") Object.assign(game, change);
-  else game.pending = { ...game.pending, ...change };
+  if (game.phase === "lobby") return { ...game, settings: { ...game.settings, ...change } };
+  return { ...game, nextSettings: { ...game.nextSettings, ...change } };
 }
 
-export function setDeck(game: Game, id: string, deck: Deck, matching: number) {
+export function setDeck<T>(game: Game<T>, id: string, deck: Deck, matching: number): Game<T> {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  Object.assign(game, { deck, matching });
+  return { ...game, deck, matching };
 }
 
-const armTurn = (game: Game, now: number) => {
-  game.opened = null;
-  game.pausedLeft = null;
-  game.deadline = game.turnSeconds ? now + game.turnSeconds * 1000 : null;
-};
-
-export type Deal = { queue: number[]; round: Round | null };
-
-export function start(game: Game, id: string, deal: Deal, now: number) {
+export function start(game: Game, id: string, deal: Deal, now: number): Game {
   requireHost(game, id);
   if (game.phase !== "lobby") throw new Rejected("NOT_IN_LOBBY");
-  if (!game.players.every((p) => p.ready)) throw new Rejected("NOT_READY");
-  if (!deal.round) throw new Rejected("NO_CARDS");
-  game.queue = deal.queue;
-  game.round = deal.round;
-  game.phase = "playing";
-  game.turn = game.players[0]?.id ?? null;
-  armTurn(game, now);
+  if (!game.players.every((p) => game.ready.includes(p.id))) throw new Rejected("NOT_READY");
+  if (!deal.card) throw new Rejected("NO_CARDS");
+  const { phase, ready, matching, ...table } = game;
+  return {
+    ...table,
+    phase: "playing",
+    queue: deal.queue,
+    roundNumber: 1,
+    round: toRound(deal.card, game.settings.openPlay),
+    totals: Object.fromEntries(game.players.map((p) => [p.id, 0])),
+    nextSettings: game.settings,
+    turn: game.players[0]?.id ?? game.host,
+    opened: null,
+    clock: clockFor(game.settings, now),
+  };
 }
 
-export function open(game: Game, id: string, index: number | null) {
-  requireTurn(game, id);
-  if (index !== null && game.round?.tokens[index]?.result !== null)
+export function open<T extends { outcome: Outcome }>(
+  game: Game<T>,
+  id: string,
+  index: number | null,
+): Game<T> {
+  const playing = requireTurn(game, id);
+  if (index !== null && playing.round.tokens[index]?.outcome !== null) {
     throw new Rejected("TOKEN_TAKEN");
-  game.opened = index;
+  }
+  return { ...playing, opened: index };
 }
 
 export function answer(game: Game, id: string, index: number, given: string, now: number) {
-  requireTurn(game, id);
-  const token = game.round?.tokens[index];
-  if (!token || token.result !== null) throw new Rejected("TOKEN_TAKEN");
-  const answerer = player(game, id);
-  const isCorrect = matches(token.answer, given);
-  token.result = isCorrect ? "right" : "wrong";
-  token.by = id;
-  answerer.points = isCorrect ? answerer.points + 1 : 0;
-  advance(game, now);
-  return { isCorrect, correctAnswer: token.answer };
+  const playing = requireTurn(game, id);
+  const { round } = playing;
+  const token = round.tokens[index];
+  if (!token || token.outcome) throw new Rejected("TOKEN_TAKEN");
+  const right = matches(token.answer, given);
+  const outcome = { result: right ? "right" : "wrong", by: id } as const;
+  const tokens = round.tokens.map((t, i) => (i === index ? { ...t, outcome } : t));
+  const points = { ...round.points, [id]: right ? (round.points[id] ?? 0) + 1 : 0 };
+  return advance({ ...playing, round: { ...round, tokens, points } }, now);
 }
 
 export function bank(game: Game, id: string, now: number) {
-  requireTurn(game, id);
-  player(game, id).out = true;
-  advance(game, now);
+  const playing = requireTurn(game, id);
+  return advance({ ...playing, round: { ...playing.round, out: [...playing.round.out, id] } }, now);
 }
 
-export function pause(game: Game, id: string, paused: boolean, now: number) {
+export function pause<T>(game: Game<T>, id: string, paused: boolean, now: number): Game<T> {
   requireHost(game, id);
-  if (game.phase !== "playing" || !game.turnSeconds || game.deadline === null) return;
-  if (paused && game.pausedLeft === null) {
-    game.pausedLeft = Math.max(0, game.deadline - now);
-  } else if (!paused && game.pausedLeft !== null) {
-    game.deadline = now + game.pausedLeft;
-    game.pausedLeft = null;
+  if (game.phase !== "playing" || !game.clock) return game;
+  if (paused && "endsAt" in game.clock) {
+    return { ...game, clock: { pausedLeft: Math.max(0, game.clock.endsAt - now) } };
   }
+  if (!paused && "pausedLeft" in game.clock) {
+    return { ...game, clock: { endsAt: now + game.clock.pausedLeft } };
+  }
+  return game;
 }
 
-export function leave(game: Game, id: string, now: number) {
+/** Removes a player. Returns null when nobody is left, so the game can be deleted. */
+export function leave(game: Game, id: string, now: number): Game | null {
   const index = game.players.findIndex((p) => p.id === id);
-  const [left] = index === -1 ? [] : game.players.splice(index, 1);
-  if (!left) return;
-  if (left.host && game.players[0]) game.players[0].host = true;
-  if (game.phase === "playing" && game.turn === id && game.players.length > 0) {
-    advance(game, now, index - 1);
+  if (index === -1) return game;
+  const players = game.players.filter((p) => p.id !== id);
+  const next = players[index % players.length];
+  if (!next) return null;
+  const host = game.host === id ? next.id : game.host;
+  if (game.phase === "lobby") {
+    return { ...game, players, host, ready: game.ready.filter((r) => r !== id) };
   }
+  if (game.phase !== "playing") return { ...game, players, host };
+  const round = { ...game.round, out: game.round.out.filter((o) => o !== id) };
+  const left = { ...game, players, host, round };
+  return game.turn === id ? advance(left, now, index - 1) : left;
 }
 
-export function disconnect(game: Game, id: string) {
-  if (game.turn === id) game.opened = null;
+export function disconnect(game: Game, id: string): Game {
+  return game.phase === "playing" && game.turn === id ? { ...game, opened: null } : game;
 }
 
 function advance(
-  game: Game,
+  game: Playing,
   now: number,
   from = game.players.findIndex((p) => p.id === game.turn),
-) {
-  const tokens = game.round?.tokens ?? [];
-  const active = game.players.filter((p) => !p.out);
-  if (tokens.every((t) => t.result !== null) || active.length === 0) return endRound(game, now);
-  for (let step = 1; step <= game.players.length; step += 1) {
-    const next = game.players[(from + step) % game.players.length];
-    if (next && !next.out) {
-      game.turn = next.id;
+): Game {
+  const { players, round } = game;
+  const active = players.filter((p) => !round.out.includes(p.id));
+  if (round.tokens.every((t) => t.outcome) || active.length === 0) return endRound(game, now);
+  let turn = game.turn;
+  for (let step = 1; step <= players.length; step += 1) {
+    const next = players[(from + step) % players.length];
+    if (next && !round.out.includes(next.id)) {
+      turn = next.id;
       break;
     }
   }
-  armTurn(game, now);
+  return { ...game, turn, opened: null, clock: clockFor(game.settings, now) };
 }
 
-function endRound(game: Game, now: number) {
-  for (const p of game.players) {
-    p.total += p.points;
-    p.points = 0;
-  }
-  for (const t of game.round?.tokens ?? []) if (t.result === null) t.result = "missed";
-  game.phase = "roundOver";
-  game.turn = null;
-  game.opened = null;
-  game.pausedLeft = null;
-  game.deadline = now + game.revealSeconds * 1000;
+function endRound(game: Playing, now: number): RoundOver {
+  const { phase, turn, opened, clock, ...match } = game;
+  const totals = { ...game.totals };
+  for (const p of game.players) totals[p.id] = (totals[p.id] ?? 0) + (game.round.points[p.id] ?? 0);
+  const tokens = game.round.tokens.map((t) =>
+    t.outcome ? t : { ...t, outcome: { result: "missed" } as const },
+  );
+  return {
+    ...match,
+    phase: "roundOver",
+    round: { ...game.round, tokens },
+    totals,
+    revealEndsAt: now + game.settings.revealSeconds * 1000,
+  };
 }
 
-const finish = (game: Game) =>
-  Object.assign(game, { phase: "finished", turn: null, deadline: null });
+const finish = ({ phase, nextSettings, revealEndsAt, ...match }: RoundOver): Finished => ({
+  ...match,
+  phase: "finished",
+});
 
-export function nextRound(game: Game, { queue, round }: Deal, now: number) {
-  game.queue = queue;
-  if (!round) {
-    finish(game);
-    return;
-  }
-  game.round = round;
-  game.roundNumber += 1;
-  game.phase = "playing";
-  for (const p of game.players) p.out = false;
-  game.turn = game.players[(game.roundNumber - 1) % game.players.length]?.id ?? null;
-  armTurn(game, now);
+const matchOver = (game: RoundOver) => {
+  const target = game.nextSettings.targetScore;
+  const reached = target > 0 && game.players.some((p) => (game.totals[p.id] ?? 0) >= target);
+  return reached || game.roundNumber >= game.queue.length;
+};
+
+export function nextDeadline<T>(game: Game<T>) {
+  if (game.phase === "roundOver") return game.revealEndsAt;
+  if (game.phase === "playing" && game.clock && "endsAt" in game.clock) return game.clock.endsAt;
+  return null;
 }
 
-/** Applies a passed deadline. Returns "deal" when the next card is needed. */
-export function expire(game: Game, now: number): "changed" | "deal" | null {
-  if (game.deadline === null || game.pausedLeft !== null || now < game.deadline) return null;
-  if (game.phase === "roundOver") {
-    Object.assign(game, game.pending);
-    game.pending = {};
-    const reached = game.targetScore && game.players.some((p) => p.total >= game.targetScore);
-    if (game.roundNumber < game.queue.length && !reached) return "deal";
-    finish(game);
-    return "changed";
-  }
-  if (game.phase !== "playing" || !game.turn) return null;
-  player(game, game.turn).out = true;
-  advance(game, now);
-  return "changed";
+/** Whether the next card has to be dealt before the game can go on. */
+export const wantsCard = (game: Game, now: number): game is RoundOver =>
+  game.phase === "roundOver" && now >= game.revealEndsAt && !matchOver(game);
+
+/** Applies a passed deadline: a turn running out, or the last reveal ending. */
+export function expire(game: Game, now: number): Game {
+  const deadline = nextDeadline(game);
+  if (deadline === null || now < deadline) return game;
+  if (game.phase === "roundOver") return matchOver(game) ? finish(game) : game;
+  if (game.phase !== "playing") return game;
+  return advance({ ...game, round: { ...game.round, out: [...game.round.out, game.turn] } }, now);
+}
+
+export function nextRound(game: RoundOver, deal: Deal, now: number): Game {
+  if (!deal.card) return finish({ ...game, queue: deal.queue });
+  const { phase, revealEndsAt, ...match } = game;
+  const settings = game.nextSettings;
+  const roundNumber = game.roundNumber + 1;
+  return {
+    ...match,
+    phase: "playing",
+    settings,
+    queue: deal.queue,
+    roundNumber,
+    round: toRound(deal.card, settings.openPlay),
+    turn: game.players[(roundNumber - 1) % game.players.length]?.id ?? game.host,
+    opened: null,
+    clock: clockFor(settings, now),
+  };
 }

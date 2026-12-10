@@ -6,14 +6,13 @@ import {
   type Ref,
 } from "react";
 
-import type { GameView } from "../../shared/game/view.ts";
+import type { Player } from "../../shared/game/state.ts";
+import type { VisibleToken } from "../../shared/game/view.ts";
 import { useMessages } from "../messages.ts";
 import { CheckIcon, CloseIcon, InfoIcon, SoundIcon } from "./icons.tsx";
 import { initial, seatColor } from "./seat.ts";
 
-type Card = NonNullable<GameView["card"]>;
-export type TokenView = Card["tokens"][number];
-type Seated = Pick<GameView["players"][number], "name" | "seat">;
+type Seated = Pick<Player, "name" | "seat">;
 
 function fitText(element: HTMLElement | null) {
   if (!element) return;
@@ -70,7 +69,7 @@ export function Token({
   disabled,
   onClick,
 }: {
-  token: TokenView;
+  token: VisibleToken;
   index: number;
   by?: Seated | null;
   open?: boolean;
@@ -83,7 +82,8 @@ export function Token({
   const source = media && commonsPage(media.url);
   const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
   const style = { "--i": index, "--seat": by ? seatColor(by.seat) : undefined } as CSSProperties;
-  const className = ["token", token.result && `revealed ${token.result}`, open && "open"]
+  const result = token.outcome?.result ?? null;
+  const className = ["token", result && `revealed ${result}`, open && "open"]
     .filter(Boolean)
     .join(" ");
   return (
@@ -93,7 +93,7 @@ export function Token({
           type="button"
           className="face front"
           ref={fitText}
-          inert={Boolean(token.result)}
+          inert={Boolean(result)}
           tabIndex={tabIndex}
           disabled={disabled}
           onClick={onClick}
@@ -113,7 +113,7 @@ export function Token({
         <button
           type="button"
           className="face back"
-          inert={!token.result}
+          inert={!result}
           disabled={media?.kind !== "AUDIO"}
           onClick={() => media && playClip(media.url)}
         >
@@ -130,11 +130,7 @@ export function Token({
           {by && (
             <span className="band">
               {initial(by.name)}
-              {token.result === "right" ? (
-                <CheckIcon size={14} />
-              ) : (
-                token.result === "wrong" && <CloseIcon />
-              )}
+              {result === "right" ? <CheckIcon size={14} /> : result === "wrong" && <CloseIcon />}
             </span>
           )}
         </button>

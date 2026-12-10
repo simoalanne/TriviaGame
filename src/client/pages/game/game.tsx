@@ -1,6 +1,7 @@
 import { isDefinedError } from "@better-rest/core";
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 
+import { standings } from "../../../shared/game/view.ts";
 import { client } from "../../api.ts";
 import { Board, playClip, stopClip, Token } from "../../components/board.tsx";
 import { Footer } from "../../components/footer.tsx";
@@ -27,8 +28,7 @@ const placeholders = Array.from({ length: 10 }, () => ({
   media: null,
   answer: null,
   note: null,
-  result: null,
-  by: null,
+  outcome: null,
 }));
 
 function describe(error: unknown, t: Messages) {
@@ -85,19 +85,21 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
   }, [code]);
   useKeyboardTracking();
   const timerRef = useTimerRing(game, offset);
-  const paused = game?.pausedLeft != null;
+  const playing = game?.phase === "playing" ? game : null;
+  const paused = Boolean(playing?.clock && "pausedLeft" in playing.clock);
+  const round = game && game.phase !== "lobby" ? game.round : null;
 
   useEffect(() => {
     if (paused) stopClip();
   }, [paused]);
 
-  const opened = game?.opened ?? null;
-  const mine = game?.phase === "playing" && game.turn === me && game.pausedLeft === null;
-  const unanswered = game?.card?.tokens.flatMap((token, i) => (token.result ? [] : [i])) ?? [];
+  const opened = playing?.opened ?? null;
+  const mine = playing?.turn === me && !paused;
+  const unanswered = round?.tokens.flatMap((token, i) => (token.outcome ? [] : [i])) ?? [];
   const current = unanswered.includes(cursor)
     ? cursor
     : (unanswered.find((i) => i > cursor) ?? unanswered[0] ?? 0);
-  const resolved = (game?.card?.tokens.length ?? 0) - unanswered.length;
+  const resolved = (round?.tokens.length ?? 0) - unanswered.length;
 
   useEffect(() => {
     if (opened === null) return;
@@ -135,14 +137,13 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
     );
   }
 
-  const meP = game.players.find((p) => p.id === me);
-  const turnPlayer = game.players.find((p) => p.id === game.turn) ?? null;
-  const host = game.players.find((p) => p.host);
+  const seated = standings(game);
+  const meP = seated.find((p) => p.id === me);
+  const turnPlayer = seated.find((p) => p.id === playing?.turn) ?? null;
+  const host = seated.find((p) => p.host);
   const lobby = game.phase === "lobby";
-  const playing = game.phase === "playing";
   const finished = game.phase === "finished";
-  const myTurn = playing && game.turn === me && !paused;
-  const { card } = game;
+  const myTurn = mine;
 
   const copyInvite = () => {
     navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
@@ -167,39 +168,40 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
     focusCard(index);
   };
 
-  const status = !lobby && (
+  const status = game.phase !== "lobby" && (
     <div className="status">
       <SettingsButton game={game} isHost={meP?.host ?? false} actions={actions} className="pill">
         <SettingsIcon />
       </SettingsButton>
       <span className="pill tabular-nums" title={t.rounds}>
         <CardIcon />
-        {game.roundNumber}/{game.rounds}
+        {game.roundNumber}/{game.queue.length}
       </span>
-      {game.targetScore > 0 && (
+      {game.settings.targetScore > 0 && (
         <span className="pill tabular-nums" title={t.targetScore}>
           <FlagIcon />
-          {game.targetScore}
+          {game.settings.targetScore}
         </span>
       )}
     </div>
   );
 
-  const centre = lobby ? (
-    meP && <LobbyControls game={game} me={meP} actions={actions} />
-  ) : finished ? (
-    <Winner game={game} actions={actions} />
-  ) : paused ? (
-    <PausedNotice host={host} isHost={meP?.host ?? false} actions={actions} />
-  ) : (
-    card && (
-      <CardPrompt
-        card={card}
-        canPause={Boolean(meP?.host && playing && game.turnSeconds > 0)}
-        actions={actions}
-      />
-    )
-  );
+  const centre =
+    game.phase === "lobby" ? (
+      meP && <LobbyControls game={game} me={meP} actions={actions} />
+    ) : finished ? (
+      <Winner game={game} actions={actions} />
+    ) : paused ? (
+      <PausedNotice host={host} isHost={meP?.host ?? false} actions={actions} />
+    ) : (
+      round && (
+        <CardPrompt
+          card={round}
+          canPause={Boolean(meP?.host && playing?.clock)}
+          actions={actions}
+        />
+      )
+    );
 
   return (
     <div
@@ -231,7 +233,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
 
       <main className="grid flex-1 content-start gap-4">
         <Board
-          key={lobby ? "lobby" : game.roundNumber}
+          key={game.phase === "lobby" ? "lobby" : game.roundNumber}
           ref={timerRef}
           className={cls(
             lobby ? "lobby" : "dealt",
@@ -250,10 +252,14 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
               <Token key={index} token={token} index={index} disabled />
             ))}
           {!lobby &&
-            card?.tokens.map((token, index) => {
-              const isOpen = playing && game.opened === index;
-              const { media } = token;
-              const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
+            round?.tokens.map((token, index) => {
+              const isOpen = opened === index;
+              const { media, outcome } = token;
+              const by = isOpen
+                ? turnPlayer
+                : outcome && "by" in outcome
+                  ? seated.find((p) => p.id === outcome.by)
+                  : null;
               return (
                 <Token
                   key={index}
@@ -262,7 +268,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
                   by={by}
                   open={isOpen}
                   tabIndex={index === current ? 0 : -1}
-                  disabled={!myTurn || token.result !== null}
+                  disabled={!myTurn || outcome !== null}
                   onClick={() => {
                     setCursor(index);
                     stopClip();

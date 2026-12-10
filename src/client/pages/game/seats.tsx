@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import type { GameView } from "../../../shared/game/view.ts";
+import { standings, type GameView } from "../../../shared/game/view.ts";
 import { CheckIcon, CrownIcon } from "../../components/icons.tsx";
 import { initial, seatColor } from "../../components/seat.ts";
 import { useMessages } from "../../messages.ts";
@@ -10,17 +10,13 @@ const cls = (...names: (string | false | null | undefined)[]) => names.filter(Bo
 export function Seats({ game }: { game: GameView }) {
   const t = useMessages();
   const lobby = game.phase === "lobby";
-  const playing = game.phase === "playing";
+  const turn = game.phase === "playing" ? game.turn : null;
   return (
     <div className="seats">
-      {game.players.map((p) => (
+      {standings(game).map((p) => (
         <div
           key={p.id}
-          className={cls(
-            "seat",
-            playing && p.id === game.turn && "turn",
-            playing && p.out && "out",
-          )}
+          className={cls("seat", p.id === turn && "turn", turn !== null && p.out && "out")}
           style={{ "--seat": seatColor(p.seat) } as CSSProperties}
         >
           {!lobby && (

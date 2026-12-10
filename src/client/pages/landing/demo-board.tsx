@@ -22,7 +22,13 @@ export function DemoBoard() {
         return (
           <Token
             key={text}
-            token={{ text, media: null, answer, note: null, result, by: null }}
+            token={{
+              text,
+              media: null,
+              answer,
+              note: null,
+              outcome: result === "missed" ? { result } : { result, by: String(seat) },
+            }}
             index={index}
             by={seat === null ? null : players[seat]}
             disabled

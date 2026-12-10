@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
-import type { GameView } from "../../../shared/game/view.ts";
+import { nextDeadline } from "../../../shared/game/transitions.ts";
+import { standings, type GameView } from "../../../shared/game/view.ts";
 import { seatColor } from "../../components/seat.ts";
 
 function flyChip(seat: number, from: Element | null, to: Element | null, lost: boolean, delay = 0) {
@@ -24,18 +25,22 @@ function flyChip(seat: number, from: Element | null, to: Element | null, lost: b
 }
 
 export function moveChips(before: GameView | null, after: GameView | null) {
-  if (!after?.card || !before?.card || before.roundNumber !== after.roundNumber) return;
-  after.card.tokens.forEach((token, index) => {
-    const was = before.players.find((p) => p.id === token.by);
-    if (before.card?.tokens[index]?.result || !was) return;
-    const pot = document.querySelector(`[data-pot="${was.id}"]`);
+  if (before?.phase === "lobby" || after?.phase === "lobby" || !before || !after) return;
+  if (before.roundNumber !== after.roundNumber) return;
+  const was = standings(before);
+  after.round.tokens.forEach((token, index) => {
+    const { outcome } = token;
+    if (!outcome || outcome.result === "missed" || before.round.tokens[index]?.outcome) return;
+    const by = was.find((p) => p.id === outcome.by);
+    if (!by) return;
+    const pot = document.querySelector(`[data-pot="${by.id}"]`);
     const card = document.querySelector(`[data-token="${index}"]`);
-    if (token.result === "right") {
-      flyChip(was.seat, card, pot, false);
-    } else if (token.result === "wrong") {
+    if (outcome.result === "right") {
+      flyChip(by.seat, card, pot, false);
+    } else {
       const house = document.querySelector(".prompt-card");
-      flyChip(was.seat, card, house, true);
-      for (let i = 0; i < was.points; i += 1) flyChip(was.seat, pot, house, true, i * 60);
+      flyChip(by.seat, card, house, true);
+      for (let i = 0; i < by.points; i += 1) flyChip(by.seat, pot, house, true, i * 60);
     }
   });
 }
@@ -48,10 +53,15 @@ export function useTimerRing(game: GameView | null, offset: number) {
       const el = ref.current;
       if (el && game) {
         const between = game.phase === "roundOver";
-        const total = (between ? game.revealSeconds : game.turnSeconds) * 1000;
-        const live = (game.phase === "playing" || between) && total > 0 && game.deadline !== null;
-        const turnSeat = game.players.find((p) => p.id === game.turn)?.seat;
-        const remaining = game.pausedLeft ?? (game.deadline ?? 0) - (Date.now() + offset);
+        const playing = game.phase === "playing";
+        const total = (between ? game.settings.revealSeconds : game.settings.turnSeconds) * 1000;
+        const clock = playing ? game.clock : null;
+        const live = (between || (playing && clock !== null)) && total > 0;
+        const turnSeat = playing ? game.players.find((p) => p.id === game.turn)?.seat : undefined;
+        const remaining =
+          clock && "pausedLeft" in clock
+            ? clock.pausedLeft
+            : (nextDeadline(game) ?? 0) - (Date.now() + offset);
         const left = live
           ? Math.min(1, Math.max(0, remaining / total))
           : game.phase === "lobby"

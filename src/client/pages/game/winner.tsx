@@ -1,14 +1,15 @@
 import type { CSSProperties } from "react";
 
-import type { GameView } from "../../../shared/game/view.ts";
+import { standings, type GameView } from "../../../shared/game/view.ts";
 import { initial, seatColor } from "../../components/seat.ts";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
 export function Winner({ game, actions }: { game: GameView; actions: GameActions }) {
   const t = useMessages();
-  const best = Math.max(...game.players.map((p) => p.total));
-  const winners = game.players.filter((p) => p.total === best);
+  const seated = standings(game);
+  const best = Math.max(...seated.map((p) => p.total));
+  const winners = seated.filter((p) => p.total === best);
   return (
     <>
       <p className="eyebrow">{winners.length > 1 ? t.tie : t.winner}</p>

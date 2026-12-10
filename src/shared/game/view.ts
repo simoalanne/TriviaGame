@@ -1,59 +1,62 @@
-import type { Game } from "./state.ts";
+import type { Game, Outcome, Player, Token } from "./state.ts";
 
-export type GameView = ReturnType<typeof view>;
+export type VisibleToken = {
+  text: string | null;
+  media: { kind: "IMAGE" | "AUDIO"; url: string; alt: string | null } | null;
+  answer: string | null;
+  note: string | null;
+  outcome: Outcome;
+};
 
-export function view(game: Game) {
-  const revealAll = game.phase === "roundOver" || game.phase === "finished";
+/** What every player sees: the game with unanswered answers hidden. */
+export type GameView = Game<VisibleToken>;
+
+const hide = (token: Token, reveal: boolean): VisibleToken => {
+  const shown = reveal || token.outcome !== null;
+  return {
+    text: token.text ?? null,
+    media: token.media
+      ? { kind: token.media.kind, url: token.media.url, alt: shown ? token.media.alt : null }
+      : null,
+    answer: shown ? token.answer : null,
+    note: shown ? (token.note ?? null) : null,
+    outcome: token.outcome,
+  };
+};
+
+export function view(game: Game): GameView {
+  if (game.phase === "lobby") return game;
   const { round } = game;
+  const reveal = game.phase !== "playing";
   const taken = new Set(
-    round?.removeUsed ? round.tokens.filter((t) => t.result).map((t) => t.answer) : [],
+    round.removeUsed ? round.tokens.filter((t) => t.outcome).map((t) => t.answer) : [],
   );
   return {
-    code: game.code,
-    phase: game.phase,
-    roundNumber: game.roundNumber,
-    rounds: game.queue.length,
-    turn: game.turn,
-    opened: game.opened,
-    turnSeconds: game.turnSeconds,
-    targetScore: game.targetScore,
-    revealSeconds: game.revealSeconds,
-    openPlay: game.openPlay,
-    pending: game.pending,
-    deadline: game.deadline,
-    pausedLeft: game.pausedLeft,
-    deck: game.deck,
-    matching: game.matching,
-    players: game.players.map(({ id, name, seat, host, ready, total, points, out }) => ({
-      id,
-      name,
-      seat,
-      host,
-      ready,
-      total,
-      points,
-      out,
-    })),
-    card: round && {
-      prompt: round.prompt,
+    ...game,
+    round: {
+      ...round,
       choices: round.choices?.filter((choice) => !taken.has(choice)) ?? null,
-      tokens: round.tokens.map((t) => {
-        const shown = Boolean(t.result || revealAll);
-        return {
-          text: t.text ?? null,
-          media: t.media
-            ? {
-                kind: t.media.kind,
-                url: t.media.url,
-                alt: shown ? t.media.alt : null,
-              }
-            : null,
-          answer: shown ? t.answer : null,
-          note: shown ? (t.note ?? null) : null,
-          result: t.result,
-          by: t.by,
-        };
-      }),
+      tokens: round.tokens.map((token) => hide(token, reveal)),
     },
   };
+}
+
+export type Standing = Player & {
+  host: boolean;
+  ready: boolean;
+  total: number;
+  points: number;
+  out: boolean;
+};
+
+/** Each player with what the board shows about them right now. */
+export function standings<T>(game: Game<T>): Standing[] {
+  return game.players.map((p) => ({
+    ...p,
+    host: p.id === game.host,
+    ready: game.phase !== "lobby" || game.ready.includes(p.id),
+    total: game.phase === "lobby" ? 0 : (game.totals[p.id] ?? 0),
+    points: game.phase === "playing" ? (game.round.points[p.id] ?? 0) : 0,
+    out: game.phase !== "lobby" && game.round.out.includes(p.id),
+  }));
 }

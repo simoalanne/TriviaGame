@@ -1,23 +1,23 @@
-import type { GameView } from "../../../shared/game/view.ts";
+import type { Lobby } from "../../../shared/game/state.ts";
+import { standings, type Standing } from "../../../shared/game/view.ts";
 import { CheckIcon, SettingsIcon } from "../../components/icons.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 import { SettingsButton } from "./settings.tsx";
-
-type Player = GameView["players"][number];
 
 export function LobbyControls({
   game,
   me,
   actions,
 }: {
-  game: GameView;
-  me: Player;
+  game: Lobby;
+  me: Standing;
   actions: GameActions;
 }) {
   const t = useMessages();
-  const allReady = game.players.every((p) => p.ready);
-  const host = game.players.find((p) => p.host);
+  const seated = standings(game);
+  const allReady = seated.every((p) => p.ready);
+  const host = seated.find((p) => p.host);
   return (
     <>
       <SettingsButton game={game} isHost={me.host} actions={actions} className="pill h-11 px-3.5">

@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 
+import type { Deck, Settings as GameSettings } from "../../../shared/game/settings.ts";
 import type { DeckOptions } from "../../../shared/game/state.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
 import { CloseIcon, RulesIcon } from "../../components/icons.tsx";
 import { messages, useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
-
-type Deck = GameView["deck"];
 
 const flip = <T,>(items: T[], item: T) =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
@@ -149,21 +148,23 @@ function Chips<T extends string | number>({
 }
 
 type SettingsProps = {
-  game: GameView;
+  settings: GameSettings;
+  deck: Deck;
+  matching: number;
   options: DeckOptions;
   readOnly: boolean;
   deckLocked: boolean;
   note: string;
   className: string;
   children: ReactNode;
-  onSettings: (
-    change: Partial<Pick<GameView, "turnSeconds" | "targetScore" | "revealSeconds" | "openPlay">>,
-  ) => void;
+  onSettings: (change: Partial<GameSettings>) => void;
   onDeck: (deck: Deck) => void;
 };
 
 function Settings({
-  game,
+  settings,
+  deck,
+  matching,
   options,
   readOnly,
   deckLocked,
@@ -174,7 +175,6 @@ function Settings({
   onDeck,
 }: SettingsProps) {
   const t = useMessages();
-  const { deck, matching } = game;
   const setDeck = (change: Partial<Deck>) => onDeck({ ...deck, ...change });
   const seconds = (value: number) => (value ? `${value}s` : t.off);
   const points = (value: number) => (value ? String(value) : t.off);
@@ -189,7 +189,7 @@ function Settings({
     >
       <Slider
         label={t.turnTimer}
-        value={game.turnSeconds}
+        value={settings.turnSeconds}
         min={0}
         max={120}
         step={5}
@@ -197,26 +197,26 @@ function Settings({
         suggested={[0, 20, 40, 60].map((value) => ({
           value,
           label: seconds(value),
-          pressed: game.turnSeconds === value,
+          pressed: settings.turnSeconds === value,
         }))}
         onCommit={(turnSeconds) => onSettings({ turnSeconds })}
       />
       <Slider
         label={t.revealSeconds}
-        value={game.revealSeconds}
+        value={settings.revealSeconds}
         min={2}
         max={60}
         format={(value) => `${value}s`}
         suggested={[4, 10, 20, 30].map((value) => ({
           value,
           label: `${value}s`,
-          pressed: game.revealSeconds === value,
+          pressed: settings.revealSeconds === value,
         }))}
         onCommit={(revealSeconds) => onSettings({ revealSeconds })}
       />
       <Slider
         label={t.targetScore}
-        value={game.targetScore}
+        value={settings.targetScore}
         min={0}
         max={100}
         step={5}
@@ -224,7 +224,7 @@ function Settings({
         suggested={[0, 10, 20, 30].map((value) => ({
           value,
           label: points(value),
-          pressed: game.targetScore === value,
+          pressed: settings.targetScore === value,
         }))}
         onCommit={(targetScore) => onSettings({ targetScore })}
       />
@@ -235,7 +235,7 @@ function Settings({
             <button
               key={play}
               type="button"
-              aria-pressed={game.openPlay === play}
+              aria-pressed={settings.openPlay === play}
               onClick={() => onSettings({ openPlay: play })}
             >
               {t.openPlays[play]}
@@ -349,7 +349,11 @@ export function SettingsButton({
   const finished = game.phase === "finished";
   return (
     <Settings
-      game={{ ...game, ...game.pending }}
+      settings={
+        game.phase === "playing" || game.phase === "roundOver" ? game.nextSettings : game.settings
+      }
+      deck={game.deck}
+      matching={game.phase === "lobby" ? game.matching : game.queue.length}
       options={options}
       readOnly={finished || !isHost}
       deckLocked={!lobby}

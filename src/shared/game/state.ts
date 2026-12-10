@@ -22,52 +22,59 @@ export type DeckOptions = {
   collections: { id: number; name: string; cards: number }[];
 };
 
-export type Player = {
-  id: string;
-  name: string;
-  seat: number;
-  host: boolean;
-  ready: boolean;
-  total: number;
-  points: number;
-  out: boolean;
-};
+export type Player = { id: string; name: string; seat: number };
 
-type Token = {
+export type Outcome = { result: "right" | "wrong"; by: string } | { result: "missed" } | null;
+
+export type Token = {
   text?: string;
   media?: Media;
   answer: string;
   note?: string;
-  result: "right" | "wrong" | "missed" | null;
-  by: string | null;
+  outcome: Outcome;
 };
 
-export type Round = {
+export type Round<T = Token> = {
   cardId: number;
   prompt: string;
   choices: string[] | null;
   removeUsed: boolean;
-  tokens: Token[];
+  tokens: T[];
+  points: Record<string, number>;
+  out: string[];
 };
 
-type Phase = "lobby" | "playing" | "roundOver" | "finished";
+export type Clock = { endsAt: number } | { pausedLeft: number } | null;
 
-export type Game = {
+type Table = {
   code: string;
-  phase: Phase;
   players: Player[];
-  round: Round | null;
-  roundNumber: number;
-  queue: number[];
-  turn: string | null;
-  opened: number | null;
-  turnSeconds: number;
-  targetScore: number;
-  revealSeconds: number;
-  openPlay: Settings["openPlay"];
-  pending: Partial<Settings>;
-  deadline: number | null;
-  pausedLeft: number | null;
+  host: string;
+  settings: Settings;
   deck: Deck;
-  matching: number;
 };
+
+type Match<T> = {
+  queue: number[];
+  roundNumber: number;
+  round: Round<T>;
+  totals: Record<string, number>;
+};
+
+export type Lobby = Table & { phase: "lobby"; ready: string[]; matching: number };
+
+export type Playing<T = Token> = Table &
+  Match<T> & {
+    phase: "playing";
+    nextSettings: Settings;
+    turn: string;
+    opened: number | null;
+    clock: Clock;
+  };
+
+export type RoundOver<T = Token> = Table &
+  Match<T> & { phase: "roundOver"; nextSettings: Settings; revealEndsAt: number };
+
+export type Finished<T = Token> = Table & Match<T> & { phase: "finished" };
+
+export type Game<T = Token> = Lobby | Playing<T> | RoundOver<T> | Finished<T>;

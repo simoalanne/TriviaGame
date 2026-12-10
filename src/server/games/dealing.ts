@@ -1,9 +1,9 @@
 import { and, arrayOverlaps, asc, count, eq, inArray, sql } from "drizzle-orm";
 
 import { cardKinds, mediaKinds } from "../../shared/cards.ts";
-import type { Deck, Settings } from "../../shared/game/settings.ts";
+import type { Deck } from "../../shared/game/settings.ts";
 import type { DeckOptions } from "../../shared/game/state.ts";
-import { toRound, type Deal } from "../../shared/game/transitions.ts";
+import type { Deal } from "../../shared/game/transitions.ts";
 import { locales } from "../../shared/locales.ts";
 import { cards, collections, db, type Db } from "../db.ts";
 
@@ -34,12 +34,7 @@ export async function pickCards(tx: Db | Tx, deck: Deck) {
   return rows.map((row) => row.id);
 }
 
-export async function dealFrom(
-  tx: Db | Tx,
-  queue: number[],
-  from: number,
-  openPlay: Settings["openPlay"],
-): Promise<Deal> {
+export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Promise<Deal> {
   const ahead = queue.slice(from);
   const rows = ahead.length
     ? await tx
@@ -49,12 +44,9 @@ export async function dealFrom(
     : [];
   const found = new Map(rows.map((row) => [row.id, row.content]));
   const kept = [...queue.slice(0, from), ...ahead.filter((id) => found.has(id))];
-  const next = kept[from];
-  const card = next === undefined ? undefined : found.get(next);
-  return {
-    queue: kept,
-    round: next !== undefined && card ? toRound(next, card, openPlay) : null,
-  };
+  const id = kept[from];
+  const content = id === undefined ? undefined : found.get(id);
+  return { queue: kept, card: id !== undefined && content ? { id, content } : null };
 }
 
 export const countCards = (tx: Db | Tx, deck: Deck) => tx.$count(cards, inDeck(deck));

@@ -29,14 +29,15 @@ const newCode = () =>
 export async function create(hostName: string) {
   await db.delete(games).where(lt(games.updatedAt, new Date(Date.now() - STALE_AFTER_MS)));
   const matching = await countCards(db, anyCard);
+  const host = { id: crypto.randomUUID(), name: hostName };
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { game, playerId } = createGame(newCode(), hostName, matching);
+    const game = createGame(newCode(), host, matching);
     const inserted = await db
       .insert(games)
       .values({ code: game.code, state: game })
       .onConflictDoNothing()
       .returning();
-    if (inserted.length) return { code: game.code, playerId };
+    if (inserted.length) return { code: game.code, playerId: host.id };
   }
   throw new Error("Could not find a free game code");
 }
@@ -47,31 +48,30 @@ export async function load(code: string) {
 }
 
 /**
- * Runs `fn` on the locked game row and saves the result. A change notifies
- * every stream of the game; an emptied game is deleted. Returns `fn`'s value
- * and the version that includes the change.
+ * Runs `fn` on the locked game row and saves the state it returns; null deletes
+ * the game. A change notifies every stream of the game. Returns the version that
+ * includes the change.
  */
-export async function act<T>(
+export async function act(
   code: string,
-  fn: (game: Game, now: number, tx: Tx) => T | Promise<T>,
+  fn: (game: Game, now: number, tx: Tx) => Game | null | Promise<Game | null>,
 ) {
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx.select().from(games).where(eq(games.code, code)).for("update");
       if (!row) throw new GameNotFound();
-      const before = JSON.stringify(row.state);
-      const value = await fn(row.state, Date.now(), tx);
-      if (JSON.stringify(row.state) === before) return { value, version: row.version };
-      if (row.state.players.length === 0) {
+      const next = await fn(row.state, Date.now(), tx);
+      if (JSON.stringify(next) === JSON.stringify(row.state)) return { version: row.version };
+      if (next === null) {
         await tx.delete(games).where(eq(games.code, code));
       } else {
         await tx
           .update(games)
-          .set({ state: row.state, version: row.version + 1, updatedAt: new Date() })
+          .set({ state: next, version: row.version + 1, updatedAt: new Date() })
           .where(eq(games.code, code));
       }
       await tx.execute(sql`select pg_notify(${CHANNEL}, ${code})`);
-      return { value, version: row.version + 1 };
+      return { version: row.version + 1 };
     });
   } catch (error) {
     if (error instanceof Rejected) throw new ActionRejected({ data: { reason: error.reason } });
