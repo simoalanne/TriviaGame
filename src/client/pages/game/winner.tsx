@@ -1,7 +1,5 @@
-import type { CSSProperties } from "react";
-
 import { standings, type GameView } from "../../../shared/game/view.ts";
-import { initial, seatColor } from "../../components/seat.ts";
+import { Pawn } from "../../components/pawn.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
@@ -17,13 +15,7 @@ export function Winner({ game, actions }: { game: GameView; actions: GameActions
       </p>
       <p className="flex flex-wrap justify-center gap-1.5">
         {winners.map((p) => (
-          <span
-            key={p.id}
-            className="pawn"
-            style={{ "--seat": seatColor(p.seat) } as CSSProperties}
-          >
-            {initial(p.name)}
-          </span>
+          <Pawn key={p.id} player={p} />
         ))}
       </p>
       <p className="-mt-1 font-display text-[clamp(36px,18cqw,64px)] leading-[0.9] font-extrabold tabular-nums">

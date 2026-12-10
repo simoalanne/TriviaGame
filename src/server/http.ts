@@ -5,8 +5,8 @@ import { requestLocale } from "../shared/locales.ts";
 import { api, openApiDocument } from "./api.ts";
 import llms from "./llms.txt" with { type: "text" };
 import { mcp } from "./mcp.ts";
-import { isOwner } from "./owner.ts";
 import robots from "./robots.txt" with { type: "text" };
+import { isOwner } from "./route.ts";
 
 const app = createApp(api, {
   interceptors: [

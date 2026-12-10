@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-import { nextDeadline } from "../../../shared/game/transitions.ts";
+import { nextDeadline } from "../../../shared/game/rules.ts";
 import { standings, type GameView } from "../../../shared/game/view.ts";
-import { seatColor } from "../../components/seat.ts";
+import { seatColor } from "../../components/pawn.tsx";
 
 function flyChip(seat: number, from: Element | null, to: Element | null, lost: boolean, delay = 0) {
   if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

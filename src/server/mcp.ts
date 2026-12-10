@@ -2,8 +2,8 @@ import { createToolsFromRoutes } from "@better-rest/server";
 import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 
 import { cardRoutes, collectionRoutes } from "./cards/routes.ts";
-import { commonsRoutes, wikidataRoutes } from "./media.ts";
-import { isOwner } from "./owner.ts";
+import { isOwner } from "./route.ts";
+import { commonsRoutes, wikidataRoutes } from "./wikimedia/routes.ts";
 
 const tools = createToolsFromRoutes({
   cards: cardRoutes,

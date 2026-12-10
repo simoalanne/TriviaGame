@@ -2,13 +2,12 @@ import { isDefinedError } from "@better-rest/core";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { gameCode } from "../../../shared/game/state.ts";
 import { client, queries } from "../../api.ts";
 import { Footer } from "../../components/footer.tsx";
 import { Header } from "../../components/header.tsx";
 import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
 import { DemoBoard } from "./demo-board.tsx";
-
-export const codePattern = /^[A-Z0-9]{6}$/;
 
 const field = (form: FormData, key: string) => {
   const value = form.get(key);
@@ -59,9 +58,9 @@ export function Landing({ notFound, invite }: { notFound?: boolean; invite?: str
     const name = field(form, "name");
     if (!name) return setMessage(t.joinErrors.NAME);
     if (form.get("intent") === "host") return create.mutate({ body: { name } });
-    const code = invite ?? field(form, "code").toUpperCase();
-    if (!codePattern.test(code)) return setMessage(t.joinErrors.CODE);
-    join.mutate({ params: { code }, body: { name } });
+    const code = gameCode.safeParse(invite ?? field(form, "code"));
+    if (!code.success) return setMessage(t.joinErrors.CODE);
+    join.mutate({ params: { code: code.data }, body: { name } });
   };
 
   return (

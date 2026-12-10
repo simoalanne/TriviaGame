@@ -1,11 +1,11 @@
 import { type InferServerRequest } from "@better-rest/server";
 import * as z from "zod";
 
+import * as rules from "../../shared/game/rules.ts";
 import { deck, settings } from "../../shared/game/settings.ts";
 import { gameCode, playerName, type Game } from "../../shared/game/state.ts";
-import * as rules from "../../shared/game/transitions.ts";
-import { base } from "../owner.ts";
-import { countCards, dealFrom, options, pickCards } from "./dealing.ts";
+import { base } from "../route.ts";
+import { countCards, dealFrom, deckOptions, pickCards } from "./deck.ts";
 import {
   act,
   ActionRejected,
@@ -113,7 +113,7 @@ export const gameRoutes = {
     .meta({ access: "public" })
     .get("/deck-options")
     .openAPI({ summary: "What the cards can be filtered by, and the collections" })
-    .handler(() => options()),
+    .handler(() => deckOptions()),
   leave: game.post("/leave").handler(async ({ params, context, respond }) => {
     await act(params.code, (g, now) => rules.leave(g, context.player, now)).catch(() => {});
     return respond(null, { cookies: [clearedPlayerCookie] });

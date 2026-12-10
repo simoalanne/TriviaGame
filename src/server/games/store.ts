@@ -4,11 +4,11 @@ import { Client } from "pg";
 import * as z from "zod";
 
 import { Rejected, rejections } from "../../shared/game/rejections.ts";
+import { ABSENT_AFTER_MS, createGame, removeAbsent } from "../../shared/game/rules.ts";
 import { anyCard } from "../../shared/game/settings.ts";
 import type { Game } from "../../shared/game/state.ts";
-import { ABSENT_AFTER_MS, createGame, removeAbsent } from "../../shared/game/transitions.ts";
-import { db, games } from "../db.ts";
-import { countCards, type Tx } from "./dealing.ts";
+import { db, games, type Tx } from "../db.ts";
+import { countCards } from "./deck.ts";
 
 export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
 export const NotInGame = routeError("NOT_IN_GAME", { status: 403 });

@@ -1,13 +1,10 @@
 import { and, arrayOverlaps, asc, count, eq, inArray, sql } from "drizzle-orm";
 
 import { cardKinds, mediaKinds } from "../../shared/cards.ts";
-import type { Deck } from "../../shared/game/settings.ts";
-import type { DeckOptions } from "../../shared/game/state.ts";
-import type { Deal } from "../../shared/game/transitions.ts";
+import type { Deal } from "../../shared/game/rules.ts";
+import type { Deck, DeckOptions } from "../../shared/game/settings.ts";
 import { locales } from "../../shared/locales.ts";
-import { cards, collections, db, type Db } from "../db.ts";
-
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+import { cards, collections, db, type Db, type Tx } from "../db.ts";
 
 const entryKinds = sql`select distinct coalesce(e->'media'->>'kind', 'TEXT') as kind from jsonb_array_elements(${cards.content}->'entries') e`;
 
@@ -54,7 +51,7 @@ export const countCards = (tx: Db | Tx, deck: Deck) => tx.$count(cards, inDeck(d
 const present = <T>(order: readonly T[], values: unknown[]) =>
   order.filter((value) => values.includes(value));
 
-export async function options(): Promise<DeckOptions> {
+export async function deckOptions(): Promise<DeckOptions> {
   const [topics, languages, kinds, media, named] = await Promise.all([
     db.selectDistinct({ topic: sql<string | null>`${cards.tags}[1]` }).from(cards),
     db.selectDistinct({ language: cards.language }).from(cards),

@@ -7,9 +7,9 @@ import {
   nextRound,
   removeAbsent,
   wantsCard,
-} from "../../shared/game/transitions.ts";
+} from "../../shared/game/rules.ts";
 import { view } from "../../shared/game/view.ts";
-import { dealFrom } from "./dealing.ts";
+import { dealFrom } from "./deck.ts";
 import { act, load, subscribe, touch } from "./store.ts";
 
 const sleep = (ms: number, signal: AbortSignal) =>

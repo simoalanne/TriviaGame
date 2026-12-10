@@ -1,7 +1,6 @@
 import * as z from "zod";
 
-import type { CardKind, Media, MediaKind } from "../cards.ts";
-import type { Locale } from "../locales.ts";
+import type { Media } from "../cards.ts";
 import type { Deck, Settings } from "./settings.ts";
 
 export const MAX_PLAYERS = 4;
@@ -13,14 +12,6 @@ export const gameCode = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9]{6}$/);
-
-export type DeckOptions = {
-  topics: string[];
-  languages: Locale[];
-  kinds: CardKind[];
-  media: MediaKind[];
-  collections: { id: number; name: string; cards: number }[];
-};
 
 export type Player = { id: string; name: string; seat: number };
 

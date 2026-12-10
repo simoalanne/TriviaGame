@@ -20,7 +20,6 @@ export type Media = z.infer<typeof media>;
 
 const entryKey = (entry: { text?: string; media?: Media }) => entry.text ?? entry.media?.url ?? "";
 
-// TODO: Let cards carry translations.
 export const difficulties = ["EASY", "MEDIUM", "HARD"] as const;
 export const difficulty = z.enum(difficulties);
 
@@ -45,6 +44,7 @@ const entries = z
 
 const shared = {
   prompt: text(100),
+  // TODO: Let cards carry translations.
   language: z.enum(locales).describe("The language the card is written in"),
   entries,
 };

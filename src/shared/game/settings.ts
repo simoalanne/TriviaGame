@@ -1,7 +1,14 @@
 import * as z from "zod";
 
-import { cardKinds, difficulty, mediaKinds, text } from "../cards.ts";
-import { locales } from "../locales.ts";
+import {
+  cardKinds,
+  difficulty,
+  mediaKinds,
+  text,
+  type CardKind,
+  type MediaKind,
+} from "../cards.ts";
+import { locales, type Locale } from "../locales.ts";
 
 const openPlays = ["MATCH", "TYPE"] as const;
 
@@ -34,4 +41,12 @@ export const anyCard: Deck = {
   media: [],
   collections: [],
   rounds: null,
+};
+
+export type DeckOptions = {
+  topics: string[];
+  languages: Locale[];
+  kinds: CardKind[];
+  media: MediaKind[];
+  collections: { id: number; name: string; cards: number }[];
 };

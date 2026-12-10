@@ -2,7 +2,7 @@ import { CheckIcon, CrownIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { standings, type GameView } from "../../../shared/game/view.ts";
-import { initial, seatColor } from "../../components/seat.ts";
+import { Pawn, seatColor } from "../../components/pawn.tsx";
 import { useMessages } from "../../messages.ts";
 
 import "./seats.css";
@@ -29,8 +29,7 @@ export function Seats({ game }: { game: GameView }) {
             </span>
           )}
           <span className="plate">
-            <span className="pawn">
-              {initial(p.name)}
+            <Pawn player={p}>
               {p.host && (
                 <span
                   className="absolute -top-1 -left-1 grid size-3.75 place-items-center rounded-full bg-token text-token-ink shadow-[0_0_0_2px_var(--color-table-deep)]"
@@ -44,7 +43,7 @@ export function Seats({ game }: { game: GameView }) {
                   <CheckIcon size={9} strokeWidth={4} />
                 </span>
               )}
-            </span>
+            </Pawn>
             <span className="name">{p.name}</span>
             {!lobby && <span className="total">{p.total}</span>}
           </span>

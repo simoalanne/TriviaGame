@@ -2,7 +2,7 @@ import { createOpenApiDocument } from "@better-rest/server";
 
 import { cardRoutes, collectionRoutes } from "./cards/routes.ts";
 import { gameRoutes } from "./games/routes.ts";
-import { commonsRoutes, wikidataRoutes } from "./media.ts";
+import { commonsRoutes, wikidataRoutes } from "./wikimedia/routes.ts";
 
 export const api = {
   cards: cardRoutes,

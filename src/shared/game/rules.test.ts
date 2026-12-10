@@ -2,8 +2,6 @@ import { describe, expect, test } from "bun:test";
 
 import type { CardContent } from "../cards.ts";
 import { Rejected, type Rejection } from "./rejections.ts";
-import { anyCard } from "./settings.ts";
-import type { Game, Playing, RoundOver } from "./state.ts";
 import {
   ABSENT_AFTER_MS,
   removeAbsent,
@@ -22,7 +20,9 @@ import {
   start,
   wantsCard,
   type Deal,
-} from "./transitions.ts";
+} from "./rules.ts";
+import { anyCard } from "./settings.ts";
+import type { Game, Playing, RoundOver } from "./state.ts";
 import { standings, view } from "./view.ts";
 
 const content = (size = 3, extra: Partial<CardContent> = {}) =>

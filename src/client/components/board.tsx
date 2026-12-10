@@ -10,7 +10,7 @@ import {
 import type { Player } from "../../shared/game/state.ts";
 import type { VisibleToken } from "../../shared/game/view.ts";
 import { useMessages } from "../messages.ts";
-import { initial, seatColor } from "./seat.ts";
+import { initial, seatColor } from "./pawn.tsx";
 
 import "./board.css";
 

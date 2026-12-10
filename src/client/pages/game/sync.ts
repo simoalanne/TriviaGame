@@ -84,7 +84,7 @@ export function useGameSync(code: string, { onChange, onNotSeated }: SyncHandler
     onFailure: () => setUnreachable(true),
   });
 
-  const optimistic = (apply: (game: GameView) => GameView) => {
+  const addPatch = (apply: (game: GameView) => GameView) => {
     const id = (patchIds += 1);
     setPatches((current) => [...current, { id, apply, until: Number.MAX_SAFE_INTEGER }]);
     return id;
@@ -108,7 +108,7 @@ export function useGameSync(code: string, { onChange, onNotSeated }: SyncHandler
     me: server?.me ?? "",
     offset,
     unreachable,
-    optimistic,
+    addPatch,
     settle,
   };
 }

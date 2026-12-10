@@ -1,60 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { XIcon, CircleQuestionMarkIcon } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import type { Deck, Settings as GameSettings } from "../../../shared/game/settings.ts";
-import type { DeckOptions } from "../../../shared/game/state.ts";
+import type { Deck, DeckOptions, Settings as GameSettings } from "../../../shared/game/settings.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
 import { messages, useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
+import { Sheet } from "./sheet.tsx";
 
 import "./settings.css";
 
 const flip = <T,>(items: T[], item: T) =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
-
-type SheetProps = {
-  label: string;
-  note?: string;
-  trigger: ReactNode;
-  className: string;
-  readOnly?: boolean;
-  children: ReactNode;
-};
-
-function Sheet({ label, note, trigger, className, readOnly = false, children }: SheetProps) {
-  const t = useMessages();
-  const ref = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button
-        type="button"
-        className={className}
-        aria-label={label}
-        onClick={() => ref.current?.showModal()}
-      >
-        {trigger}
-      </button>
-      <dialog ref={ref} className="sheet" aria-label={label} closedby="any">
-        <div className="grid gap-6 p-5">
-          <form method="dialog" className="flex items-start justify-between gap-4">
-            <div className="grid gap-1">
-              <h2 className="font-display text-lg font-bold">{label}</h2>
-              {note && <p className="text-sm text-muted">{note}</p>}
-            </div>
-            <button className="pill size-9 justify-center p-0" aria-label={t.close}>
-              <XIcon />
-            </button>
-          </form>
-          <fieldset disabled={readOnly} className="grid gap-6">
-            {children}
-          </fieldset>
-        </div>
-      </dialog>
-    </>
-  );
-}
 
 type SliderProps = {
   label: string;
@@ -374,18 +331,5 @@ export function SettingsButton({
     >
       {children}
     </Settings>
-  );
-}
-
-export function Rules({ className }: { className: string }) {
-  const t = useMessages();
-  return (
-    <Sheet label={t.rules} trigger={<CircleQuestionMarkIcon />} className={className}>
-      <ul className="grid list-disc gap-2 pl-5 text-[15px] leading-snug marker:text-token">
-        {t.ruleList.map((rule) => (
-          <li key={rule}>{rule}</li>
-        ))}
-      </ul>
-    </Sheet>
   );
 }

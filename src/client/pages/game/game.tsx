@@ -13,17 +13,18 @@ import { client } from "../../api.ts";
 import { Board, playClip, stopClip, Token } from "../../components/board.tsx";
 import { Footer } from "../../components/footer.tsx";
 import { Header } from "../../components/header.tsx";
-import { seatColor } from "../../components/seat.ts";
+import { seatColor } from "../../components/pawn.tsx";
 import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
-import { Landing } from "../landing/landing.tsx";
 import { useGameActions } from "./actions.ts";
 import { announce } from "./announce.ts";
-import { AnswerControls, CardPrompt, PausedNotice } from "./answering.tsx";
+import { AnswerControls } from "./answering.tsx";
 import { finePointer, focusCard, fromKeyboard, useKeyboardTracking } from "./focus.ts";
 import { LobbyControls } from "./lobby.tsx";
 import { moveChips, useTimerRing } from "./motion.ts";
+import { CardPrompt, PausedNotice } from "./prompt.tsx";
+import { Rules } from "./rules.tsx";
 import { Seats } from "./seats.tsx";
-import { Rules, SettingsButton } from "./settings.tsx";
+import { SettingsButton } from "./settings.tsx";
 import { useGameSync } from "./sync.ts";
 import { Winner } from "./winner.tsx";
 
@@ -44,21 +45,6 @@ function describe(error: unknown, t: Messages) {
   return t.unreachable;
 }
 
-export function GamePage({ code }: { code: string }) {
-  const locale = useLocale();
-  const [invite, setInvite] = useState(false);
-  if (invite) return <Landing invite={code} />;
-  const notSeated = () =>
-    client.games.session().then(
-      ({ body }) =>
-        body && body.code !== code
-          ? location.replace(`/${locale}/g/${body.code}`)
-          : setInvite(true),
-      () => setInvite(true),
-    );
-  return <GameApp code={code} onNotSeated={notSeated} />;
-}
-
 function useFleeting<T>(ms: number) {
   const [value, setValue] = useState<{ value: T; at: number } | null>(null);
   useEffect(() => {
@@ -69,10 +55,19 @@ function useFleeting<T>(ms: number) {
   return [value?.value ?? null, (next: T) => setValue({ value: next, at: Date.now() })] as const;
 }
 
-function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void }) {
+export function GamePage({ code, onInvite }: { code: string; onInvite: () => void }) {
   const t = useMessages();
+  const locale = useLocale();
+  const onNotSeated = () =>
+    client.games
+      .session()
+      .then(
+        ({ body }) =>
+          body && body.code !== code ? location.replace(`/${locale}/g/${body.code}`) : onInvite(),
+        onInvite,
+      );
   const [toast, show] = useFleeting<string>(1800);
-  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmLeave, askToConfirm] = useFleeting<true>(2500);
   const [cursor, setCursor] = useState(0);
   const [news, setNews] = useState("");
   const sync = useGameSync(code, {
@@ -129,12 +124,6 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
     focusCard(current);
   }, [mine, opened, resolved, current]);
 
-  useEffect(() => {
-    if (!confirmLeave) return;
-    const timer = setTimeout(() => setConfirmLeave(false), 2500);
-    return () => clearTimeout(timer);
-  }, [confirmLeave]);
-
   if (!game) {
     return (
       <div className="shell" aria-busy="true">
@@ -149,7 +138,6 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
   const host = seated.find((p) => p.host);
   const lobby = game.phase === "lobby";
   const finished = game.phase === "finished";
-  const myTurn = mine;
 
   const copyInvite = () => {
     navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
@@ -231,7 +219,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
           data-confirm={confirmLeave || undefined}
           aria-label={t.leaveGame}
           disabled={actions.leaving}
-          onClick={() => (confirmLeave ? actions.leave() : setConfirmLeave(true))}
+          onClick={() => (confirmLeave ? actions.leave() : askToConfirm(true))}
         >
           <LogOutIcon />
           <span className="max-w-0 overflow-hidden [transition:max-width_0.25s] group-data-confirm:max-w-20">
@@ -253,7 +241,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
                   ? "between"
                   : "playing"
           }
-          turn={myTurn ? "mine" : playing ? "idle" : undefined}
+          turn={mine ? "mine" : playing ? "idle" : undefined}
           paused={paused}
           centre={centre}
           seats={<Seats game={game} />}
@@ -280,7 +268,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
                   by={by}
                   open={isOpen}
                   tabIndex={index === current ? 0 : -1}
-                  disabled={!myTurn || outcome !== null}
+                  disabled={!mine || outcome !== null}
                   onClick={() => {
                     setCursor(index);
                     stopClip();
@@ -292,13 +280,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
             })}
         </Board>
 
-        <AnswerControls
-          game={game}
-          me={meP}
-          myTurn={myTurn}
-          actions={actions}
-          onCancel={setCursor}
-        />
+        <AnswerControls game={game} me={meP} myTurn={mine} actions={actions} onCancel={setCursor} />
       </main>
 
       {lobby && <Footer />}

@@ -5,9 +5,9 @@ import * as z from "zod";
 
 import { cardBody, type CardInput } from "../../shared/cards.ts";
 import { cards, collections, db, fromColumns, toColumns } from "../db.ts";
-import { probe } from "../media.ts";
-import { base } from "../owner.ts";
-import { READER_SCHEMA, readCards } from "./sql.ts";
+import { base } from "../route.ts";
+import { probe } from "./probe.ts";
+import { READER_SCHEMA, readCards } from "./reader.ts";
 
 const CollectionNotFound = routeError("COLLECTION_NOT_FOUND", { status: 404 });
 const NameTaken = routeError("NAME_TAKEN", { status: 409 });
