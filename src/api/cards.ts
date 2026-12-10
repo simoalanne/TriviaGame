@@ -70,16 +70,16 @@ const owner = base
 
 export const cardRoutes = {
   query: base
-    .post("/cards/query")
+    .get("/cards/query")
     .meta({ access: "owner" })
-    .body(z.object({ sql: z.string().min(1).describe("One SELECT statement") }))
+    .query(z.object({ sql: z.string().min(1).describe("One SELECT statement") }))
     .error(QueryFailed)
     .openAPI({
       summary: `Run one read-only SQL query over the cards and collections, to search them or answer questions about the whole set. ${READER_SCHEMA}`,
     })
-    .handler(async ({ body }) => {
+    .handler(async ({ query }) => {
       try {
-        return await readCards(body.sql);
+        return await readCards(query.sql);
       } catch (error) {
         if (error instanceof DatabaseError)
           throw new QueryFailed({ data: { message: error.message } });
