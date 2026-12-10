@@ -11,7 +11,7 @@ bun db:seed            # replaces the seed cards with scripts/seed.json
 bun dev                # Bun, with hot reloading
 ```
 
-`bun start` runs the production server. It bundles the browser app from `src/page/index.html` in memory on startup, because Vercel doesn't serve Bun's HTML imports.
+`bun dev` serves `src/page/index.html` as a Bun HTML import. Vercel doesn't support HTML imports, so production serves a prebuilt copy instead: `bun run build` writes it to `dist/client`, and `bun start` serves it.
 
 `DATABASE_URL` must be a direct connection, not a pooled one: game updates reach every server instance through Postgres `LISTEN/NOTIFY`.
 
