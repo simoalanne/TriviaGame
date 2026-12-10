@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "../src/db/index.ts";
-import { cards, toColumns } from "../src/db/schema.ts";
-import { cardInput } from "../src/schemas.ts";
+import { cards, db, toColumns } from "../src/server/db.ts";
+import { cardInput } from "../src/shared/cards.ts";
 import seed from "./seed.json";
 
 const rows = seed.map((card) => ({

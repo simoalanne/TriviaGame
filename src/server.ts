@@ -1,5 +1,5 @@
-import { serve } from "./http.ts";
-import { loadBuiltFrontend } from "./page/built.ts";
+import { loadBuiltFrontend } from "./server/assets.ts";
+import { serve } from "./server/http.ts";
 
 const { page, assets } = await loadBuiltFrontend();
 

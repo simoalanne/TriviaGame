@@ -1,4 +1,4 @@
-import { serve } from "./http.ts";
-import page from "./page/index.html";
+import page from "./client/index.html";
+import { serve } from "./server/http.ts";
 
 serve(page, {}, true);

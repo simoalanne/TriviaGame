@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 
-import { db } from "../src/db/index.ts";
-import { READER_ROLE, readerUrl } from "../src/db/reader.ts";
+import { READER_ROLE, readerUrl } from "../src/server/cards/sql.ts";
+import { db } from "../src/server/db.ts";
 
 const name = READER_ROLE;
 const role = sql.identifier(name);

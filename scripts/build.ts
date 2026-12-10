@@ -6,7 +6,7 @@ const outdir = `${import.meta.dir}/../dist/client`;
 await rm(outdir, { recursive: true, force: true });
 
 const result = await Bun.build({
-  entrypoints: [`${import.meta.dir}/../src/page/index.html`],
+  entrypoints: [`${import.meta.dir}/../src/client/index.html`],
   outdir,
   plugins: [tailwind],
   minify: true,

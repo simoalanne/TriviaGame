@@ -1,0 +1,293 @@
+import { isDefinedError } from "@better-rest/core";
+import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
+
+import { client } from "../../api.ts";
+import { Board, playClip, stopClip, Token } from "../../components/board.tsx";
+import { Footer } from "../../components/footer.tsx";
+import { Header } from "../../components/header.tsx";
+import { CardIcon, CopyIcon, FlagIcon, LeaveIcon, SettingsIcon } from "../../components/icons.tsx";
+import { seatColor } from "../../components/seat.ts";
+import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
+import { Landing } from "../landing/landing.tsx";
+import { useGameActions } from "./actions.ts";
+import { announce } from "./announce.ts";
+import { AnswerControls, CardPrompt, PausedNotice } from "./answering.tsx";
+import { finePointer, focusCard, fromKeyboard, useKeyboardTracking } from "./focus.ts";
+import { LobbyControls } from "./lobby.tsx";
+import { moveChips, useTimerRing } from "./motion.ts";
+import { Seats } from "./seats.tsx";
+import { Rules, SettingsButton } from "./settings.tsx";
+import { useGameSync } from "./sync.ts";
+import { Winner } from "./winner.tsx";
+
+const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+
+const placeholders = Array.from({ length: 10 }, () => ({
+  text: "",
+  media: null,
+  answer: null,
+  note: null,
+  result: null,
+  by: null,
+}));
+
+function describe(error: unknown, t: Messages) {
+  if (isDefinedError(error, client.games) && error.code === "ACTION_REJECTED") {
+    return t.rejections[error.data.reason];
+  }
+  return t.unreachable;
+}
+
+export function GamePage({ code }: { code: string }) {
+  const locale = useLocale();
+  const [invite, setInvite] = useState(false);
+  if (invite) return <Landing invite={code} />;
+  const notSeated = () =>
+    client.games.session().then(
+      ({ body }) =>
+        body && body.code !== code
+          ? location.replace(`/${locale}/g/${body.code}`)
+          : setInvite(true),
+      () => setInvite(true),
+    );
+  return <GameApp code={code} onNotSeated={notSeated} />;
+}
+
+function useFleeting<T>(ms: number) {
+  const [value, setValue] = useState<{ value: T; at: number } | null>(null);
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => setValue(null), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return [value?.value ?? null, (next: T) => setValue({ value: next, at: Date.now() })] as const;
+}
+
+function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void }) {
+  const t = useMessages();
+  const [toast, show] = useFleeting<string>(1800);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const [news, setNews] = useState("");
+  const sync = useGameSync(code, {
+    onChange: (before, after, me) => {
+      moveChips(before, after);
+      const said = announce(before, after, me, t);
+      if (said) setNews(said);
+    },
+    onNotSeated,
+  });
+  const { game, me, offset, unreachable } = sync;
+  const actions = useGameActions(code, sync, (error) => show(describe(error, t)));
+
+  useEffect(() => {
+    document.title = `${code} · ${appName}`;
+  }, [code]);
+  useKeyboardTracking();
+  const timerRef = useTimerRing(game, offset);
+  const paused = game?.pausedLeft != null;
+
+  useEffect(() => {
+    if (paused) stopClip();
+  }, [paused]);
+
+  const opened = game?.opened ?? null;
+  const mine = game?.phase === "playing" && game.turn === me && game.pausedLeft === null;
+  const unanswered = game?.card?.tokens.flatMap((token, i) => (token.result ? [] : [i])) ?? [];
+  const current = unanswered.includes(cursor)
+    ? cursor
+    : (unanswered.find((i) => i > cursor) ?? unanswered[0] ?? 0);
+  const resolved = (game?.card?.tokens.length ?? 0) - unanswered.length;
+
+  useEffect(() => {
+    if (opened === null) return;
+    document
+      .querySelector(`[data-token="${opened}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (!mine) return;
+    const answers = ".choice:not(:disabled), .answer-form input:not(:disabled)";
+    if (fromKeyboard()) document.querySelector<HTMLElement>(answers)?.focus();
+    else if (finePointer()) {
+      document
+        .querySelector<HTMLElement>(".answer-form input:not(:disabled)")
+        ?.focus({ preventScroll: true });
+    }
+  }, [opened, mine]);
+
+  useEffect(() => {
+    if (!mine || opened !== null || !fromKeyboard()) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest(".actions")) return;
+    focusCard(current);
+  }, [mine, opened, resolved, current]);
+
+  useEffect(() => {
+    if (!confirmLeave) return;
+    const timer = setTimeout(() => setConfirmLeave(false), 2500);
+    return () => clearTimeout(timer);
+  }, [confirmLeave]);
+
+  if (!game) {
+    return (
+      <div className="shell" aria-busy="true">
+        {unreachable && <p className="hint">{t.unreachable}</p>}
+      </div>
+    );
+  }
+
+  const meP = game.players.find((p) => p.id === me);
+  const turnPlayer = game.players.find((p) => p.id === game.turn) ?? null;
+  const host = game.players.find((p) => p.host);
+  const lobby = game.phase === "lobby";
+  const playing = game.phase === "playing";
+  const finished = game.phase === "finished";
+  const myTurn = playing && game.turn === me && !paused;
+  const { card } = game;
+
+  const copyInvite = () => {
+    navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
+      () => show(t.inviteCopied),
+      () => show(`${t.inviteLink}: ${location.origin}/g/${code}`),
+    );
+  };
+
+  const onHandKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = unanswered.indexOf(current);
+    const moves: Record<string, number> = {
+      ArrowRight: at + 1,
+      ArrowLeft: at - 1,
+      Home: 0,
+      End: unanswered.length - 1,
+    };
+    const step = moves[event.key];
+    if (step === undefined || !unanswered.length) return;
+    event.preventDefault();
+    const index = unanswered[(step + unanswered.length) % unanswered.length] ?? current;
+    setCursor(index);
+    focusCard(index);
+  };
+
+  const status = !lobby && (
+    <div className="status">
+      <SettingsButton game={game} isHost={meP?.host ?? false} actions={actions} className="pill">
+        <SettingsIcon />
+      </SettingsButton>
+      <span className="pill tabular-nums" title={t.rounds}>
+        <CardIcon />
+        {game.roundNumber}/{game.rounds}
+      </span>
+      {game.targetScore > 0 && (
+        <span className="pill tabular-nums" title={t.targetScore}>
+          <FlagIcon />
+          {game.targetScore}
+        </span>
+      )}
+    </div>
+  );
+
+  const centre = lobby ? (
+    meP && <LobbyControls game={game} me={meP} actions={actions} />
+  ) : finished ? (
+    <Winner game={game} actions={actions} />
+  ) : paused ? (
+    <PausedNotice host={host} isHost={meP?.host ?? false} actions={actions} />
+  ) : (
+    card && (
+      <CardPrompt
+        card={card}
+        canPause={Boolean(meP?.host && playing && game.turnSeconds > 0)}
+        actions={actions}
+      />
+    )
+  );
+
+  return (
+    <div
+      className="shell game"
+      style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
+    >
+      <Header path={`/g/${code}`} start={status} className="game-header">
+        <Rules className="pill w-[34px] justify-center px-0" />
+        <button
+          type="button"
+          className="pill code-pill tracking-[0.14em]"
+          onClick={copyInvite}
+          aria-label={t.copyInvite}
+        >
+          {code}
+          <CopyIcon />
+        </button>
+        <button
+          type="button"
+          className={cls("pill leave", confirmLeave && "confirm")}
+          aria-label={t.leaveGame}
+          disabled={actions.leaving}
+          onClick={() => (confirmLeave ? actions.leave() : setConfirmLeave(true))}
+        >
+          <LeaveIcon />
+          <span className="label">{t.leave}</span>
+        </button>
+      </Header>
+
+      <main className="grid flex-1 content-start gap-4">
+        <Board
+          key={lobby ? "lobby" : game.roundNumber}
+          ref={timerRef}
+          className={cls(
+            lobby ? "lobby" : "dealt",
+            myTurn && "myturn",
+            playing && !myTurn && "idle",
+            paused && "paused",
+            game.phase === "roundOver" && "between",
+            finished && "finished",
+          )}
+          centre={centre}
+          seats={<Seats game={game} />}
+          onKeyDown={onHandKey}
+        >
+          {lobby &&
+            placeholders.map((token, index) => (
+              <Token key={index} token={token} index={index} disabled />
+            ))}
+          {!lobby &&
+            card?.tokens.map((token, index) => {
+              const isOpen = playing && game.opened === index;
+              const { media } = token;
+              const by = isOpen ? turnPlayer : game.players.find((p) => p.id === token.by);
+              return (
+                <Token
+                  key={index}
+                  token={token}
+                  index={index}
+                  by={by}
+                  open={isOpen}
+                  tabIndex={index === current ? 0 : -1}
+                  disabled={!myTurn || token.result !== null}
+                  onClick={() => {
+                    setCursor(index);
+                    stopClip();
+                    if (!isOpen && media?.kind === "AUDIO") playClip(media.url);
+                    actions.open(isOpen ? null : index);
+                  }}
+                />
+              );
+            })}
+        </Board>
+
+        <AnswerControls
+          game={game}
+          me={meP}
+          myTurn={myTurn}
+          actions={actions}
+          onCancel={setCursor}
+        />
+      </main>
+
+      {lobby && <Footer />}
+      {toast && <output className="toast">{toast}</output>}
+      <p className="sr-only" aria-live="polite">
+        {news}
+      </p>
+    </div>
+  );
+}

@@ -11,5 +11,63 @@
     "typescript/consistent-type-imports": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/server/**", "**/client/**"],
+                "message": "shared/ is imported by both sides, so it imports neither."
+              },
+              {
+                "group": ["drizzle-orm*", "pg", "react", "react-dom*", "bun"],
+                "message": "shared/ stays pure: no database, DOM or Bun."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          { "name": "Bun", "message": "shared/ stays pure." },
+          { "name": "process", "message": "shared/ stays pure." },
+          { "name": "document", "message": "shared/ stays pure." }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/client/**"], "message": "The server never imports client code." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/client/**"],
+      "excludeFiles": ["src/client/contract.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/server/**"],
+                "message": "The client never imports server code; only contract.ts may, at build time."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
