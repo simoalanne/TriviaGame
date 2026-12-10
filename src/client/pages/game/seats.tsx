@@ -1,7 +1,7 @@
+import { CheckIcon, CrownIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { standings, type GameView } from "../../../shared/game/view.ts";
-import { CheckIcon, CrownIcon } from "../../components/icons.tsx";
 import { initial, seatColor } from "../../components/seat.ts";
 import { useMessages } from "../../messages.ts";
 
@@ -36,12 +36,12 @@ export function Seats({ game }: { game: GameView }) {
                   className="absolute -top-1 -left-1 grid size-3.75 place-items-center rounded-full bg-token text-token-ink shadow-[0_0_0_2px_var(--color-table-deep)]"
                   title={t.host}
                 >
-                  <CrownIcon />
+                  <CrownIcon size={9} fill="currentColor" />
                 </span>
               )}
               {lobby && p.ready && (
                 <span className="absolute -right-1 -bottom-1 grid size-3.75 place-items-center rounded-full bg-right text-white shadow-[0_0_0_2px_var(--color-table-deep)]">
-                  <CheckIcon size={9} />
+                  <CheckIcon size={9} strokeWidth={4} />
                 </span>
               )}
             </span>

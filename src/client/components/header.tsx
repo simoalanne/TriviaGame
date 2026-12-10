@@ -1,8 +1,8 @@
+import { GlobeIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { locales } from "../../shared/locales.ts";
 import { messages, useLocale, useMessages } from "../messages.ts";
-import { GlobeIcon } from "./icons.tsx";
 
 import "./header.css";
 

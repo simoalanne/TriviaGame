@@ -1,6 +1,7 @@
+import { CheckIcon, SlidersHorizontalIcon } from "lucide-react";
+
 import type { Lobby } from "../../../shared/game/state.ts";
 import { standings, type Standing } from "../../../shared/game/view.ts";
-import { CheckIcon, SettingsIcon } from "../../components/icons.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 import { SettingsButton } from "./settings.tsx";
@@ -21,7 +22,7 @@ export function LobbyControls({
   return (
     <>
       <SettingsButton game={game} isHost={me.host} actions={actions} className="pill h-11 px-3.5">
-        <SettingsIcon />
+        <SlidersHorizontalIcon />
       </SettingsButton>
       <button
         type="button"
@@ -30,7 +31,7 @@ export function LobbyControls({
         onClick={() => actions.setReady(!me.ready)}
       >
         <span className="grid size-5 place-items-center rounded-full border-[1.5px] border-muted text-white [transition:0.15s] group-aria-pressed:border-right group-aria-pressed:bg-right [&_svg]:opacity-0 group-aria-pressed:[&_svg]:opacity-100">
-          <CheckIcon />
+          <CheckIcon size={12} strokeWidth={3} />
         </span>
         {t.ready}
       </button>

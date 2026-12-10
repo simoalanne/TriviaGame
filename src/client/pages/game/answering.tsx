@@ -1,8 +1,8 @@
+import { ArrowRightIcon, PauseIcon, PlayIcon } from "lucide-react";
 import type { FormEvent, KeyboardEvent } from "react";
 
 import type { Round } from "../../../shared/game/state.ts";
 import type { GameView, Standing, VisibleToken } from "../../../shared/game/view.ts";
-import { ArrowIcon, PauseIcon, PlayIcon } from "../../components/icons.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
@@ -28,7 +28,7 @@ export function CardPrompt({
           aria-label={t.pauseTimer}
           onClick={() => actions.pause(true)}
         >
-          <PauseIcon />
+          <PauseIcon size={14} />
         </button>
       )}
     </>
@@ -148,7 +148,7 @@ export function AnswerControls({
             aria-label={t.answer}
             disabled={!armed}
           >
-            <ArrowIcon />
+            <ArrowRightIcon size={16} strokeWidth={2.5} />
           </button>
         </form>
       )}

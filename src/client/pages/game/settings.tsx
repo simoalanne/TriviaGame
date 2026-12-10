@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { XIcon, CircleQuestionMarkIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import type { Deck, Settings as GameSettings } from "../../../shared/game/settings.ts";
 import type { DeckOptions } from "../../../shared/game/state.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
-import { CloseIcon, RulesIcon } from "../../components/icons.tsx";
 import { messages, useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
@@ -44,7 +44,7 @@ function Sheet({ label, note, trigger, className, readOnly = false, children }: 
               {note && <p className="text-sm text-muted">{note}</p>}
             </div>
             <button className="pill size-9 justify-center p-0" aria-label={t.close}>
-              <CloseIcon />
+              <XIcon />
             </button>
           </form>
           <fieldset disabled={readOnly} className="grid gap-6">
@@ -380,7 +380,7 @@ export function SettingsButton({
 export function Rules({ className }: { className: string }) {
   const t = useMessages();
   return (
-    <Sheet label={t.rules} trigger={<RulesIcon />} className={className}>
+    <Sheet label={t.rules} trigger={<CircleQuestionMarkIcon />} className={className}>
       <ul className="grid list-disc gap-2 pl-5 text-[15px] leading-snug marker:text-token">
         {t.ruleList.map((rule) => (
           <li key={rule}>{rule}</li>

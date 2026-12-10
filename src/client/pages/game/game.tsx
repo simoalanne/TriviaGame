@@ -1,4 +1,11 @@
 import { isDefinedError } from "@better-rest/core";
+import {
+  RectangleVerticalIcon,
+  CopyIcon,
+  FlagIcon,
+  LogOutIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import { standings } from "../../../shared/game/view.ts";
@@ -6,7 +13,6 @@ import { client } from "../../api.ts";
 import { Board, playClip, stopClip, Token } from "../../components/board.tsx";
 import { Footer } from "../../components/footer.tsx";
 import { Header } from "../../components/header.tsx";
-import { CardIcon, CopyIcon, FlagIcon, LeaveIcon, SettingsIcon } from "../../components/icons.tsx";
 import { seatColor } from "../../components/seat.ts";
 import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
 import { Landing } from "../landing/landing.tsx";
@@ -171,10 +177,10 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
   const status = game.phase !== "lobby" && (
     <div className="status">
       <SettingsButton game={game} isHost={meP?.host ?? false} actions={actions} className="pill">
-        <SettingsIcon />
+        <SlidersHorizontalIcon />
       </SettingsButton>
       <span className="pill tabular-nums" title={t.rounds}>
-        <CardIcon />
+        <RectangleVerticalIcon />
         {game.roundNumber}/{game.queue.length}
       </span>
       {game.settings.targetScore > 0 && (
@@ -227,7 +233,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
           disabled={actions.leaving}
           onClick={() => (confirmLeave ? actions.leave() : setConfirmLeave(true))}
         >
-          <LeaveIcon />
+          <LogOutIcon />
           <span className="max-w-0 overflow-hidden [transition:max-width_0.25s] group-data-confirm:max-w-20">
             {t.leave}
           </span>

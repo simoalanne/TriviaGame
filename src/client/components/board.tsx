@@ -1,3 +1,4 @@
+import { CheckIcon, XIcon, InfoIcon, Volume2Icon } from "lucide-react";
 import {
   Children,
   type CSSProperties,
@@ -9,7 +10,6 @@ import {
 import type { Player } from "../../shared/game/state.ts";
 import type { VisibleToken } from "../../shared/game/view.ts";
 import { useMessages } from "../messages.ts";
-import { CheckIcon, CloseIcon, InfoIcon, SoundIcon } from "./icons.tsx";
 import { initial, seatColor } from "./seat.ts";
 
 import "./board.css";
@@ -112,7 +112,7 @@ export function Token({
               <img className="photo" src={media.url} alt="" draggable={false} />
             </>
           ) : media ? (
-            <SoundIcon />
+            <Volume2Icon />
           ) : (
             token.text
           )}
@@ -129,7 +129,7 @@ export function Token({
             {media?.kind === "IMAGE" ? (
               <img className="photo" src={media.url} alt="" draggable={false} />
             ) : (
-              media && <SoundIcon />
+              media && <Volume2Icon />
             )}
             {token.text && <small>{token.text}</small>}
             <b>{token.answer}</b>
@@ -138,7 +138,7 @@ export function Token({
           {by && (
             <span className="band" data-band>
               {initial(by.name)}
-              {result === "right" ? <CheckIcon size={14} /> : result === "wrong" && <CloseIcon />}
+              {result === "right" ? <CheckIcon /> : result === "wrong" && <XIcon />}
             </span>
           )}
         </button>
@@ -150,7 +150,7 @@ export function Token({
           aria-label={t.source}
           onClick={() => window.open(source, "_blank", "noopener,noreferrer")}
         >
-          <InfoIcon />
+          <InfoIcon size={14} />
         </button>
       )}
     </div>
