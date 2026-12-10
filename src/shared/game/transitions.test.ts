@@ -150,7 +150,7 @@ describe("turns", () => {
   test("opening a token needs a free one", () => {
     const game = reply(playing(["ann", "ben"], 6), "ann", "A0", "A0", 1);
     rejects(() => open(game, "ben", at(game, "A0")), "TOKEN_TAKEN");
-    expect((open(game, "ben", 1) as Playing).opened).toBe(1);
+    expect((open(game, "ben", at(game, "A1")) as Playing).opened).toBe(at(game, "A1"));
   });
 
   test("the round ends when every token is answered, adding points to totals", () => {
