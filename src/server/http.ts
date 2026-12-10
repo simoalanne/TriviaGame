@@ -64,6 +64,6 @@ export function serve(
       "/mcp": { POST: (request) => mcp.fetch(request) },
       "/api/openapi.json": Response.json(openApiDocument),
     },
-    development: development && { hmr: true, console: true },
+    development: development && { hmr: false, console: true },
   });
 }

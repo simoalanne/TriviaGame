@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 
 import { gameCode } from "../shared/game/state.ts";
 import { isLocale, localeCookieHeader } from "../shared/locales.ts";
@@ -27,13 +27,9 @@ if (!isLocale(locale)) {
   document.cookie = localeCookieHeader(locale);
   if (code && code !== rawCode) history.replaceState(null, "", `/${locale}/g/${code}`);
 
-  type HotData = { root?: Root; queryClient?: QueryClient };
-  const hot = import.meta.hot.data as HotData;
-  hot.queryClient ??= new QueryClient();
-  hot.root ??= createRoot(document.getElementById("app") as HTMLElement);
-  hot.root.render(
+  createRoot(document.getElementById("app") as HTMLElement).render(
     <LocaleContext value={locale}>
-      <QueryClientProvider client={hot.queryClient}>
+      <QueryClientProvider client={new QueryClient()}>
         {code ? <Game code={code} /> : <Home />}
       </QueryClientProvider>
     </LocaleContext>,

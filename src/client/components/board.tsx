@@ -13,7 +13,7 @@ import { useMessages } from "../messages.ts";
 import { playClip } from "./audio-clip.ts";
 import { initial, seatColor } from "./pawn.tsx";
 
-import "./board.css";
+import styles from "./board.module.css";
 
 type Seated = Pick<Player, "name" | "seat">;
 
@@ -61,15 +61,15 @@ export function Token({
   const result = token.outcome?.result ?? null;
   return (
     <div
-      className="token"
+      className={styles.token}
       style={style}
       data-result={result ?? undefined}
       data-open={open || undefined}
     >
-      <div className="inner">
+      <div className={styles.inner}>
         <button
           type="button"
-          className="face front"
+          className={`${styles.face} ${styles.front}`}
           style={fronted}
           ref={ref}
           inert={Boolean(result)}
@@ -80,8 +80,8 @@ export function Token({
         >
           {media?.kind === "IMAGE" ? (
             <>
-              <img className="backdrop" src={media.url} alt="" draggable={false} />
-              <img className="photo" src={media.url} alt="" draggable={false} />
+              <img className={styles.backdrop} src={media.url} alt="" draggable={false} />
+              <img className={styles.photo} src={media.url} alt="" draggable={false} />
             </>
           ) : media ? (
             <Volume2Icon />
@@ -91,14 +91,14 @@ export function Token({
         </button>
         <button
           type="button"
-          className="face back"
+          className={`${styles.face} ${styles.back}`}
           inert={!result}
           disabled={media?.kind !== "AUDIO"}
           onClick={() => media && playClip(media.url)}
         >
-          <span className="reveal" style={backed}>
+          <span className={styles.reveal} style={backed}>
             {media?.kind === "IMAGE" ? (
-              <img className="photo" src={media.url} alt="" draggable={false} />
+              <img className={styles.photo} src={media.url} alt="" draggable={false} />
             ) : (
               media && <Volume2Icon />
             )}
@@ -107,7 +107,7 @@ export function Token({
             {token.note && <small>{token.note}</small>}
           </span>
           {by && (
-            <span className="band">
+            <span className={styles.band}>
               {initial(by.name)}
               {result === "right" ? <CheckIcon /> : result === "wrong" && <XIcon />}
             </span>
@@ -155,17 +155,17 @@ export function Board({
   const t = useMessages();
   return (
     <div
-      className="board"
+      className={styles.board}
       data-size={size}
       data-phase={phase}
       data-turn={turn}
       data-paused={paused || undefined}
     >
-      <div className="prompt-card" ref={promptRef}>
+      <div className={styles.promptCard} ref={promptRef}>
         {centre}
       </div>
       <div
-        className="hand"
+        className={styles.hand}
         ref={handRef}
         role="toolbar"
         aria-label={t.cards}

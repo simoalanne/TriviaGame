@@ -5,7 +5,7 @@ import { seatColor } from "../../components/pawn.tsx";
 import type { Anchors } from "./anchors.ts";
 import { Stake } from "./stake.tsx";
 
-import "./chip-flights.css";
+import styles from "./chip-flights.module.css";
 
 type Point = { x: number; y: number };
 
@@ -71,7 +71,7 @@ export function ChipFlights({
   return flights.map(({ id, seat, from, to, lost, delay }) => (
     <Stake
       key={id}
-      className="flying"
+      className={styles.flying}
       style={
         {
           "--seat": seatColor(seat),

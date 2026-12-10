@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import "./countdown.css";
+import "./countdown.module.css";
 
 type CountdownProps = {
   className: string;

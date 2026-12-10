@@ -6,7 +6,7 @@ import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 import { finePointer, fromKeyboard } from "./input-mode.ts";
 
-import "./answering.css";
+import styles from "./answering.module.css";
 
 export function AnswerControls({
   game,
@@ -109,7 +109,7 @@ export function AnswerControls({
       {live && me && (
         <button
           type="button"
-          className="bank col-start-3 justify-self-end max-[560px]:col-start-1"
+          className={`${styles.bank} col-start-3 justify-self-end max-[560px]:col-start-1`}
           disabled={!myTurn || actions.banking}
           onClick={actions.bank}
         >

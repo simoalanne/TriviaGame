@@ -8,7 +8,7 @@ docker compose up -d   # Postgres on port 5434
 bun install
 bun db:push            # applies src/server/db.ts to DATABASE_URL and creates the card_reader role
 bun db:seed            # replaces the seed cards with scripts/seed.json
-bun dev                # Bun, with hot reloading
+bun dev                # restarts on server changes; reload the page for client ones
 ```
 
 `bun dev` serves `src/client/index.html` as a Bun HTML import. Vercel doesn't support HTML imports, so production serves a prebuilt copy instead: `bun run build` writes it to `dist/client`, and `bun start` serves it.

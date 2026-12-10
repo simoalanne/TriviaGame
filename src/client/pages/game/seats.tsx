@@ -7,7 +7,7 @@ import { useMessages } from "../../messages.ts";
 import { Countdown } from "./countdown.tsx";
 import { Stake } from "./stake.tsx";
 
-import "./seats.css";
+import styles from "./seats.module.css";
 
 export function Seats({
   game,
@@ -24,7 +24,7 @@ export function Seats({
   const clock = game.phase === "playing" ? game.clock : null;
   const ring = clock ? (
     <Countdown
-      className="ring"
+      className={styles.ring}
       total={game.settings.turnSeconds * 1000}
       endsAt={"endsAt" in clock ? clock.endsAt : null}
       pausedLeft={"pausedLeft" in clock ? clock.pausedLeft : null}
@@ -32,23 +32,23 @@ export function Seats({
       hurry
     />
   ) : (
-    <span className="ring" />
+    <span className={styles.ring} />
   );
   return (
     <div className="flex flex-wrap justify-center gap-x-6.5 gap-y-3.5 px-4 max-[720px]:gap-3">
       {standings(game).map((p) => (
         <div
           key={p.id}
-          className="seat group grid justify-items-center gap-2.5"
+          className={`${styles.seat} group grid justify-items-center gap-2.5`}
           data-active={p.id === turn || undefined}
           data-out={(turn !== null && p.out) || undefined}
           style={{ "--seat": seatColor(p.seat) } as CSSProperties}
         >
           {!lobby && (
-            <span className="pot" ref={potRef(p.id)}>
+            <span className={styles.pot} ref={potRef(p.id)}>
               {p.id === turn && ring}
               {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
-                <Stake key={i} className="stacked" style={{ "--n": i } as CSSProperties} />
+                <Stake key={i} className={styles.stacked} style={{ "--n": i } as CSSProperties} />
               ))}
             </span>
           )}
@@ -70,7 +70,9 @@ export function Seats({
             </Pawn>
             <span className="max-[720px]:hidden">{p.name}</span>
             {!lobby && (
-              <span className="total flex items-center gap-1 font-extrabold text-token tabular-nums">
+              <span
+                className={`${styles.total} flex items-center gap-1 font-extrabold text-token tabular-nums`}
+              >
                 {p.total}
               </span>
             )}

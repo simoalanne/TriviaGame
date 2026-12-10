@@ -17,7 +17,7 @@
     0 24px 60px rgb(0 0 0 / 45%);
 }
 
-.prompt-card {
+.promptCard {
   position: relative;
   display: grid;
   width: min(100% - 32px, 460px);
@@ -36,7 +36,7 @@
     0 10px 24px rgb(0 0 0 / 35%);
 }
 
-.prompt-card .pill {
+.promptCard :global(.pill) {
   border-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
 }
 
@@ -263,7 +263,7 @@
   width: 100%;
   border-width: 8px;
 
-  .prompt-card {
+  .promptCard {
     width: min(100% - 32px, 320px);
     min-height: 0;
     padding: 10px 18px;

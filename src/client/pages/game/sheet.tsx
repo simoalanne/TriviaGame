@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from "react";
 
 import { useMessages } from "../../messages.ts";
 
-import "./sheet.css";
+import styles from "./sheet.module.css";
 
 type SheetProps = {
   label: string;
@@ -27,7 +27,7 @@ export function Sheet({ label, note, trigger, className, readOnly = false, child
       >
         {trigger}
       </button>
-      <dialog ref={ref} className="sheet" aria-label={label} closedby="any">
+      <dialog ref={ref} className={styles.sheet} aria-label={label} closedby="any">
         <div className="grid gap-6 p-5">
           <form method="dialog" className="flex items-start justify-between gap-4">
             <div className="grid gap-1">

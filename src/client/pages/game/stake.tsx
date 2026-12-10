@@ -1,6 +1,6 @@
 import type { CSSProperties, AnimationEventHandler } from "react";
 
-import "./stake.css";
+import styles from "./stake.module.css";
 
 export function Stake({
   className,
@@ -11,5 +11,7 @@ export function Stake({
   style: CSSProperties;
   onAnimationEnd?: AnimationEventHandler;
 }) {
-  return <i className={`stake ${className}`} style={style} onAnimationEnd={onAnimationEnd} />;
+  return (
+    <i className={`${styles.stake} ${className}`} style={style} onAnimationEnd={onAnimationEnd} />
+  );
 }
