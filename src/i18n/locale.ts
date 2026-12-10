@@ -1,8 +1,9 @@
+import type { Rejection } from "../game/rules.ts";
 import json from "./messages.json" with { type: "json" };
 
 export type Locale = keyof typeof json;
 
-export type Messages = typeof json.en;
+export type Messages = typeof json.en & { rejections: Record<Rejection, string> };
 
 export const messages: Record<Locale, Messages> = json;
 

@@ -41,7 +41,7 @@ const cls = (...names: (string | false | null | undefined)[]) => names.filter(Bo
 
 function describe(error: unknown, t: Messages) {
   if (isDefinedError(error, client.games) && error.code === "ACTION_REJECTED") {
-    return t.rejections[error.data.reason as keyof Messages["rejections"]] ?? t.moveNotAllowed;
+    return t.rejections[error.data.reason];
   }
   return t.unreachable;
 }

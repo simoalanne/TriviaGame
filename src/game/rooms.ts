@@ -11,6 +11,7 @@ import {
   anyCard,
   createGame,
   Rejected,
+  rejections,
   toRound,
   type Deal,
   type DeckOptions,
@@ -21,7 +22,7 @@ export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
 export const NotInGame = routeError("NOT_IN_GAME", { status: 403 });
 export const ActionRejected = routeError("ACTION_REJECTED", {
   status: 409,
-  data: z.object({ reason: z.string() }),
+  data: z.object({ reason: z.enum(rejections) }),
 });
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];

@@ -19,19 +19,22 @@
     "joinErrors": {
       "NAME": "Add your name first.",
       "CODE": "Game codes are 6 letters and digits, like K7QX2M.",
-      "NAME_TAKEN": "Someone in that game already has that name.",
-      "GAME_FULL": "That game already has 4 players.",
-      "GAME_FINISHED": "That game has finished.",
       "GAME_NOT_FOUND": "There's no game with that code."
     },
     "somethingWrong": "Something went wrong. Try again.",
     "rejections": {
+      "GAME_FULL": "That game already has 4 players.",
+      "NAME_TAKEN": "Someone in that game already has that name.",
+      "GAME_FINISHED": "That game has finished.",
+      "NOT_IN_GAME": "You're not in this game.",
+      "HOST_ONLY": "Only the host can do that.",
+      "NOT_IN_LOBBY": "The game has already started.",
       "NOT_READY": "Everyone needs to be ready first.",
       "NO_CARDS": "There are no cards to play.",
+      "NOT_YOUR_TURN": "It's not your turn.",
       "TOKEN_TAKEN": "That one is already answered.",
       "PAUSED": "The game is paused."
     },
-    "moveNotAllowed": "That move isn't allowed right now.",
     "unreachable": "Couldn't reach the game. Try again.",
     "inviteCopied": "Invite link copied",
     "inviteLink": "Invite link",
@@ -147,19 +150,22 @@
     "joinErrors": {
       "NAME": "Lisää ensin nimesi.",
       "CODE": "Pelikoodissa on 6 kirjainta tai numeroa, esim. K7QX2M.",
-      "NAME_TAKEN": "Pelissä on jo samanniminen pelaaja.",
-      "GAME_FULL": "Pelissä on jo 4 pelaajaa.",
-      "GAME_FINISHED": "Peli on jo päättynyt.",
       "GAME_NOT_FOUND": "Tällä koodilla ei löydy peliä."
     },
     "somethingWrong": "Jokin meni vikaan. Yritä uudelleen.",
     "rejections": {
+      "GAME_FULL": "Pelissä on jo 4 pelaajaa.",
+      "NAME_TAKEN": "Pelissä on jo samanniminen pelaaja.",
+      "GAME_FINISHED": "Peli on jo päättynyt.",
+      "NOT_IN_GAME": "Et ole tässä pelissä.",
+      "HOST_ONLY": "Vain isäntä voi tehdä sen.",
+      "NOT_IN_LOBBY": "Peli on jo alkanut.",
       "NOT_READY": "Kaikkien täytyy ensin olla valmiina.",
       "NO_CARDS": "Pelattavia kortteja ei ole.",
+      "NOT_YOUR_TURN": "Nyt ei ole sinun vuorosi.",
       "TOKEN_TAKEN": "Siihen on jo vastattu.",
       "PAUSED": "Peli on tauolla."
     },
-    "moveNotAllowed": "Siirto ei ole nyt sallittu.",
     "unreachable": "Peliin ei saatu yhteyttä. Yritä uudelleen.",
     "inviteCopied": "Kutsulinkki kopioitu",
     "inviteLink": "Kutsulinkki",

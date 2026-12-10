@@ -77,17 +77,21 @@ export type Game = {
   matching: number;
 };
 
-export type Rejection =
-  | "GAME_FULL"
-  | "NAME_TAKEN"
-  | "GAME_FINISHED"
-  | "HOST_ONLY"
-  | "NOT_IN_LOBBY"
-  | "NOT_READY"
-  | "NO_CARDS"
-  | "NOT_YOUR_TURN"
-  | "TOKEN_TAKEN"
-  | "PAUSED";
+export const rejections = [
+  "GAME_FULL",
+  "NAME_TAKEN",
+  "GAME_FINISHED",
+  "NOT_IN_GAME",
+  "HOST_ONLY",
+  "NOT_IN_LOBBY",
+  "NOT_READY",
+  "NO_CARDS",
+  "NOT_YOUR_TURN",
+  "TOKEN_TAKEN",
+  "PAUSED",
+] as const;
+
+export type Rejection = (typeof rejections)[number];
 
 export class Rejected extends Error {
   constructor(readonly reason: Rejection) {
@@ -132,7 +136,7 @@ export function toRound(id: number, card: CardContent, openPlay: Settings["openP
 
 const player = (game: Game, id: string) => {
   const found = game.players.find((p) => p.id === id);
-  if (!found) throw new Rejected("NOT_YOUR_TURN");
+  if (!found) throw new Rejected("NOT_IN_GAME");
   return found;
 };
 

@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { DemoBoard } from "../board/board.tsx";
+import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
 import { appName, Footer, Header } from "./layout.tsx";
@@ -14,12 +15,11 @@ const field = (form: FormData, key: string) => {
   return typeof value === "string" ? value.trim() : "";
 };
 
-const failure = (error: unknown) =>
-  isDefinedError(error, client.games.join)
-    ? error.code === "ACTION_REJECTED"
-      ? error.data.reason
-      : error.code
-    : "";
+function failure(error: unknown, t: Messages) {
+  if (!isDefinedError(error, client.games.join)) return t.somethingWrong;
+  if (error.code === "ACTION_REJECTED") return t.rejections[error.data.reason];
+  return error.code === "GAME_NOT_FOUND" ? t.joinErrors.GAME_NOT_FOUND : t.somethingWrong;
+}
 
 export function Home() {
   const locale = useLocale();
@@ -31,24 +31,23 @@ export function Home() {
     );
   }, [locale]);
   if (!checked) return <div className="shell" aria-busy="true" />;
-  return <Landing error={new URLSearchParams(location.search).get("error") ?? undefined} />;
+  return (
+    <Landing notFound={new URLSearchParams(location.search).get("error") === "GAME_NOT_FOUND"} />
+  );
 }
 
-export function Landing({ error: initialError, invite }: { error?: string; invite?: string }) {
+export function Landing({ notFound, invite }: { notFound?: boolean; invite?: string }) {
   const t = useMessages();
   const locale = useLocale();
-  const [error, setError] = useState(initialError);
+  const [message, setMessage] = useState(notFound ? t.joinErrors.GAME_NOT_FOUND : null);
   const enter = {
     onSuccess: ({ body }: { body: { code: string } | null }) =>
       body && location.assign(`/${locale}/g/${body.code}`),
-    onError: (cause: unknown) => setError(failure(cause)),
+    onError: (cause: unknown) => setMessage(failure(cause, t)),
   };
   const create = useMutation(queries.games.create.mutationOptions(enter));
   const join = useMutation(queries.games.join.mutationOptions(enter));
   const pending = create.isPending || join.isPending;
-  const message = error
-    ? (t.joinErrors[error as keyof typeof t.joinErrors] ?? t.somethingWrong)
-    : null;
 
   useEffect(() => {
     if (invite) document.title = `${t.join} ${invite} · ${appName}`;
@@ -58,10 +57,10 @@ export function Landing({ error: initialError, invite }: { error?: string; invit
     event.preventDefault();
     const form = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     const name = field(form, "name");
-    if (!name) return setError("NAME");
+    if (!name) return setMessage(t.joinErrors.NAME);
     if (form.get("intent") === "host") return create.mutate({ body: { name } });
     const code = invite ?? field(form, "code").toUpperCase();
-    if (!codePattern.test(code)) return setError("CODE");
+    if (!codePattern.test(code)) return setMessage(t.joinErrors.CODE);
     join.mutate({ params: { code }, body: { name } });
   };
 
