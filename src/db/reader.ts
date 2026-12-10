@@ -7,22 +7,16 @@ export const READER_SCHEMA = `Tables: cards(id, collection_id, source 'seed'|'ap
 
 export const READER_ROLE = "card_reader";
 
-export function readerPassword() {
-  const password = process.env.CARDS_READER_PASSWORD;
-  if (!password) throw new Error(`Set CARDS_READER_PASSWORD to the password of ${READER_ROLE}`);
-  return password;
-}
-
-function readerUrl() {
+export function readerUrl() {
   const url = new URL(process.env.DATABASE_URL);
+  if (!url.password) throw new Error(`DATABASE_URL needs a password for ${READER_ROLE} to reuse`);
   url.username = READER_ROLE;
-  url.password = readerPassword();
-  return url.href;
+  return url;
 }
 
 let pool: Pool | null = null;
 
-const reader = () => (pool ??= new Pool({ connectionString: readerUrl(), max: 2 }));
+const reader = () => (pool ??= new Pool({ connectionString: readerUrl().href, max: 2 }));
 
 const cap = (value: unknown) =>
   typeof value === "string" && value.length > MAX_CELL ? `${value.slice(0, MAX_CELL)}…` : value;

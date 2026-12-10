@@ -3,7 +3,7 @@
 A turn-based trivia game for 1 to 4 players around one board. Host a game, share the code, and take turns revealing the answers around each question card. A right answer scores a point, a wrong one wipes your points for the round, and banking keeps them but sits you out until the next card.
 
 ```sh
-cp .env.example .env   # DATABASE_URL, OWNER_TOKEN to edit cards, CARDS_READER_PASSWORD for agent queries
+cp .env.example .env   # DATABASE_URL, and OWNER_TOKEN to edit cards
 docker compose up -d   # Postgres on port 5434
 bun install
 bun db:push            # applies src/db/schema.ts to DATABASE_URL and creates the card_reader role
@@ -23,4 +23,4 @@ claude mcp add --transport http trivia http://localhost:3000/mcp --header "Autho
 
 The site is in English and Finnish (`/en`, `/fi`; `/` picks one from the browser). The seed cards are in English; each card records its language, and hosts can filter decks by it.
 
-The API is described at `/api/openapi.json`. Playing and getting a card are public; writing cards and querying them with SQL need the owner token. Queries log in to the same database as the `card_reader` role, with `CARDS_READER_PASSWORD`, and can only read `cards` and `collections`.
+The API is described at `/api/openapi.json`. Playing and getting a card are public; writing cards and querying them with SQL need the owner token. Queries log in to the same database as the `card_reader` role, with the password from `DATABASE_URL`, and can only read `cards` and `collections`.
