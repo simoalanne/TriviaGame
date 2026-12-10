@@ -5,33 +5,47 @@ import {
   act,
   ActionRejected,
   countCards,
+  create,
   dealFrom,
   GameNotFound,
   load,
   NotInGame,
+  options,
   pickCards,
   requirePlayer,
   subscribe,
 } from "../game/rooms.ts";
 import * as rules from "../game/rules.ts";
-import { deck, gameCode, settings } from "../schemas.ts";
+import { deck, gameCode, playerName, settings } from "../schemas.ts";
 import { base } from "./base.ts";
 
 const PLAYER_COOKIE = "player";
 const cookieOptions = { path: "/", httpOnly: true, sameSite: "lax", secure: true } as const;
 
-export function readPlayer(cookie: string | undefined) {
+function readPlayer(cookie: string | undefined) {
   const [code, id] = (new Bun.CookieMap(cookie ?? "").get(PLAYER_COOKIE) ?? "").split(".");
   return code && id ? { code, id } : null;
 }
 
-export const playerCookie = (code: string, id: string) =>
+const playerCookie = (code: string, id: string) =>
   new Bun.Cookie(PLAYER_COOKIE, `${code}.${id}`, { ...cookieOptions, maxAge: 86_400 }).serialize();
 
-export const clearedPlayerCookie = new Bun.Cookie(PLAYER_COOKIE, "", {
+const clearedPlayerCookie = new Bun.Cookie(PLAYER_COOKIE, "", {
   ...cookieOptions,
   maxAge: 0,
 }).serialize();
+
+async function seated(cookie: string | undefined) {
+  const player = readPlayer(cookie);
+  const row = player && (await load(player.code));
+  return row && player && row.state.players.some((p) => p.id === player.id)
+    ? { code: row.code }
+    : null;
+}
+
+const visitor = base
+  .meta({ access: "public" })
+  .headers(z.object({ cookie: z.string().optional() }));
 
 const game = base
   .meta({ access: "public" })
@@ -41,9 +55,11 @@ const game = base
   .error(GameNotFound)
   .error(NotInGame)
   .error(ActionRejected)
-  .use(({ params, headers, next }) => {
+  .use(async ({ params, headers, next }) => {
     const player = readPlayer(headers.cookie);
-    if (player?.code !== params.code) throw new NotInGame();
+    if (player?.code !== params.code) {
+      throw (await load(params.code)) ? new NotInGame() : new GameNotFound();
+    }
     return next({ context: { player: player.id } });
   });
 
@@ -80,7 +96,7 @@ async function* stream(code: string, me: string, signal: AbortSignal) {
       const changed = new Promise<void>((resolve) => (wake = resolve));
       const row = await load(code);
       if (!row || !row.state.players.some((p) => p.id === me)) {
-        yield sseEvent({ game: null, now: Date.now(), version: Number.MAX_SAFE_INTEGER });
+        yield sseEvent({ game: null, me, now: Date.now(), version: Number.MAX_SAFE_INTEGER });
         return;
       }
       const { deadline, pausedLeft } = row.state;
@@ -91,7 +107,7 @@ async function* stream(code: string, me: string, signal: AbortSignal) {
       if (row.version !== version) {
         version = row.version;
         yield sseEvent(
-          { game: rules.view(row.state), now: Date.now(), version },
+          { game: rules.view(row.state), me, now: Date.now(), version },
           { id: String(version) },
         );
       }
@@ -105,6 +121,46 @@ async function* stream(code: string, me: string, signal: AbortSignal) {
 }
 
 export const gameRoutes = {
+  session: visitor
+    .get("/session")
+    .openAPI({ summary: "The game this browser is seated in, or null" })
+    .handler(async ({ headers, respond }) => {
+      const seat = await seated(headers.cookie);
+      const stale = !seat && readPlayer(headers.cookie);
+      return respond(seat, stale ? { cookies: [clearedPlayerCookie] } : {});
+    }),
+  create: visitor
+    .post("/games")
+    .body(z.object({ name: playerName }))
+    .openAPI({ summary: "Host a new game, or get the one this browser is already seated in" })
+    .handler(async ({ headers, body, respond }) => {
+      const seat = await seated(headers.cookie);
+      if (seat) return respond(seat);
+      const { code, playerId } = await create(body.name);
+      return respond({ code }, { cookies: [playerCookie(code, playerId)] });
+    }),
+  join: visitor
+    .post("/games/:code/join")
+    .params(z.object({ code: gameCode }))
+    .body(z.object({ name: playerName }))
+    .error(GameNotFound)
+    .error(ActionRejected)
+    .openAPI({ summary: "Take a seat in a game, unless this browser is seated in one already" })
+    .handler(async ({ headers, params, body, respond }) => {
+      const seat = await seated(headers.cookie);
+      if (seat) return respond(seat);
+      const { value: id } = await act(params.code, (g) => rules.join(g, body.name));
+      return respond({ code: params.code }, { cookies: [playerCookie(params.code, id)] });
+    }),
+  options: base
+    .meta({ access: "public" })
+    .get("/deck-options")
+    .openAPI({ summary: "What the cards can be filtered by, and the collections" })
+    .handler(() => options()),
+  leave: game.post("/leave").handler(async ({ params, context, respond }) => {
+    await act(params.code, (g, now) => rules.leave(g, context.player, now)).catch(() => {});
+    return respond(null, { cookies: [clearedPlayerCookie] });
+  }),
   events: game
     .get("/events")
     .openAPI({

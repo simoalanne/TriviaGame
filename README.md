@@ -8,10 +8,10 @@ docker compose up -d   # Postgres on port 5434
 bun install
 bun db:push            # applies src/db/schema.ts to DATABASE_URL
 bun db:seed            # replaces the seed cards with scripts/seed.json
-bun dev                # Bun, restarts on change
+bun dev                # Bun, with hot reloading
 ```
 
-`bun start` runs the production server. It bundles the browser code and CSS on startup; `bun run build` writes them to `public/` and the server to `dist/`, as Vercel deploys it.
+`bun start` runs the production server. It bundles the browser app from `src/page/index.html` in memory on startup, because Vercel doesn't serve Bun's HTML imports.
 
 `DATABASE_URL` must be a direct connection, not a pooled one: game updates reach every server instance through Postgres `LISTEN/NOTIFY`.
 

@@ -3,7 +3,7 @@
 A turn-based trivia game for 1 to 4 players around one board. One developer, no users depending on it yet. Local data is disposable, breaking changes are fine. Prefer the simplest thing that works.
 
 - `bun check` passing means done. Commit straight to `main`; no branches or pull requests.
-- Pages render on the server. Only the game page hydrates (`src/page/client.tsx`); keep everything else free of client JavaScript.
+- The UI is a client-rendered React app from one Bun HTML entry (`src/page/index.html`). The server serves the API, the game stream and static files. Moving between screens is a full page load.
 - Game rules are pure functions in `src/game/rules.ts`, tested in `rules.test.ts`. `src/game/rooms.ts` stores each game as a locked Postgres row and pushes changes with `LISTEN/NOTIFY`, so any server instance can serve any player.
 - better-rest is my own library: when it doesn't fit, change it upstream. Read `node_modules/@better-rest/server/README.md`.
 - Card writes and `/mcp` need the owner token; everything else is public. A route's `.openAPI({ summary })` is also its MCP tool description.

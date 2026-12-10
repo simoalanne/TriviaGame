@@ -5,7 +5,8 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url("/fonts/bricolage.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+    format("woff2-variations");
 }
 
 @font-face {
@@ -13,7 +14,8 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400 700;
-  src: url("/fonts/instrument.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2")
+    format("woff2-variations");
 }
 
 @theme static {

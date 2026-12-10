@@ -1,4 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/page/client.tsx", "src/styles.css"]
+  "entry": ["src/page/client.tsx", "src/page/frontend.ts", "src/styles.css"]
 }

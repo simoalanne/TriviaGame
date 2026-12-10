@@ -1,17 +1,32 @@
-import { hydrateRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createRoot, type Root } from "react-dom/client";
 
-import { isLocale } from "../i18n/locale.ts";
+import { isLocale, localeCookieHeader } from "../i18n/locale.ts";
 import { LocaleContext } from "../i18n/use-messages.ts";
-import { GameRoot, type GameProps } from "./game.tsx";
+import { GamePage } from "./game.tsx";
+import { codePattern, Home } from "./landing.tsx";
 
-const app = document.getElementById("app");
-const props = document.getElementById("props")?.textContent;
-const { lang } = document.documentElement;
-if (app && props) {
-  hydrateRoot(
-    app,
-    <LocaleContext value={isLocale(lang) ? lang : "en"}>
-      <GameRoot {...(JSON.parse(props) as GameProps)} />
+const [, locale, segment, rawCode] = location.pathname.split("/");
+const code = segment === "g" && rawCode ? rawCode.toUpperCase() : null;
+
+if (!isLocale(locale)) {
+  location.replace("/");
+} else if (code && !codePattern.test(code)) {
+  location.replace(`/${locale}?error=GAME_NOT_FOUND`);
+} else {
+  document.documentElement.lang = locale;
+  document.cookie = localeCookieHeader(locale);
+  if (code && code !== rawCode) history.replaceState(null, "", `/${locale}/g/${code}`);
+
+  type HotData = { root?: Root; queryClient?: QueryClient };
+  const hot = import.meta.hot.data as HotData;
+  hot.queryClient ??= new QueryClient();
+  hot.root ??= createRoot(document.getElementById("app") as HTMLElement);
+  hot.root.render(
+    <LocaleContext value={locale}>
+      <QueryClientProvider client={hot.queryClient}>
+        {code ? <GamePage code={code} /> : <Home />}
+      </QueryClientProvider>
     </LocaleContext>,
   );
 }

@@ -1,23 +1,70 @@
+import { isDefinedError } from "@better-rest/core";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useState, type FormEvent } from "react";
+
 import { DemoBoard } from "../board/board.tsx";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
-import { appName, Footer, Header } from "./document.tsx";
+import { client, queries } from "./api.ts";
+import { appName, Footer, Header } from "./layout.tsx";
 
-export function Landing({
-  error,
-  name = "",
-  code = "",
-  invite,
-}: {
-  error?: string;
-  name?: string;
-  code?: string;
-  invite?: string;
-}) {
+export const codePattern = /^[A-Z0-9]{6}$/;
+
+const field = (form: FormData, key: string) => {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+};
+
+const failure = (error: unknown) =>
+  isDefinedError(error, client.games.join)
+    ? error.code === "ACTION_REJECTED"
+      ? error.data.reason
+      : error.code
+    : "";
+
+export function Home() {
+  const locale = useLocale();
+  const [checked, setChecked] = useState(false);
+  useEffect(() => {
+    client.games.session().then(
+      ({ body }) => (body ? location.replace(`/${locale}/g/${body.code}`) : setChecked(true)),
+      () => setChecked(true),
+    );
+  }, [locale]);
+  if (!checked) return <div className="shell" aria-busy="true" />;
+  return <Landing error={new URLSearchParams(location.search).get("error") ?? undefined} />;
+}
+
+export function Landing({ error: initialError, invite }: { error?: string; invite?: string }) {
   const t = useMessages();
   const locale = useLocale();
+  const [error, setError] = useState(initialError);
+  const enter = {
+    onSuccess: ({ body }: { body: { code: string } | null }) =>
+      body && location.assign(`/${locale}/g/${body.code}`),
+    onError: (cause: unknown) => setError(failure(cause)),
+  };
+  const create = useMutation(queries.games.create.mutationOptions(enter));
+  const join = useMutation(queries.games.join.mutationOptions(enter));
+  const pending = create.isPending || join.isPending;
   const message = error
     ? (t.joinErrors[error as keyof typeof t.joinErrors] ?? t.somethingWrong)
     : null;
+
+  useEffect(() => {
+    if (invite) document.title = `${t.join} ${invite} · ${appName}`;
+  }, [invite, t]);
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+    const name = field(form, "name");
+    if (!name) return setError("NAME");
+    if (form.get("intent") === "host") return create.mutate({ body: { name } });
+    const code = invite ?? field(form, "code").toUpperCase();
+    if (!codePattern.test(code)) return setError("CODE");
+    join.mutate({ params: { code }, body: { name } });
+  };
+
   return (
     <div className="shell">
       <Header path={invite && `/g/${invite}`} />
@@ -28,13 +75,12 @@ export function Landing({
           </h1>
           <p className="mt-3 text-[17px] text-muted">{t.description}</p>
         </div>
-        <form method="post" className="panel [grid-area:play]">
+        <form className="panel [grid-area:play]" onSubmit={onSubmit}>
           <label className="grid gap-1.5">
             <span className="text-xs font-semibold text-ink/60">{t.yourName}</span>
             <input
               className="input"
               name="name"
-              defaultValue={name}
               maxLength={20}
               autoComplete="name"
               placeholder={t.name}
@@ -42,16 +88,17 @@ export function Landing({
             />
           </label>
           {invite ? (
-            <>
-              <input type="hidden" name="code" value={invite} />
-              <input type="hidden" name="invite" value="1" />
-              <button className="btn bg-ink text-board" formAction={`/${locale}/play/join`}>
-                {t.joinGame}
-              </button>
-            </>
+            <button className="btn bg-ink text-board" disabled={pending}>
+              {t.joinGame}
+            </button>
           ) : (
             <>
-              <button className="btn bg-ink text-board" formAction={`/${locale}/play/new`}>
+              <button
+                className="btn bg-ink text-board"
+                name="intent"
+                value="host"
+                disabled={pending}
+              >
                 {t.hostGame}
               </button>
               <div className="flex items-center gap-2.5 text-xs font-semibold text-ink/40 before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">
@@ -61,12 +108,11 @@ export function Landing({
                 <input
                   className="input min-w-0 flex-1 tracking-[0.18em] uppercase"
                   name="code"
-                  defaultValue={code}
                   maxLength={6}
                   placeholder={t.code}
                   aria-label={t.gameCode}
                 />
-                <button className="btn bg-ink text-board" formAction={`/${locale}/play/join`}>
+                <button className="btn bg-ink text-board" disabled={pending}>
                   {t.join}
                 </button>
               </div>

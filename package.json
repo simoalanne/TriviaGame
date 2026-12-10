@@ -1,14 +1,9 @@
 {
   "name": "trivia-game",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/server.ts",
-    "build": "NODE_ENV=production bun scripts/build.ts",
+    "dev": "bun --hot src/server.ts",
     "start": "NODE_ENV=production bun src/server.ts",
     "typecheck": "tsc",
     "check": "oxfmt --check && oxlint && bun run typecheck && knip && bun test",

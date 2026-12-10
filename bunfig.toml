@@ -5,3 +5,6 @@ minimumReleaseAgeExcludes = [
   "@better-rest/core",
   "@better-rest/tanstack-query",
 ]
+
+[serve.static]
+plugins = ["bun-plugin-tailwind"]

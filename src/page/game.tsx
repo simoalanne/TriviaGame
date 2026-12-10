@@ -1,12 +1,5 @@
 import { isDefinedError } from "@better-rest/core";
-import {
-  QueryClient,
-  QueryClientProvider,
-  skipToken,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
   useEffectEvent,
@@ -19,11 +12,10 @@ import {
 } from "react";
 
 import { Board, initial, playClip, seatColor, stopClip, Token } from "../board/board.tsx";
-import type { DeckOptions, GameView } from "../game/rules.ts";
+import type { GameView } from "../game/rules.ts";
 import type { Messages } from "../i18n/locale.ts";
 import { useLocale, useMessages } from "../i18n/use-messages.ts";
 import { client, queries } from "./api.ts";
-import { Footer, Header } from "./document.tsx";
 import {
   ArrowIcon,
   CardIcon,
@@ -36,13 +28,14 @@ import {
   PlayIcon,
   SettingsIcon,
 } from "./icons.tsx";
+import { Landing } from "./landing.tsx";
+import { appName, Footer, Header } from "./layout.tsx";
 import { Rules, Settings } from "./settings.tsx";
 
-type Snapshot = { game: GameView | null; now: number; version: number };
+type Snapshot = { game: GameView | null; me: string; now: number; version: number };
 type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
 
 let patchIds = 0;
-export type GameProps = { code: string; me: string; options: DeckOptions; snapshot: Snapshot };
 
 const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -53,17 +46,33 @@ function describe(error: unknown, t: Messages) {
   return t.unreachable;
 }
 
-export function GameRoot(props: GameProps) {
-  const [queryClient] = useState(() => new QueryClient());
-  return (
-    <QueryClientProvider client={queryClient}>
-      <GameApp {...props} />
-    </QueryClientProvider>
-  );
+export function GamePage({ code }: { code: string }) {
+  const locale = useLocale();
+  const [invite, setInvite] = useState(false);
+  if (invite) return <Landing invite={code} />;
+  const notSeated = () =>
+    client.games.session().then(
+      ({ body }) =>
+        body && body.code !== code
+          ? location.replace(`/${locale}/g/${body.code}`)
+          : setInvite(true),
+      () => setInvite(true),
+    );
+  return <GameApp code={code} onNotSeated={notSeated} />;
 }
 
-function useStream(code: string, onSnapshot: (snapshot: Snapshot) => void) {
-  const receive = useEffectEvent(onSnapshot);
+type StreamHandlers = {
+  onSnapshot: (snapshot: Snapshot) => void;
+  onNotSeated: () => void;
+  onNotFound: () => void;
+  onFailure: () => void;
+};
+
+function useStream(code: string, handlers: StreamHandlers) {
+  const receive = useEffectEvent((snapshot: Snapshot) => handlers.onSnapshot(snapshot));
+  const notSeated = useEffectEvent(() => handlers.onNotSeated());
+  const notFound = useEffectEvent(() => handlers.onNotFound());
+  const failed = useEffectEvent(() => handlers.onFailure());
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
@@ -76,13 +85,15 @@ function useStream(code: string, onSnapshot: (snapshot: Snapshot) => void) {
           for await (const event of body) receive(event.data);
         } catch (error) {
           if (controller.signal.aborted) return;
-          if (
-            isDefinedError(error, client.games.events) &&
-            (error.code === "NOT_IN_GAME" || error.code === "GAME_NOT_FOUND")
-          ) {
-            location.assign("/");
+          if (isDefinedError(error, client.games.events) && error.code === "NOT_IN_GAME") {
+            notSeated();
             return;
           }
+          if (isDefinedError(error, client.games.events) && error.code === "GAME_NOT_FOUND") {
+            notFound();
+            return;
+          }
+          failed();
         }
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
@@ -214,31 +225,45 @@ function useTimerRing(game: GameView | null, offset: number) {
   return ref;
 }
 
-function GameApp({ code, me, options, snapshot }: GameProps) {
+function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void }) {
   const t = useMessages();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const key = ["game", code];
   const server =
-    useQuery({ queryKey: key, queryFn: skipToken, initialData: snapshot, staleTime: Infinity })
-      .data ?? snapshot;
+    useQuery<Snapshot>({ queryKey: key, queryFn: skipToken, staleTime: Infinity }).data ?? null;
+  const options = useQuery(
+    queries.games.options.queryOptions({ select: (response) => response.body }),
+  ).data ?? { topics: [], languages: [], kinds: [], media: [], collections: [] };
+  const me = server?.me ?? "";
   const [patches, setPatches] = useState<Patch[]>([]);
-  const game = server.game && patches.reduce((g, patch) => patch.apply(g), server.game);
+  const [unreachable, setUnreachable] = useState(false);
+  const game = server?.game ? patches.reduce((g, patch) => patch.apply(g), server.game) : null;
   const [offset, setOffset] = useState(0);
   const [toast, show] = useFleeting<string>(1800);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [news, setNews] = useState("");
 
-  useStream(code, (next) => {
-    moveChips(server.game, next.game);
-    const said = announce(server.game, next.game, me, t);
-    if (said) setNews(said);
-    setOffset(next.now - Date.now());
-    queryClient.setQueryData(key, next);
-    setPatches((current) => current.filter((patch) => patch.until > next.version));
-    if (!next.game) location.assign("/");
+  useStream(code, {
+    onSnapshot: (next) => {
+      setUnreachable(false);
+      moveChips(server?.game ?? null, next.game);
+      const said = announce(server?.game ?? null, next.game, next.me, t);
+      if (said) setNews(said);
+      setOffset(next.now - Date.now());
+      queryClient.setQueryData(key, next);
+      setPatches((current) => current.filter((patch) => patch.until > next.version));
+      if (!next.game) location.assign(`/${locale}`);
+    },
+    onNotSeated,
+    onNotFound: () => location.replace(`/${locale}?error=GAME_NOT_FOUND`),
+    onFailure: () => setUnreachable(true),
   });
+
+  useEffect(() => {
+    document.title = `${code} · ${appName}`;
+  }, [code]);
   const timerRef = useTimerRing(game, offset);
   const paused = game?.pausedLeft != null;
 
@@ -363,11 +388,20 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
     onSuccess: ({ body }, _, id) => settle(id, body.version),
     onError: (error, _, id) => rollback(error, id),
   });
+  const leave = useMutation(
+    queries.games.leave.mutationOptions({ onSettled: () => location.assign(`/${locale}`) }),
+  );
   const start = useMutation(queries.games.start.mutationOptions({ onError }));
   const answer = useMutation(queries.games.answer.mutationOptions({ onError }));
   const bank = useMutation(queries.games.bank.mutationOptions({ onError }));
 
-  if (!game) return null;
+  if (!game) {
+    return (
+      <div className="shell" aria-busy="true">
+        {unreachable && <p className="hint">{t.unreachable}</p>}
+      </div>
+    );
+  }
 
   const meP = game.players.find((p) => p.id === me);
   const turnPlayer = game.players.find((p) => p.id === game.turn) ?? null;
@@ -517,9 +551,14 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
         ))}
       </p>
       <p className="score">{best}</p>
-      <form method="post" action={`/${locale}/play/leave`} className="mt-2">
-        <button className="btn bg-ink text-board">{t.backToStart}</button>
-      </form>
+      <button
+        type="button"
+        className="btn mt-2 bg-ink text-board"
+        disabled={leave.isPending}
+        onClick={() => leave.mutate({ params })}
+      >
+        {t.backToStart}
+      </button>
     </>
   );
 
@@ -624,7 +663,7 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
       className="shell game"
       style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
     >
-      <Header start={status} className="game-header">
+      <Header path={`/g/${code}`} start={status} className="game-header">
         <Rules className="pill w-[34px] justify-center px-0" />
         <button
           type="button"
@@ -635,20 +674,16 @@ function GameApp({ code, me, options, snapshot }: GameProps) {
           {code}
           <CopyIcon />
         </button>
-        <form method="post" action={`/${locale}/play/leave`}>
-          <button
-            className={cls("pill leave", confirmLeave && "confirm")}
-            aria-label={t.leaveGame}
-            onClick={(event) => {
-              if (confirmLeave) return;
-              event.preventDefault();
-              setConfirmLeave(true);
-            }}
-          >
-            <LeaveIcon />
-            <span className="label">{t.leave}</span>
-          </button>
-        </form>
+        <button
+          type="button"
+          className={cls("pill leave", confirmLeave && "confirm")}
+          aria-label={t.leaveGame}
+          disabled={leave.isPending}
+          onClick={() => (confirmLeave ? leave.mutate({ params }) : setConfirmLeave(true))}
+        >
+          <LeaveIcon />
+          <span className="label">{t.leave}</span>
+        </button>
       </Header>
 
       <main className="grid flex-1 content-start gap-4">

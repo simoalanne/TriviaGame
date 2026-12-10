@@ -4,8 +4,10 @@ import { isOwner } from "./api/base.ts";
 import { mcp } from "./api/mcp.ts";
 import { openApiDocument } from "./api/openapi.ts";
 import { api } from "./api/router.ts";
-import { buildAssets } from "./page/assets.ts";
-import { pageRoutes } from "./page/routes.tsx";
+import { buildFrontend } from "./page/frontend.ts";
+import { pageRoutes } from "./page/routes.ts";
+
+const production = process.env.NODE_ENV === "production";
 
 const app = createApp(api, {
   interceptors: [
@@ -20,12 +22,18 @@ const app = createApp(api, {
   sse: { keepAlive: 5_000, initialComment: true },
 });
 
+const frontend = production
+  ? await buildFrontend()
+  : { page: (await import("./page/index.html")).default, assets: {} };
+
 Bun.serve({
   ...app,
   routes: {
     ...app.routes,
-    ...pageRoutes(await buildAssets()),
+    ...pageRoutes(frontend.page),
+    ...frontend.assets,
     "/mcp": { POST: (request) => mcp.fetch(request) },
     "/api/openapi.json": Response.json(openApiDocument),
   },
+  development: !production && { hmr: true, console: true },
 });
