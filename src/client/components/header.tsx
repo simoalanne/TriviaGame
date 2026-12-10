@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { locales } from "../../shared/locales.ts";
 import { messages, useLocale, useMessages } from "../messages.ts";
 
-import "./header.css";
-
 function LocaleSwitcher({ path = "" }: { path?: string }) {
   const current = useLocale();
   const t = useMessages();
@@ -13,7 +11,7 @@ function LocaleSwitcher({ path = "" }: { path?: string }) {
     <>
       <button
         type="button"
-        className={`pill locale-button`}
+        className="pill [anchor-name:--locale]"
         aria-label={t.language}
         popoverTarget="locale-menu"
       >
@@ -23,7 +21,7 @@ function LocaleSwitcher({ path = "" }: { path?: string }) {
         id="locale-menu"
         popover="auto"
         aria-label={t.language}
-        className={`locale-menu min-w-32 rounded-2xl bg-board p-1 text-ink shadow-lg`}
+        className="inset-auto m-0 mt-2 min-w-32 rounded-2xl bg-board p-1 text-ink shadow-lg [position-anchor:--locale] [position-area:bottom_span-left]"
       >
         {locales.map((option) => (
           <a

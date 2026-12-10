@@ -8,7 +8,8 @@ import { messages, useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 import { Sheet } from "./sheet.tsx";
 
-import "./settings.css";
+const segmented =
+  "inline-flex items-center gap-0.5 justify-self-start rounded-full border border-line p-[3px] *:rounded-full *:px-[11px] *:py-[7px] *:text-[13px] *:font-[650] *:text-muted *:aria-pressed:bg-board *:aria-pressed:text-ink";
 
 const flip = <T,>(items: T[], item: T) =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
@@ -53,7 +54,7 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
         onKeyUp={commit}
         onBlur={commit}
       />
-      <div className={`seg justify-self-start`}>
+      <div className={segmented}>
         {suggested.map((option) => (
           <button
             key={option.label}
@@ -189,7 +190,7 @@ function Settings({
       />
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-sm font-semibold">{t.openPlay}</legend>
-        <div className={`seg justify-self-start`}>
+        <div className={segmented}>
           {(["MATCH", "TYPE"] as const).map((play) => (
             <button
               key={play}
@@ -221,7 +222,7 @@ function Settings({
         />
         <fieldset className="grid gap-2.5">
           <legend className="mb-2.5 text-sm font-semibold">{t.difficulty}</legend>
-          <div className={`seg justify-self-start`}>
+          <div className={segmented}>
             {(["EASY", "MEDIUM", "HARD"] as const).map((level) => (
               <button
                 key={level}

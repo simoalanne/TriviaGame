@@ -31,8 +31,6 @@ import { SettingsButton } from "./settings.tsx";
 import { useGameSync } from "./sync.ts";
 import { Winner } from "./winner.tsx";
 
-import "./game.css";
-
 const placeholders = Array.from({ length: 10 }, () => ({
   text: "",
   media: null,
@@ -157,7 +155,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
   };
 
   const status = game.phase !== "lobby" && (
-    <div className="status">
+    <div className="flex gap-2.5 @max-[520px]:order-1 @max-[520px]:basis-full @max-[520px]:border-b @max-[520px]:border-line @max-[520px]:pb-2.5">
       <SettingsButton game={game} isHost={meP?.host ?? false} actions={actions} className="pill">
         <SlidersHorizontalIcon />
       </SettingsButton>
@@ -204,15 +202,15 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
 
   return (
     <div
-      className={`shell game`}
+      className="shell max-w-none [--board-width:min(100%,1900px)]"
       style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
     >
       <title>{`${code} · ${appName}`}</title>
-      <Header path={`/g/${code}`} start={status} className="game-header">
+      <Header path={`/g/${code}`} start={status} className="@container mx-auto w-(--board-width)">
         <Rules className="pill w-[34px] justify-center px-0" />
         <button
           type="button"
-          className={`pill tracking-[0.14em] code-pill`}
+          className="pill tracking-[0.14em] @max-[520px]:-order-1"
           onClick={copyInvite}
           aria-label={t.copyInvite}
         >

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { standings, type GameView } from "../../../shared/game/view.ts";
 import { seatColor } from "../../components/pawn.tsx";
 import type { Anchors } from "./anchors.ts";
+import { Stake } from "./stake.tsx";
 
 import "./chip-flights.css";
 
@@ -68,9 +69,9 @@ export function ChipFlights({
   onLanded: (id: number) => void;
 }) {
   return flights.map(({ id, seat, from, to, lost, delay }) => (
-    <i
+    <Stake
       key={id}
-      className="stake flying"
+      className="flying"
       style={
         {
           "--seat": seatColor(seat),

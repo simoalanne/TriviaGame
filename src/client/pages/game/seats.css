@@ -1,15 +1,4 @@
-.seats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px 26px;
-  padding-inline: 16px;
-}
-
 .seat {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
   transition: opacity 0.3s;
   animation: seat-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -40,51 +29,13 @@
   opacity: 0.3;
 }
 
-.stake {
-  width: var(--stake);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--seat) 0 34%, transparent 35%),
-    repeating-conic-gradient(var(--seat) 0 15deg, var(--color-board) 0 30deg);
-  box-shadow:
-    0 3px 0 rgb(0 0 0 / 40%),
-    inset 0 0 0 2px rgb(0 0 0 / 12%);
-}
-
-.pot .stake {
+.stacked {
   position: absolute;
   top: 50%;
   left: 50%;
   margin: calc(var(--stake) / -2);
   translate: 0 calc(6px - var(--n) * 4px);
   animation: land 0.25s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-}
-
-.plate {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-table-deep) 60%, transparent);
-  padding: 4px 12px 4px 4px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: border-color 0.3s;
-}
-
-.seat[data-active] .plate {
-  border-color: var(--seat);
-}
-
-.total {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-token);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 .total::before {
@@ -94,20 +45,6 @@
   background: var(--color-token);
   box-shadow: inset 0 0 0 2px var(--color-token-edge);
   content: "";
-}
-
-@media (max-width: 720px) {
-  .seats {
-    gap: 12px;
-  }
-
-  .plate {
-    padding-right: 10px;
-  }
-
-  .name {
-    display: none;
-  }
 }
 
 @keyframes seat-in {

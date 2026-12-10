@@ -130,7 +130,7 @@ export function Token({
 }
 
 export function Board({
-  className = "",
+  size,
   phase,
   turn,
   paused,
@@ -141,7 +141,7 @@ export function Board({
   onKeyDown,
   children,
 }: {
-  className?: string;
+  size?: "compact";
   phase?: "lobby" | "playing" | "roundOver" | "finished";
   turn?: "mine" | "idle";
   paused?: boolean;
@@ -155,7 +155,8 @@ export function Board({
   const t = useMessages();
   return (
     <div
-      className={`board ${className}`}
+      className="board"
+      data-size={size}
       data-phase={phase}
       data-turn={turn}
       data-paused={paused || undefined}

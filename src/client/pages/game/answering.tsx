@@ -58,9 +58,12 @@ export function AnswerControls({
   };
 
   return (
-    <div className="actions" ref={ref}>
+    <div
+      className="mx-auto grid min-h-23 w-(--board-width) grid-cols-[minmax(92px,1fr)_auto_minmax(92px,1fr)] items-center gap-x-4.5 gap-y-3 max-[560px]:grid-cols-1"
+      ref={ref}
+    >
       {showAnswers && card.choices && (
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="col-start-2 flex flex-wrap justify-center gap-2 max-[560px]:col-start-1">
           {card.choices.map((choice, index) => (
             <button
               key={choice}
@@ -77,7 +80,11 @@ export function AnswerControls({
         </div>
       )}
       {showAnswers && !card.choices && (
-        <form className="flex w-[460px] max-w-full gap-2" onSubmit={onText} key={opened ?? "none"}>
+        <form
+          className="col-start-2 flex w-[460px] max-w-full gap-2 max-[560px]:col-start-1"
+          onSubmit={onText}
+          key={opened ?? "none"}
+        >
           <input
             name="answer"
             ref={first}
@@ -102,7 +109,7 @@ export function AnswerControls({
       {live && me && (
         <button
           type="button"
-          className="bank"
+          className="bank col-start-3 justify-self-end max-[560px]:col-start-1"
           disabled={!myTurn || actions.banking}
           onClick={actions.bank}
         >

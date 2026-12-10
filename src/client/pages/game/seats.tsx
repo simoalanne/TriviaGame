@@ -5,6 +5,7 @@ import { standings, type GameView } from "../../../shared/game/view.ts";
 import { Pawn, seatColor } from "../../components/pawn.tsx";
 import { useMessages } from "../../messages.ts";
 import { Countdown } from "./countdown.tsx";
+import { Stake } from "./stake.tsx";
 
 import "./seats.css";
 
@@ -34,11 +35,11 @@ export function Seats({
     <span className="ring" />
   );
   return (
-    <div className="seats">
+    <div className="flex flex-wrap justify-center gap-x-6.5 gap-y-3.5 px-4 max-[720px]:gap-3">
       {standings(game).map((p) => (
         <div
           key={p.id}
-          className="seat"
+          className="seat group grid justify-items-center gap-2.5"
           data-active={p.id === turn || undefined}
           data-out={(turn !== null && p.out) || undefined}
           style={{ "--seat": seatColor(p.seat) } as CSSProperties}
@@ -47,11 +48,11 @@ export function Seats({
             <span className="pot" ref={potRef(p.id)}>
               {p.id === turn && ring}
               {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
-                <i key={i} className="stake" style={{ "--n": i } as CSSProperties} />
+                <Stake key={i} className="stacked" style={{ "--n": i } as CSSProperties} />
               ))}
             </span>
           )}
-          <span className="plate">
+          <span className="flex items-center gap-2 rounded-full border border-line bg-table-deep/60 py-1 pr-3 pl-1 text-sm font-semibold transition-[border-color] duration-300 group-data-active:border-(--seat) max-[720px]:pr-2.5">
             <Pawn player={p}>
               {p.host && (
                 <span
@@ -67,8 +68,12 @@ export function Seats({
                 </span>
               )}
             </Pawn>
-            <span className="name">{p.name}</span>
-            {!lobby && <span className="total">{p.total}</span>}
+            <span className="max-[720px]:hidden">{p.name}</span>
+            {!lobby && (
+              <span className="total flex items-center gap-1 font-extrabold text-token tabular-nums">
+                {p.total}
+              </span>
+            )}
           </span>
         </div>
       ))}

@@ -1,0 +1,11 @@
+.stake {
+  width: var(--stake);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--seat) 0 34%, transparent 35%),
+    repeating-conic-gradient(var(--seat) 0 15deg, var(--color-board) 0 30deg);
+  box-shadow:
+    0 3px 0 rgb(0 0 0 / 40%),
+    inset 0 0 0 2px rgb(0 0 0 / 12%);
+}
