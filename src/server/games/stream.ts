@@ -9,6 +9,7 @@ import {
   wantsCard,
 } from "../../shared/game/rules.ts";
 import { view } from "../../shared/game/view.ts";
+import { db } from "../db.ts";
 import { dealFrom } from "./deck.ts";
 import { act, load, subscribe, touch } from "./store.ts";
 
@@ -19,9 +20,9 @@ const sleep = (ms: number, signal: AbortSignal) =>
   });
 
 const tick = (code: string) =>
-  act(code, async (g, now, tx) =>
+  act(code, async (g, now) =>
     wantsCard(g, now)
-      ? nextRound(g, await dealFrom(tx, g.queue, g.roundNumber), now)
+      ? nextRound(g, await dealFrom(db, g.queue, g.roundNumber), now)
       : expire(g, now),
   );
 
@@ -45,7 +46,7 @@ export async function* stream(code: string, me: string, signal: AbortSignal) {
         return;
       }
       if (absentees(row.state, row.seen, Date.now()).length) {
-        await act(code, (g, now, _, seen) => removeAbsent(g, seen, now));
+        await act(code, (g, now, seen) => removeAbsent(g, seen, now));
         continue;
       }
       const deadline = nextDeadline(row.state);

@@ -4,6 +4,7 @@ import * as z from "zod";
 import * as rules from "../../shared/game/rules.ts";
 import { deck, settings } from "../../shared/game/settings.ts";
 import { gameCode, playerName, type Game } from "../../shared/game/state.ts";
+import { db } from "../db.ts";
 import { base } from "../route.ts";
 import { countCards, dealFrom, deckOptions, pickCards } from "./deck.ts";
 import {
@@ -14,7 +15,6 @@ import {
   load,
   NotInGame,
   requirePlayer,
-  sweepAbandoned,
   touch,
 } from "./store.ts";
 import { stream } from "./stream.ts";
@@ -36,7 +36,6 @@ const clearedPlayerCookie = new Bun.Cookie(PLAYER_COOKIE, "", {
 }).serialize();
 
 async function seated(cookie: string | undefined) {
-  await sweepAbandoned();
   const player = readPlayer(cookie);
   const row = player && (await load(player.code));
   return row && player && row.state.players.some((p) => p.id === player.id)
@@ -67,7 +66,7 @@ const game = base
 type Input = Pick<InferServerRequest<typeof game>, "params" | "context">;
 
 // TODO: Actions return only the committed version, so a player sees the result of their own
-// action only after the stream delivers it (commit, notify, reload, SSE). Optimistic updates hide
+// action only after the stream delivers it (save, publish, reload, SSE). Optimistic updates hide
 // this for ready, settings, open and pause, but answer, bank and start wait for the full trip.
 // Consider returning `{ game: view(state), version }` here and writing it to the cache in
 // `onSuccess`, leaving the stream for other players' changes.
@@ -140,18 +139,18 @@ export const gameRoutes = {
     .post("/deck")
     .body(deck)
     .handler(({ params, context, body }) =>
-      act(params.code, async (g, _, tx) =>
-        rules.setDeck(g, requirePlayer(g, context.player), body, await countCards(tx, body)),
+      act(params.code, async (g) =>
+        rules.setDeck(g, requirePlayer(g, context.player), body, await countCards(db, body)),
       ),
     ),
   start: game
     .post("/start")
     .handler(({ params, context }) =>
-      act(params.code, async (g, now, tx) =>
+      act(params.code, async (g, now) =>
         rules.start(
           g,
           requirePlayer(g, context.player),
-          await dealFrom(tx, await pickCards(tx, g.deck), 0),
+          await dealFrom(db, await pickCards(db, g.deck), 0),
           now,
         ),
       ),

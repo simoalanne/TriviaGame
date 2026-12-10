@@ -3,14 +3,11 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { integer, jsonb, serial, snakeCase, text, timestamp } from "drizzle-orm/pg-core";
 
 import { cardKinds, difficulties, type CardContent, type CardInput } from "../shared/cards.ts";
-import type { Game } from "../shared/game/state.ts";
 import type { Locale } from "../shared/locales.ts";
 
 export const db = drizzle(process.env.DATABASE_URL);
 
 export type Db = typeof db;
-
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export const collections = snakeCase.table("collections", {
   id: serial().primaryKey(),
@@ -52,12 +49,4 @@ export const fromColumns = (row: typeof cards.$inferSelect): CardInput => ({
   ...row.content,
   difficulty: row.difficulty,
   tags: row.tags,
-});
-
-export const games = snakeCase.table("games", {
-  code: text().primaryKey(),
-  state: jsonb().$type<Game>().notNull(),
-  version: integer().notNull().default(0),
-  seen: jsonb().$type<Record<string, number>>().notNull().default({}),
-  updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });

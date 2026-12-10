@@ -4,7 +4,7 @@ import { cardKinds, mediaKinds } from "../../shared/cards.ts";
 import type { Deal } from "../../shared/game/rules.ts";
 import type { Deck, DeckOptions } from "../../shared/game/settings.ts";
 import { locales } from "../../shared/locales.ts";
-import { cards, collections, db, type Db, type Tx } from "../db.ts";
+import { cards, collections, db, type Db } from "../db.ts";
 
 const entryKinds = sql`select distinct coalesce(e->'media'->>'kind', 'TEXT') as kind from jsonb_array_elements(${cards.content}->'entries') e`;
 
@@ -20,7 +20,7 @@ const inDeck = (deck: Deck) =>
       : undefined,
   );
 
-export async function pickCards(tx: Db | Tx, deck: Deck) {
+export async function pickCards(tx: Db, deck: Deck) {
   const query = tx
     .select({ id: cards.id })
     .from(cards)
@@ -31,7 +31,7 @@ export async function pickCards(tx: Db | Tx, deck: Deck) {
   return rows.map((row) => row.id);
 }
 
-export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Promise<Deal> {
+export async function dealFrom(tx: Db, queue: number[], from: number): Promise<Deal> {
   const ahead = queue.slice(from);
   const rows = ahead.length
     ? await tx
@@ -46,7 +46,7 @@ export async function dealFrom(tx: Db | Tx, queue: number[], from: number): Prom
   return { queue: kept, card: id !== undefined && content ? { id, content } : null };
 }
 
-export const countCards = (tx: Db | Tx, deck: Deck) => tx.$count(cards, inDeck(deck));
+export const countCards = (tx: Db, deck: Deck) => tx.$count(cards, inDeck(deck));
 
 const present = <T>(order: readonly T[], values: unknown[]) =>
   order.filter((value) => values.includes(value));
