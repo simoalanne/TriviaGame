@@ -10,7 +10,7 @@
     "check": "oxfmt --check && oxlint && bun run typecheck && knip && bun test",
     "fix": "oxfmt && oxlint --fix",
     "test": "bun test",
-    "db:push": "drizzle-kit push",
+    "db:push": "drizzle-kit push && bun scripts/reader.ts",
     "db:seed": "bun scripts/seed.ts"
   },
   "dependencies": {

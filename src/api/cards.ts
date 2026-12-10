@@ -1,16 +1,22 @@
 import { routeError } from "@better-rest/server";
-import { desc, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { DatabaseError } from "pg";
 import * as z from "zod";
 
 import { db } from "../db/index.ts";
-import { cards, collections } from "../db/schema.ts";
-import { locales } from "../i18n/locale.ts";
+import { READER_SCHEMA, readCards } from "../db/reader.ts";
+import { cards, collections, fromColumns, toColumns } from "../db/schema.ts";
 import { cardBody, type CardInput } from "../schemas.ts";
 import { base } from "./base.ts";
 import { CollectionNotFound } from "./collections.ts";
 import { probe } from "./media.ts";
 
 const NotFound = routeError("NOT_FOUND", { status: 404 });
+
+const QueryFailed = routeError("QUERY_FAILED", {
+  status: 400,
+  data: z.object({ message: z.string() }),
+});
 
 const id = z.object({ id: z.coerce.number<number>().int() });
 
@@ -20,7 +26,7 @@ const toCard = (row: typeof cards.$inferSelect) => ({
   collectionId: row.collectionId,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
-  ...row.card,
+  ...fromColumns(row),
 });
 
 const found = (row: typeof cards.$inferSelect | undefined) => {
@@ -53,7 +59,7 @@ async function prepare({ collectionId, ...card }: z.infer<typeof cardBody>) {
     if (!collection) throw new CollectionNotFound();
   }
   await checkMedia(card);
-  return { card, collectionId: collectionId ?? null };
+  return { ...toColumns(card), collectionId: collectionId ?? null };
 }
 
 const owner = base
@@ -63,47 +69,22 @@ const owner = base
   .error(CollectionNotFound);
 
 export const cardRoutes = {
-  list: base
-    .get("/cards")
-    .meta({ access: "public" })
-    .query(
-      z.object({
-        q: z.string().optional().describe("Words to find in prompts, entries, answers and tags"),
-        tag: z.string().optional().describe("Only cards with this tag"),
-        language: z.enum(locales).optional().describe("Only cards in this language"),
-        collectionId: z.coerce
-          .number<number>()
-          .int()
-          .optional()
-          .describe("Only cards in this collection"),
-        source: z
-          .enum(["seed", "api", "mcp"])
-          .optional()
-          .describe("Only cards written by the seed script, the API, or an agent over MCP"),
-      }),
-    )
-    .openAPI({ summary: "List or search question cards, most recently updated first" })
-    .handler(async ({ query }) => {
-      const rows = await db
-        .select()
-        .from(cards)
-        .where(
-          sql.join(
-            [
-              sql`true`,
-              query.q ? sql`${cards.card}::text ilike ${`%${query.q}%`}` : undefined,
-              query.tag ? sql`${cards.card}->'tags' ? ${query.tag}` : undefined,
-              query.language ? sql`${cards.card}->>'language' = ${query.language}` : undefined,
-              query.collectionId === undefined
-                ? undefined
-                : eq(cards.collectionId, query.collectionId),
-              query.source ? eq(cards.source, query.source) : undefined,
-            ].filter((part) => part !== undefined),
-            sql` and `,
-          ),
-        )
-        .orderBy(desc(cards.updatedAt));
-      return rows.map(toCard);
+  query: base
+    .post("/cards/query")
+    .meta({ access: "owner" })
+    .body(z.object({ sql: z.string().min(1).describe("One SELECT statement") }))
+    .error(QueryFailed)
+    .openAPI({
+      summary: `Run one read-only SQL query over the cards and collections, to search them or answer questions about the whole set. ${READER_SCHEMA}`,
+    })
+    .handler(async ({ body }) => {
+      try {
+        return await readCards(body.sql);
+      } catch (error) {
+        if (error instanceof DatabaseError)
+          throw new QueryFailed({ data: { message: error.message } });
+        throw error;
+      }
     }),
   get: base
     .get("/cards/:id")

@@ -1,5 +1,5 @@
 import { routeError } from "@better-rest/server";
-import { asc, count, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import * as z from "zod";
 
 import { db } from "../db/index.ts";
@@ -14,24 +14,6 @@ const id = z.object({ id: z.coerce.number<number>().int() });
 const owner = base.meta({ access: "owner" }).error(CollectionNotFound);
 
 export const collectionRoutes = {
-  list: base
-    .get("/collections")
-    .meta({ access: "public" })
-    .openAPI({ summary: "List card collections with how many cards each has" })
-    .handler(async () => {
-      const rows = await db
-        .select({
-          id: collections.id,
-          name: collections.name,
-          createdAt: collections.createdAt,
-          cards: count(cards.id),
-        })
-        .from(collections)
-        .leftJoin(cards, eq(cards.collectionId, collections.id))
-        .groupBy(collections.id)
-        .orderBy(asc(collections.name));
-      return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
-    }),
   create: owner
     .post("/collections")
     .body(z.object({ name: z.string().trim().min(1).max(60) }))

@@ -6,8 +6,6 @@ import {
   anyCard,
   bank,
   toRound,
-  deckOptions,
-  inDeck,
   createGame,
   expire,
   join,
@@ -296,54 +294,6 @@ test("the view hides unanswered answers until the round is over", () => {
   bank(game, ids[1], 2);
   bank(game, ids[0], 3);
   expect(view(game).card?.tokens.map((t) => t.answer)).toEqual(["A0", "A1", "A2"]);
-});
-
-describe("decks", () => {
-  const card = (overrides: Partial<CardInput>): CardInput =>
-    ({
-      prompt: "Prompt",
-      language: "en",
-      difficulty: "EASY",
-      tags: ["Art", "Paintings"],
-      kind: "OPEN",
-      entries: [],
-      ...overrides,
-    }) as CardInput;
-  const open = card({ tags: ["History"] });
-  const statements = card({ kind: "CHOICES", choices: ["Yes", "No"] });
-  const ordering = card({ kind: "ORDER" });
-  const finnish = card({ language: "fi" });
-  const sounds = card({
-    entries: [
-      { text: "Entry", answer: "a" },
-      { media: { kind: "AUDIO", url: "https://example.com/a.mp3", alt: "A" }, answer: "b" },
-    ],
-  });
-
-  test("keeps cards that match every picked filter, and empty filters keep all", () => {
-    const pool = [open, statements, ordering, finnish, sounds];
-    const keep = (change: Partial<typeof anyCard>) =>
-      pool.filter((c) => inDeck(c, { ...anyCard, ...change }));
-    expect(keep({})).toHaveLength(5);
-    expect(keep({ tags: ["Paintings"] })).toHaveLength(4);
-    expect(keep({ kinds: ["OPEN", "ORDER"] })).toEqual([open, ordering, finnish, sounds]);
-    expect(keep({ languages: ["fi"] })).toEqual([finnish]);
-    expect(keep({ media: ["TEXT"] })).not.toContain(sounds);
-    expect(keep({ media: ["TEXT", "AUDIO"] })).toContain(sounds);
-    expect(keep({ kinds: ["CHOICES"], media: ["TEXT"] })).toEqual([statements]);
-    expect(inDeck(open, { ...anyCard, collections: [4] }, 4)).toBe(true);
-    expect(inDeck(open, { ...anyCard, collections: [4] }, 5)).toBe(false);
-    expect(inDeck(open, { ...anyCard, collections: [4] })).toBe(false);
-  });
-
-  test("offers main topics and only the kinds the pool has", () => {
-    expect(deckOptions([open, statements, finnish, sounds])).toEqual({
-      topics: ["Art", "History"],
-      languages: ["en", "fi"],
-      kinds: ["CHOICES", "OPEN"],
-      media: ["TEXT", "AUDIO"],
-    });
-  });
 });
 
 describe("rounds", () => {

@@ -1,10 +1,10 @@
-import { locales } from "../i18n/locale.ts";
+import type { Locale } from "../i18n/locale.ts";
 import {
-  cardKinds,
-  mediaKinds,
-  type CardInput,
+  type CardContent,
+  type CardKind,
   type Deck,
   type Media,
+  type MediaKind,
   type Settings,
 } from "../schemas.ts";
 
@@ -19,40 +19,11 @@ export const anyCard: Deck = {
   rounds: null,
 };
 
-const cardMedia = (card: CardInput) => [
-  ...new Set(card.entries.map((entry) => entry.media?.kind ?? "TEXT")),
-];
-
-const allowed = <T>(picked: readonly T[], value: T) => !picked.length || picked.includes(value);
-
-export const inDeck = (card: CardInput, deck: Deck, collectionId: number | null = null) =>
-  (!deck.collections.length ||
-    (collectionId !== null && deck.collections.includes(collectionId))) &&
-  (!deck.tags.length || card.tags.some((tag) => deck.tags.includes(tag))) &&
-  allowed(deck.difficulties, card.difficulty) &&
-  allowed(deck.languages, card.language) &&
-  allowed(deck.kinds, card.kind) &&
-  (!deck.media.length || cardMedia(card).every((kind) => deck.media.includes(kind)));
-
-export function deckOptions(pool: CardInput[]) {
-  const present = <T>(order: readonly T[], values: T[]) =>
-    order.filter((value) => values.includes(value));
-  const topics = [...new Set(pool.flatMap((card) => card.tags.slice(0, 1)))];
-  return {
-    topics: topics.sort((a, b) => a.localeCompare(b)),
-    languages: present(
-      locales,
-      pool.map((card) => card.language),
-    ),
-    kinds: present(
-      cardKinds,
-      pool.map((card) => card.kind),
-    ),
-    media: present(mediaKinds, pool.flatMap(cardMedia)),
-  };
-}
-
-export type DeckOptions = ReturnType<typeof deckOptions> & {
+export type DeckOptions = {
+  topics: string[];
+  languages: Locale[];
+  kinds: CardKind[];
+  media: MediaKind[];
   collections: { id: number; name: string; cards: number }[];
 };
 
@@ -133,7 +104,7 @@ const shuffle = <T>(items: T[]) => {
   return result;
 };
 
-const roundChoices = (card: CardInput, openPlay: Settings["openPlay"]) => {
+const roundChoices = (card: CardContent, openPlay: Settings["openPlay"]) => {
   if (card.kind === "ORDER") return card.entries.map((_, index) => String(index + 1));
   const { compare } = new Intl.Collator(card.language, { numeric: true });
   if (card.kind === "CHOICES") return [...card.choices].sort(compare);
@@ -142,7 +113,7 @@ const roundChoices = (card: CardInput, openPlay: Settings["openPlay"]) => {
     : null;
 };
 
-export function toRound(id: number, card: CardInput, openPlay: Settings["openPlay"]): Round {
+export function toRound(id: number, card: CardContent, openPlay: Settings["openPlay"]): Round {
   return {
     cardId: id,
     prompt: card.prompt,

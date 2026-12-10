@@ -21,7 +21,8 @@ export type Media = z.infer<typeof media>;
 const entryKey = (entry: { text?: string; media?: Media }) => entry.text ?? entry.media?.url ?? "";
 
 // TODO: Let cards carry translations.
-const difficulty = z.enum(["EASY", "MEDIUM", "HARD"]);
+export const difficulties = ["EASY", "MEDIUM", "HARD"] as const;
+const difficulty = z.enum(difficulties);
 
 const ENTRIES = 10;
 
@@ -58,6 +59,8 @@ const shared = {
 };
 
 export const cardKinds = ["ORDER", "CHOICES", "OPEN"] as const;
+
+export type CardKind = (typeof cardKinds)[number];
 
 const order = z.object({
   kind: z
@@ -150,7 +153,9 @@ const collectionId = {
   collectionId: z
     .int()
     .optional()
-    .describe("The collection the card belongs to, from the collections tools"),
+    .describe(
+      "The collection the card belongs to: one made with collections_create, or found with cards_query",
+    ),
 };
 
 export const cardBody = z
@@ -162,6 +167,10 @@ export const cardBody = z
   .superRefine(checkCard);
 
 export type CardInput = z.infer<typeof cardInput>;
+
+type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+export type CardContent = Without<CardInput, "difficulty" | "tags">;
 
 export const playerName = z.string().trim().min(1).max(20);
 
@@ -183,6 +192,8 @@ export const gameCode = z
   .regex(/^[A-Z0-9]{6}$/);
 
 export const mediaKinds = ["TEXT", "IMAGE", "AUDIO"] as const;
+
+export type MediaKind = (typeof mediaKinds)[number];
 
 export const deck = z.object({
   tags: z.array(text(30)).max(20),
