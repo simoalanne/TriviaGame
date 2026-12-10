@@ -25,11 +25,11 @@ export function LobbyControls({
       </SettingsButton>
       <button
         type="button"
-        className="toggle"
+        className="group inline-flex items-center gap-2.25 rounded-full border border-ink/20 py-2.25 pr-4 pl-2.5 font-bold aria-pressed:border-right"
         aria-pressed={me.ready}
         onClick={() => actions.setReady(!me.ready)}
       >
-        <span className="box">
+        <span className="grid size-5 place-items-center rounded-full border-[1.5px] border-muted text-white [transition:0.15s] group-aria-pressed:border-right group-aria-pressed:bg-right [&_svg]:opacity-0 group-aria-pressed:[&_svg]:opacity-100">
           <CheckIcon />
         </span>
         {t.ready}

@@ -12,6 +12,8 @@ import { useMessages } from "../messages.ts";
 import { CheckIcon, CloseIcon, InfoIcon, SoundIcon } from "./icons.tsx";
 import { initial, seatColor } from "./seat.ts";
 
+import "./board.css";
+
 type Seated = Pick<Player, "name" | "seat">;
 
 function fitText(element: HTMLElement | null) {
@@ -83,15 +85,20 @@ export function Token({
   const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
   const style = { "--i": index, "--seat": by ? seatColor(by.seat) : undefined } as CSSProperties;
   const result = token.outcome?.result ?? null;
-  const className = ["token", result && `revealed ${result}`, open && "open"]
-    .filter(Boolean)
-    .join(" ");
   return (
-    <div className={className} style={style} data-token={index}>
+    <div
+      className="token"
+      style={style}
+      data-token={index}
+      data-result={result ?? undefined}
+      data-open={open || undefined}
+    >
       <div className="inner">
         <button
           type="button"
-          className="face front"
+          className={`face front`}
+          data-face
+          data-front
           ref={fitText}
           inert={Boolean(result)}
           tabIndex={tabIndex}
@@ -112,12 +119,13 @@ export function Token({
         </button>
         <button
           type="button"
-          className="face back"
+          className={`face back`}
+          data-face
           inert={!result}
           disabled={media?.kind !== "AUDIO"}
           onClick={() => media && playClip(media.url)}
         >
-          <span className="reveal" ref={fitText}>
+          <span className="reveal" data-reveal ref={fitText}>
             {media?.kind === "IMAGE" ? (
               <img className="photo" src={media.url} alt="" draggable={false} />
             ) : (
@@ -128,7 +136,7 @@ export function Token({
             {token.note && <small>{token.note}</small>}
           </span>
           {by && (
-            <span className="band">
+            <span className="band" data-band>
               {initial(by.name)}
               {result === "right" ? <CheckIcon size={14} /> : result === "wrong" && <CloseIcon />}
             </span>
@@ -138,7 +146,7 @@ export function Token({
       {source && (
         <button
           type="button"
-          className="credit"
+          className="absolute -top-2 -right-2 z-2 grid size-5.5 place-items-center rounded-full bg-board text-ink shadow-[0_3px_8px_rgb(0_0_0/30%)]"
           aria-label={t.source}
           onClick={() => window.open(source, "_blank", "noopener,noreferrer")}
         >
@@ -151,6 +159,9 @@ export function Token({
 
 export function Board({
   className = "",
+  phase,
+  turn,
+  paused,
   centre,
   seats,
   ref,
@@ -158,6 +169,9 @@ export function Board({
   children,
 }: {
   className?: string;
+  phase?: "lobby" | "playing" | "between" | "finished";
+  turn?: "mine" | "idle";
+  paused?: boolean;
   centre: ReactNode;
   seats?: ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -166,12 +180,19 @@ export function Board({
 }) {
   const t = useMessages();
   return (
-    <div className={`board ${className}`} ref={ref}>
-      <div className="prompt-card" ref={fitText}>
+    <div
+      className={`board ${className}`}
+      data-phase={phase}
+      data-turn={turn}
+      data-paused={paused || undefined}
+      ref={ref}
+    >
+      <div className="prompt-card" data-prompt-card ref={fitText}>
         {centre}
       </div>
       <div
         className="hand"
+        data-hand
         role="toolbar"
         aria-label={t.cards}
         tabIndex={-1}

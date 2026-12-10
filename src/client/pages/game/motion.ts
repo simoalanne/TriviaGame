@@ -6,7 +6,7 @@ import { seatColor } from "../../components/seat.ts";
 
 function flyChip(seat: number, from: Element | null, to: Element | null, lost: boolean, delay = 0) {
   if (!from || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const hand = from.closest(".hand")?.getBoundingClientRect();
+  const hand = from.closest("[data-hand]")?.getBoundingClientRect();
   const centre = (element: Element, within?: DOMRect) => {
     const rect = element.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
@@ -38,7 +38,7 @@ export function moveChips(before: GameView | null, after: GameView | null) {
     if (outcome.result === "right") {
       flyChip(by.seat, card, pot, false);
     } else {
-      const house = document.querySelector(".prompt-card");
+      const house = document.querySelector("[data-prompt-card]");
       flyChip(by.seat, card, house, true);
       for (let i = 0; i < by.points; i += 1) flyChip(by.seat, pot, house, true, i * 60);
     }

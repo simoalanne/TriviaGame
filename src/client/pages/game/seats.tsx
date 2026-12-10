@@ -5,7 +5,7 @@ import { CheckIcon, CrownIcon } from "../../components/icons.tsx";
 import { initial, seatColor } from "../../components/seat.ts";
 import { useMessages } from "../../messages.ts";
 
-const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+import "./seats.css";
 
 export function Seats({ game }: { game: GameView }) {
   const t = useMessages();
@@ -16,7 +16,9 @@ export function Seats({ game }: { game: GameView }) {
       {standings(game).map((p) => (
         <div
           key={p.id}
-          className={cls("seat", p.id === turn && "turn", turn !== null && p.out && "out")}
+          className="seat"
+          data-active={p.id === turn || undefined}
+          data-out={(turn !== null && p.out) || undefined}
           style={{ "--seat": seatColor(p.seat) } as CSSProperties}
         >
           {!lobby && (
@@ -30,12 +32,15 @@ export function Seats({ game }: { game: GameView }) {
             <span className="pawn">
               {initial(p.name)}
               {p.host && (
-                <span className="host" title={t.host}>
+                <span
+                  className="absolute -top-1 -left-1 grid size-3.75 place-items-center rounded-full bg-token text-token-ink shadow-[0_0_0_2px_var(--color-table-deep)]"
+                  title={t.host}
+                >
                   <CrownIcon />
                 </span>
               )}
               {lobby && p.ready && (
-                <span className="ready">
+                <span className="absolute -right-1 -bottom-1 grid size-3.75 place-items-center rounded-full bg-right text-white shadow-[0_0_0_2px_var(--color-table-deep)]">
                   <CheckIcon size={9} />
                 </span>
               )}

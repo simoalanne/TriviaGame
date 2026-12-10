@@ -1,0 +1,88 @@
+.board.demo {
+  --card-w: 76px;
+  width: 100%;
+  border-width: 8px;
+}
+
+.demo [data-hand] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  overflow: visible;
+  padding: 4px 12px;
+  mask-image: none;
+}
+
+.demo [data-token] {
+  width: var(--card-w);
+}
+
+.demo [data-prompt-card] {
+  width: min(100% - 32px, 320px);
+  min-height: 0;
+  padding: 10px 18px;
+}
+
+.demo [data-face] {
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.demo [data-reveal] b {
+  font-size: 14px;
+}
+
+.demo [data-reveal] small {
+  font-size: 8px;
+}
+
+.demo [data-band] {
+  height: 20px;
+  padding-inline: 7px;
+  font-size: 11px;
+}
+
+.demo [data-band] svg {
+  width: 11px;
+  height: 11px;
+}
+
+.demo [data-token] > div {
+  animation: demo-flip 14s infinite both;
+  animation-delay: calc(var(--i) * 1.4s);
+}
+
+@media (min-width: 721px) {
+  .board.demo {
+    gap: 12px;
+    border-radius: 22px 22px 50% 50% / 22px 22px 70px 70px;
+    padding: 16px 0 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .board.demo {
+    --card-w: 64px;
+  }
+
+  .demo [data-face] {
+    font-size: 10px;
+  }
+}
+
+@keyframes demo-flip {
+  0%,
+  6% {
+    transform: none;
+  }
+
+  10%,
+  70% {
+    transform: rotateY(180deg);
+  }
+
+  74%,
+  100% {
+    transform: none;
+  }
+}

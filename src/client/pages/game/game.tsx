@@ -21,7 +21,7 @@ import { Rules, SettingsButton } from "./settings.tsx";
 import { useGameSync } from "./sync.ts";
 import { Winner } from "./winner.tsx";
 
-const cls = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+import "./game.css";
 
 const placeholders = Array.from({ length: 10 }, () => ({
   text: "",
@@ -107,11 +107,11 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
       .querySelector(`[data-token="${opened}"]`)
       ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
     if (!mine) return;
-    const answers = ".choice:not(:disabled), .answer-form input:not(:disabled)";
+    const answers = "button[data-answer]:not(:disabled), input[data-answer]:not(:disabled)";
     if (fromKeyboard()) document.querySelector<HTMLElement>(answers)?.focus();
     else if (finePointer()) {
       document
-        .querySelector<HTMLElement>(".answer-form input:not(:disabled)")
+        .querySelector<HTMLElement>("input[data-answer]:not(:disabled)")
         ?.focus({ preventScroll: true });
     }
   }, [opened, mine]);
@@ -119,7 +119,7 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
   useEffect(() => {
     if (!mine || opened !== null || !fromKeyboard()) return;
     const active = document.activeElement;
-    if (active && active !== document.body && !active.closest(".actions")) return;
+    if (active && active !== document.body && !active.closest("[data-actions]")) return;
     focusCard(current);
   }, [mine, opened, resolved, current]);
 
@@ -205,14 +205,14 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
 
   return (
     <div
-      className="shell game"
+      className={`shell game`}
       style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
     >
       <Header path={`/g/${code}`} start={status} className="game-header">
         <Rules className="pill w-[34px] justify-center px-0" />
         <button
           type="button"
-          className="pill code-pill tracking-[0.14em]"
+          className={`pill tracking-[0.14em] code-pill`}
           onClick={copyInvite}
           aria-label={t.copyInvite}
         >
@@ -221,13 +221,16 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
         </button>
         <button
           type="button"
-          className={cls("pill leave", confirmLeave && "confirm")}
+          className="group pill data-confirm:border-wrong data-confirm:text-[#f1c4b9]"
+          data-confirm={confirmLeave || undefined}
           aria-label={t.leaveGame}
           disabled={actions.leaving}
           onClick={() => (confirmLeave ? actions.leave() : setConfirmLeave(true))}
         >
           <LeaveIcon />
-          <span className="label">{t.leave}</span>
+          <span className="max-w-0 overflow-hidden [transition:max-width_0.25s] group-data-confirm:max-w-20">
+            {t.leave}
+          </span>
         </button>
       </Header>
 
@@ -235,14 +238,17 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
         <Board
           key={game.phase === "lobby" ? "lobby" : game.roundNumber}
           ref={timerRef}
-          className={cls(
-            lobby ? "lobby" : "dealt",
-            myTurn && "myturn",
-            playing && !myTurn && "idle",
-            paused && "paused",
-            game.phase === "roundOver" && "between",
-            finished && "finished",
-          )}
+          phase={
+            lobby
+              ? "lobby"
+              : finished
+                ? "finished"
+                : game.phase === "roundOver"
+                  ? "between"
+                  : "playing"
+          }
+          turn={myTurn ? "mine" : playing ? "idle" : undefined}
+          paused={paused}
           centre={centre}
           seats={<Seats game={game} />}
           onKeyDown={onHandKey}
@@ -290,7 +296,11 @@ function GameApp({ code, onNotSeated }: { code: string; onNotSeated: () => void 
       </main>
 
       {lobby && <Footer />}
-      {toast && <output className="toast">{toast}</output>}
+      {toast && (
+        <output className="fixed top-[calc(14px+env(safe-area-inset-top))] left-1/2 z-30 -translate-x-1/2 rounded-full bg-board px-3.5 py-2 text-[13px] font-semibold text-ink">
+          {toast}
+        </output>
+      )}
       <p className="sr-only" aria-live="polite">
         {news}
       </p>

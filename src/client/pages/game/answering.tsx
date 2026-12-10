@@ -6,6 +6,8 @@ import { ArrowIcon, PauseIcon, PlayIcon } from "../../components/icons.tsx";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
+import "./answering.css";
+
 export function CardPrompt({
   card,
   canPause,
@@ -22,7 +24,7 @@ export function CardPrompt({
       {canPause && (
         <button
           type="button"
-          className="pause"
+          className="absolute top-2 right-2 grid size-7 place-items-center rounded-full text-ink/55 hover:bg-ink/8 hover:text-ink"
           aria-label={t.pauseTimer}
           onClick={() => actions.pause(true)}
         >
@@ -47,7 +49,7 @@ export function PausedNotice({
     return (
       <button
         type="button"
-        className="glyph"
+        className="grid size-14 place-items-center rounded-full bg-ink text-board [&_svg]:size-5.5"
         aria-label={t.resumeTimer}
         onClick={() => actions.pause(false)}
       >
@@ -57,7 +59,7 @@ export function PausedNotice({
   }
   return (
     <>
-      <span className="glyph">
+      <span className="grid size-14 place-items-center rounded-full bg-ink text-board [&_svg]:size-5.5">
         <PauseIcon />
       </span>
       {host && (
@@ -109,14 +111,15 @@ export function AnswerControls({
   };
 
   return (
-    <div className="actions">
+    <div className="actions" data-actions>
       {showAnswers && card.choices && (
-        <div className="choices">
+        <div className="flex flex-wrap justify-center gap-2">
           {card.choices.map((choice) => (
             <button
               key={choice}
               type="button"
-              className="choice"
+              className="min-h-12 min-w-13 rounded-xl bg-board px-4 font-display text-[17px] leading-[normal] font-[650] text-ink shadow-[0_4px_0_var(--color-board-edge)] [transition:translate_0.15s,opacity_0.15s] enabled:hover:-translate-y-0.5 disabled:opacity-40"
+              data-answer
               disabled={!armed}
               onClick={() => submit(choice)}
               onKeyDown={onKey}
@@ -127,9 +130,10 @@ export function AnswerControls({
         </div>
       )}
       {showAnswers && !card.choices && (
-        <form className="answer-form" onSubmit={onText} key={opened ?? "none"}>
+        <form className="flex w-[460px] max-w-full gap-2" onSubmit={onText} key={opened ?? "none"}>
           <input
             name="answer"
+            data-answer
             size={1}
             enterKeyHint="send"
             className="input min-w-0 flex-1 rounded-full"

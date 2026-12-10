@@ -74,7 +74,10 @@ export function Landing({ notFound, invite }: { notFound?: boolean; invite?: str
           </h1>
           <p className="mt-3 text-[17px] text-muted">{t.description}</p>
         </div>
-        <form className="panel [grid-area:play]" onSubmit={onSubmit}>
+        <form
+          className="grid gap-3.5 rounded-[22px] bg-board p-5 text-ink shadow-[0_24px_48px_rgb(0_0_0/45%)] [grid-area:play]"
+          onSubmit={onSubmit}
+        >
           <label className="grid gap-1.5">
             <span className="text-xs font-semibold text-ink/60">{t.yourName}</span>
             <input

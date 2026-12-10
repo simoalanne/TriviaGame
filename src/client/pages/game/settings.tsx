@@ -9,6 +9,8 @@ import { CloseIcon, RulesIcon } from "../../components/icons.tsx";
 import { messages, useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
 
+import "./settings.css";
+
 const flip = <T,>(items: T[], item: T) =>
   items.includes(item) ? items.filter((i) => i !== item) : [...items, item];
 
@@ -94,7 +96,7 @@ function Slider({ label, value, min, max, step = 1, format, suggested, onCommit 
         onKeyUp={commit}
         onBlur={commit}
       />
-      <div className="seg justify-self-start">
+      <div className={`seg justify-self-start`}>
         {suggested.map((option) => (
           <button
             key={option.label}
@@ -135,7 +137,7 @@ function Chips<T extends string | number>({
           <button
             key={option}
             type="button"
-            className="chip"
+            className="rounded-full border border-line px-[11px] py-1.5 text-[13px] font-[650] text-muted aria-pressed:border-board aria-pressed:bg-board aria-pressed:text-ink"
             aria-pressed={picked.includes(option)}
             onClick={() => onChange(flip(picked, option))}
           >
@@ -230,7 +232,7 @@ function Settings({
       />
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-sm font-semibold">{t.openPlay}</legend>
-        <div className="seg justify-self-start">
+        <div className={`seg justify-self-start`}>
           {(["MATCH", "TYPE"] as const).map((play) => (
             <button
               key={play}
@@ -262,7 +264,7 @@ function Settings({
         />
         <fieldset className="grid gap-2.5">
           <legend className="mb-2.5 text-sm font-semibold">{t.difficulty}</legend>
-          <div className="seg justify-self-start">
+          <div className={`seg justify-self-start`}>
             {(["EASY", "MEDIUM", "HARD"] as const).map((level) => (
               <button
                 key={level}
