@@ -5,6 +5,8 @@ import { Rejected, type Rejection } from "./rejections.ts";
 import { anyCard } from "./settings.ts";
 import type { Game, Playing, RoundOver } from "./state.ts";
 import {
+  ABSENT_AFTER_MS,
+  removeAbsent,
   answer,
   bank,
   createGame,
@@ -354,5 +356,28 @@ describe("rounds", () => {
     expect((view(game) as Playing).round.choices).toEqual(["1", "2", "3"]);
     const after = reply(game, "ann", "2", "3", 1);
     expect((view(after) as Playing).round.choices).toEqual(["1", "3"]);
+  });
+});
+
+describe("absence", () => {
+  const grace = ABSENT_AFTER_MS;
+
+  test("a player is removed only after the grace period", () => {
+    const game = playing(["ann", "ben", "cid"]);
+    const seen = { ann: 0, ben: 0, cid: 0 };
+    expect(removeAbsent(game, seen, grace)).toBe(game);
+    const next = removeAbsent(game, { ...seen, ann: grace + 1, cid: grace + 1 }, grace + 1);
+    expect(next?.players.map((p) => p.id)).toEqual(["ann", "cid"]);
+  });
+
+  test("an absent player on turn passes the turn, and an absent host hands it on", () => {
+    const game = playing(["ann", "ben", "cid"]);
+    const next = removeAbsent(game, { ann: 0, ben: grace + 1, cid: grace + 1 }, grace + 1);
+    expect(next?.phase === "playing" && next.turn).toBe("ben");
+    expect(next?.host).toBe("ben");
+  });
+
+  test("a game nobody is in any more is removed", () => {
+    expect(removeAbsent(lobby("ann", "ben"), {}, grace + 1)).toBeNull();
   });
 });

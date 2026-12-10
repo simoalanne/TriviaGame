@@ -1,12 +1,12 @@
 import { routeError } from "@better-rest/server";
-import { eq, lt, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Client } from "pg";
 import * as z from "zod";
 
 import { Rejected, rejections } from "../../shared/game/rejections.ts";
 import { anyCard } from "../../shared/game/settings.ts";
 import type { Game } from "../../shared/game/state.ts";
-import { createGame } from "../../shared/game/transitions.ts";
+import { ABSENT_AFTER_MS, createGame, removeAbsent } from "../../shared/game/transitions.ts";
 import { db, games } from "../db.ts";
 import { countCards, type Tx } from "./dealing.ts";
 
@@ -18,7 +18,6 @@ export const ActionRejected = routeError("ACTION_REJECTED", {
 });
 
 const CHANNEL = "games";
-const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
 const newCode = () =>
   Array.from(
@@ -27,14 +26,13 @@ const newCode = () =>
   ).join("");
 
 export async function create(hostName: string) {
-  await db.delete(games).where(lt(games.updatedAt, new Date(Date.now() - STALE_AFTER_MS)));
   const matching = await countCards(db, anyCard);
   const host = { id: crypto.randomUUID(), name: hostName };
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const game = createGame(newCode(), host, matching);
     const inserted = await db
       .insert(games)
-      .values({ code: game.code, state: game })
+      .values({ code: game.code, state: game, seen: { [host.id]: Date.now() } })
       .onConflictDoNothing()
       .returning();
     if (inserted.length) return { code: game.code, playerId: host.id };
@@ -54,13 +52,18 @@ export async function load(code: string) {
  */
 export async function act(
   code: string,
-  fn: (game: Game, now: number, tx: Tx) => Game | null | Promise<Game | null>,
+  fn: (
+    game: Game,
+    now: number,
+    tx: Tx,
+    seen: Record<string, number>,
+  ) => Game | null | Promise<Game | null>,
 ) {
   try {
     return await db.transaction(async (tx) => {
       const [row] = await tx.select().from(games).where(eq(games.code, code)).for("update");
       if (!row) throw new GameNotFound();
-      const next = await fn(row.state, Date.now(), tx);
+      const next = await fn(row.state, Date.now(), tx, row.seen);
       if (JSON.stringify(next) === JSON.stringify(row.state)) return { version: row.version };
       if (next === null) {
         await tx.delete(games).where(eq(games.code, code));
@@ -76,6 +79,36 @@ export async function act(
   } catch (error) {
     if (error instanceof Rejected) throw new ActionRejected({ data: { reason: error.reason } });
     throw error;
+  }
+}
+
+/** Records that a player is connected, without changing the game or notifying anyone. */
+export async function touch(code: string, playerId: string) {
+  await db
+    .update(games)
+    .set({
+      seen: sql`${games.seen} || jsonb_build_object(${playerId}::text, ${Date.now()}::bigint)`,
+    })
+    .where(eq(games.code, code));
+}
+
+let swept = 0;
+
+/** Removes absent players from games nobody has been seen in, at most once a minute. */
+export async function sweepAbandoned() {
+  const now = Date.now();
+  if (now - swept < 60_000) return;
+  swept = now;
+  const cutoff = now - ABSENT_AFTER_MS;
+  const abandoned = await db
+    .select({ code: games.code })
+    .from(games)
+    .where(
+      sql`not exists (select from jsonb_each_text(${games.seen}) s where s.value::bigint >= ${cutoff})`,
+    )
+    .limit(100);
+  for (const { code } of abandoned) {
+    await act(code, (g, at, _, seen) => removeAbsent(g, seen, at)).catch(() => {});
   }
 }
 

@@ -209,8 +209,18 @@ export function leave(game: Game, id: string, now: number): Game | null {
   return game.turn === id ? advance(left, now, index - 1) : left;
 }
 
-export function disconnect(game: Game, id: string): Game {
-  return game.phase === "playing" && game.turn === id ? { ...game, opened: null } : game;
+export const ABSENT_AFTER_MS = 30_000;
+
+/** Players not seen for longer than the grace period, given when each was last seen. */
+export const absentees = (game: Game, seen: Record<string, number>, now: number) =>
+  game.players.filter((p) => (seen[p.id] ?? 0) < now - ABSENT_AFTER_MS).map((p) => p.id);
+
+/** Removes absent players as if they left. Returns null when nobody is left. */
+export function removeAbsent(game: Game, seen: Record<string, number>, now: number) {
+  return absentees(game, seen, now).reduce<Game | null>(
+    (next, id) => next && leave(next, id, now),
+    game,
+  );
 }
 
 function advance(

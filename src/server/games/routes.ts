@@ -14,6 +14,8 @@ import {
   load,
   NotInGame,
   requirePlayer,
+  sweepAbandoned,
+  touch,
 } from "./store.ts";
 import { stream } from "./stream.ts";
 
@@ -34,6 +36,7 @@ const clearedPlayerCookie = new Bun.Cookie(PLAYER_COOKIE, "", {
 }).serialize();
 
 async function seated(cookie: string | undefined) {
+  await sweepAbandoned();
   const player = readPlayer(cookie);
   const row = player && (await load(player.code));
   return row && player && row.state.players.some((p) => p.id === player.id)
@@ -102,6 +105,7 @@ export const gameRoutes = {
       const seat = await seated(headers.cookie);
       if (seat) return respond(seat);
       const id = crypto.randomUUID();
+      await touch(params.code, id);
       await act(params.code, (g) => rules.join(g, id, body.name));
       return respond({ code: params.code }, { cookies: [playerCookie(params.code, id)] });
     }),

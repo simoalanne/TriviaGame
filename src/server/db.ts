@@ -56,5 +56,6 @@ export const games = snakeCase.table("games", {
   code: text().primaryKey(),
   state: jsonb().$type<Game>().notNull(),
   version: integer().notNull().default(0),
+  seen: jsonb().$type<Record<string, number>>().notNull().default({}),
   updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
