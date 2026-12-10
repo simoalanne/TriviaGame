@@ -6,9 +6,6 @@ export const finePointer = () => matchMedia("(pointer: fine)").matches;
 
 export const fromKeyboard = () => keyboardUser && finePointer();
 
-export const focusCard = (index: number) =>
-  document.querySelector<HTMLElement>(`[data-token="${index}"] [data-front]`)?.focus();
-
 export function useKeyboardTracking() {
   useEffect(() => {
     const keys = () => (keyboardUser = true);

@@ -4,7 +4,7 @@
   border-width: 8px;
 }
 
-.demo [data-hand] {
+.demo .hand {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -13,41 +13,41 @@
   mask-image: none;
 }
 
-.demo [data-token] {
+.demo .token {
   width: var(--card-w);
 }
 
-.demo [data-prompt-card] {
+.demo .prompt-card {
   width: min(100% - 32px, 320px);
   min-height: 0;
   padding: 10px 18px;
 }
 
-.demo [data-face] {
+.demo .face {
   border-radius: 9px;
   font-size: 13px;
 }
 
-.demo [data-reveal] b {
+.demo .reveal b {
   font-size: 14px;
 }
 
-.demo [data-reveal] small {
+.demo .reveal small {
   font-size: 8px;
 }
 
-.demo [data-band] {
+.demo .band {
   height: 20px;
   padding-inline: 7px;
   font-size: 11px;
 }
 
-.demo [data-band] svg {
+.demo .band svg {
   width: 11px;
   height: 11px;
 }
 
-.demo [data-token] > div {
+.demo .token > div {
   animation: demo-flip 14s infinite both;
   animation-delay: calc(var(--i) * 1.4s);
 }
@@ -65,7 +65,7 @@
     --card-w: 64px;
   }
 
-  .demo [data-face] {
+  .demo .face {
     font-size: 10px;
   }
 }

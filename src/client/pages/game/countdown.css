@@ -1,0 +1,37 @@
+@property --left {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --ring {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+[data-countdown] {
+  animation: countdown linear both;
+}
+
+[data-countdown="hurry"] {
+  animation-name: countdown, hurry;
+  animation-timing-function: linear, step-end;
+}
+
+@keyframes countdown {
+  from {
+    --left: 1;
+  }
+
+  to {
+    --left: 0;
+  }
+}
+
+@keyframes hurry {
+  75%,
+  to {
+    --ring: var(--color-wrong);
+  }
+}

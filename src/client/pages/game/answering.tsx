@@ -1,9 +1,10 @@
 import { ArrowRightIcon } from "lucide-react";
-import type { FormEvent, KeyboardEvent } from "react";
+import { useEffect, useRef, type FormEvent, type KeyboardEvent, type Ref } from "react";
 
 import type { GameView, Standing } from "../../../shared/game/view.ts";
 import { useMessages } from "../../messages.ts";
 import type { GameActions } from "./actions.ts";
+import { finePointer, fromKeyboard } from "./input-mode.ts";
 
 import "./answering.css";
 
@@ -13,7 +14,9 @@ export function AnswerControls({
   myTurn,
   actions,
   onCancel,
+  ref,
 }: {
+  ref?: Ref<HTMLDivElement>;
   game: GameView;
   me: Standing | undefined;
   myTurn: boolean;
@@ -27,6 +30,14 @@ export function AnswerControls({
   const paused = game.phase === "playing" && game.clock !== null && "pausedLeft" in game.clock;
   const armed = myTurn && opened !== null;
   const showAnswers = card && !paused;
+  const typed = !card?.choices;
+  const first = useRef<HTMLButtonElement & HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!armed) return;
+    if (fromKeyboard()) first.current?.focus();
+    else if (finePointer() && typed) first.current?.focus({ preventScroll: true });
+  }, [armed, opened, typed]);
 
   const submit = (given: string) => {
     if (opened === null || !given.trim()) return;
@@ -47,15 +58,15 @@ export function AnswerControls({
   };
 
   return (
-    <div className="actions" data-actions>
+    <div className="actions" ref={ref}>
       {showAnswers && card.choices && (
         <div className="flex flex-wrap justify-center gap-2">
-          {card.choices.map((choice) => (
+          {card.choices.map((choice, index) => (
             <button
               key={choice}
+              ref={index === 0 ? first : undefined}
               type="button"
               className="min-h-12 min-w-13 rounded-xl bg-board px-4 font-display text-[17px] leading-[normal] font-[650] text-ink shadow-[0_4px_0_var(--color-board-edge)] [transition:translate_0.15s,opacity_0.15s] enabled:hover:-translate-y-0.5 disabled:opacity-40"
-              data-answer
               disabled={!armed}
               onClick={() => submit(choice)}
               onKeyDown={onKey}
@@ -69,7 +80,7 @@ export function AnswerControls({
         <form className="flex w-[460px] max-w-full gap-2" onSubmit={onText} key={opened ?? "none"}>
           <input
             name="answer"
-            data-answer
+            ref={first}
             size={1}
             enterKeyHint="send"
             className="input min-w-0 flex-1 rounded-full"

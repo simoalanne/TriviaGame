@@ -36,24 +36,6 @@
     0 10px 24px rgb(0 0 0 / 35%);
 }
 
-.prompt-card::after {
-  position: absolute;
-  right: 16px;
-  bottom: 7px;
-  left: 16px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--ring);
-  content: "";
-  opacity: 0;
-  scale: var(--left) 1;
-  transform-origin: left;
-}
-
-[data-phase="between"] .prompt-card::after {
-  opacity: 1;
-}
-
 .prompt-card .pill {
   border-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
 }
@@ -75,6 +57,7 @@
 .token {
   position: relative;
   aspect-ratio: 5 / 7;
+  container-type: size;
   perspective: 800px;
   scroll-snap-align: center;
   transition:
@@ -99,7 +82,7 @@
   background: var(--color-board);
   padding: 14px 10px;
   color: var(--color-ink);
-  font: 650 calc(17px * var(--fit, 1)) / 1.1 var(--font-display);
+  font: 650 calc(12cqi * var(--fit, 1)) / 1.1 var(--font-display);
   text-align: center;
   text-wrap: balance;
   backface-visibility: hidden;
@@ -178,13 +161,13 @@
 
 .reveal small {
   color: color-mix(in srgb, var(--color-ink) 65%, transparent);
-  font: 700 calc(11px * var(--fit, 1)) / 1.15 var(--font-sans);
+  font: 700 calc(8cqi * var(--fit, 1)) / 1.15 var(--font-sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .reveal b {
-  font-size: calc(20px * var(--fit, 1));
+  font-size: calc(14cqi * var(--fit, 1));
   font-weight: 800;
 }
 
@@ -251,12 +234,12 @@
   content: none;
 }
 
-:is([data-phase="playing"], [data-phase="between"], [data-phase="finished"]) .token .inner {
+:is([data-phase="playing"], [data-phase="roundOver"], [data-phase="finished"]) .token .inner {
   animation: deal 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
   animation-delay: calc(var(--i) * 60ms);
 }
 
-:is([data-phase="playing"], [data-phase="between"], [data-phase="finished"]) .token .face {
+:is([data-phase="playing"], [data-phase="roundOver"], [data-phase="finished"]) .token .face {
   animation: deal-fade 0.5s ease-out backwards;
   animation-delay: calc(var(--i) * 60ms);
 }

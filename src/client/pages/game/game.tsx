@@ -10,17 +10,20 @@ import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "rea
 
 import { standings } from "../../../shared/game/view.ts";
 import { client } from "../../api.ts";
-import { Board, playClip, stopClip, Token } from "../../components/board.tsx";
+import { playClip, stopClip } from "../../components/audio-clip.ts";
+import { Board, Token } from "../../components/board.tsx";
 import { Footer } from "../../components/footer.tsx";
 import { Header } from "../../components/header.tsx";
 import { seatColor } from "../../components/pawn.tsx";
 import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
 import { useGameActions } from "./actions.ts";
+import { useAnchors } from "./anchors.ts";
 import { announce } from "./announce.ts";
 import { AnswerControls } from "./answering.tsx";
-import { finePointer, focusCard, fromKeyboard, useKeyboardTracking } from "./focus.ts";
+import { ChipFlights, plotFlights, type Flight } from "./chip-flights.tsx";
+import { Countdown } from "./countdown.tsx";
+import { fromKeyboard, useKeyboardTracking } from "./input-mode.ts";
 import { LobbyControls } from "./lobby.tsx";
-import { moveChips, useTimerRing } from "./motion.ts";
 import { CardPrompt, PausedNotice } from "./prompt.tsx";
 import { Rules } from "./rules.tsx";
 import { Seats } from "./seats.tsx";
@@ -70,9 +73,12 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
   const [confirmLeave, askToConfirm] = useFleeting<true>(2500);
   const [cursor, setCursor] = useState(0);
   const [news, setNews] = useState("");
+  const [flights, setFlights] = useState<Flight[]>([]);
+  const anchors = useAnchors();
   const sync = useGameSync(code, {
     onChange: (before, after, me) => {
-      moveChips(before, after);
+      const plotted = plotFlights(before, after, anchors);
+      if (plotted.length) setFlights((current) => [...current, ...plotted]);
       const said = announce(before, after, me, t);
       if (said) setNews(said);
     },
@@ -81,11 +87,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
   const { game, me, offset, unreachable } = sync;
   const actions = useGameActions(code, sync, (error) => show(describe(error, t)));
 
-  useEffect(() => {
-    document.title = `${code} · ${appName}`;
-  }, [code]);
   useKeyboardTracking();
-  const timerRef = useTimerRing(game, offset);
   const playing = game?.phase === "playing" ? game : null;
   const paused = Boolean(playing?.clock && "pausedLeft" in playing.clock);
   const round = game && game.phase !== "lobby" ? game.round : null;
@@ -104,25 +106,17 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
 
   useEffect(() => {
     if (opened === null) return;
-    document
-      .querySelector(`[data-token="${opened}"]`)
+    anchors
+      .get(`token:${opened}`)
       ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    if (!mine) return;
-    const answers = "button[data-answer]:not(:disabled), input[data-answer]:not(:disabled)";
-    if (fromKeyboard()) document.querySelector<HTMLElement>(answers)?.focus();
-    else if (finePointer()) {
-      document
-        .querySelector<HTMLElement>("input[data-answer]:not(:disabled)")
-        ?.focus({ preventScroll: true });
-    }
-  }, [opened, mine]);
+  }, [anchors, opened]);
 
   useEffect(() => {
     if (!mine || opened !== null || !fromKeyboard()) return;
     const active = document.activeElement;
-    if (active && active !== document.body && !active.closest("[data-actions]")) return;
-    focusCard(current);
-  }, [mine, opened, resolved, current]);
+    if (active && active !== document.body && !anchors.get("actions")?.contains(active)) return;
+    anchors.get(`token:${current}`)?.focus();
+  }, [anchors, mine, opened, resolved, current]);
 
   if (!game) {
     return (
@@ -159,7 +153,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
     event.preventDefault();
     const index = unanswered[(step + unanswered.length) % unanswered.length] ?? current;
     setCursor(index);
-    focusCard(index);
+    anchors.get(`token:${index}`)?.focus();
   };
 
   const status = game.phase !== "lobby" && (
@@ -189,11 +183,22 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
       <PausedNotice host={host} isHost={meP?.host ?? false} actions={actions} />
     ) : (
       round && (
-        <CardPrompt
-          card={round}
-          canPause={Boolean(meP?.host && playing?.clock)}
-          actions={actions}
-        />
+        <>
+          <CardPrompt
+            card={round}
+            canPause={Boolean(meP?.host && playing?.clock)}
+            actions={actions}
+          />
+          {game.phase === "roundOver" && (
+            <Countdown
+              className="absolute right-4 bottom-[7px] left-4 h-[3px] origin-left rounded-xs bg-missed [scale:var(--left)_1]"
+              total={game.settings.revealSeconds * 1000}
+              endsAt={game.revealEndsAt}
+              pausedLeft={null}
+              offset={offset}
+            />
+          )}
+        </>
       )
     );
 
@@ -202,6 +207,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
       className={`shell game`}
       style={{ "--me": meP ? seatColor(meP.seat) : undefined } as CSSProperties}
     >
+      <title>{`${code} · ${appName}`}</title>
       <Header path={`/g/${code}`} start={status} className="game-header">
         <Rules className="pill w-[34px] justify-center px-0" />
         <button
@@ -231,20 +237,13 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
       <main className="grid flex-1 content-start gap-4">
         <Board
           key={game.phase === "lobby" ? "lobby" : game.roundNumber}
-          ref={timerRef}
-          phase={
-            lobby
-              ? "lobby"
-              : finished
-                ? "finished"
-                : game.phase === "roundOver"
-                  ? "between"
-                  : "playing"
-          }
+          promptRef={anchors.ref("prompt")}
+          handRef={anchors.ref("hand")}
+          phase={game.phase}
           turn={mine ? "mine" : playing ? "idle" : undefined}
           paused={paused}
           centre={centre}
-          seats={<Seats game={game} />}
+          seats={<Seats game={game} offset={offset} potRef={(id) => anchors.ref(`pot:${id}`)} />}
           onKeyDown={onHandKey}
         >
           {lobby &&
@@ -263,6 +262,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
               return (
                 <Token
                   key={index}
+                  ref={anchors.ref(`token:${index}`)}
                   token={token}
                   index={index}
                   by={by}
@@ -280,7 +280,14 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
             })}
         </Board>
 
-        <AnswerControls game={game} me={meP} myTurn={mine} actions={actions} onCancel={setCursor} />
+        <AnswerControls
+          ref={anchors.ref("actions")}
+          game={game}
+          me={meP}
+          myTurn={mine}
+          actions={actions}
+          onCancel={setCursor}
+        />
       </main>
 
       {lobby && <Footer />}
@@ -289,6 +296,10 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
           {toast}
         </output>
       )}
+      <ChipFlights
+        flights={flights}
+        onLanded={(id) => setFlights((current) => current.filter((flight) => flight.id !== id))}
+      />
       <p className="sr-only" aria-live="polite">
         {news}
       </p>

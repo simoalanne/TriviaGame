@@ -27,16 +27,16 @@
   box-shadow: inset 0 0 0 2px var(--color-line);
 }
 
-.seat[data-active] .pot::before {
+.ring {
+  --ring: var(--seat);
   position: absolute;
   inset: -7px;
   border-radius: 50%;
   background: conic-gradient(var(--ring) calc(var(--left) * 360deg), var(--color-line) 0);
-  content: "";
   mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
 }
 
-[data-paused] .seat[data-active] .pot::before {
+[data-paused] .ring {
   opacity: 0.3;
 }
 
@@ -59,16 +59,6 @@
   margin: calc(var(--stake) / -2);
   translate: 0 calc(6px - var(--n) * 4px);
   animation: land 0.25s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-}
-
-.stake.flying {
-  --stake: 40px;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  margin: calc(var(--stake) / -2);
-  pointer-events: none;
 }
 
 .plate {

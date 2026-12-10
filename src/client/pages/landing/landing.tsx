@@ -48,10 +48,6 @@ export function Landing({ notFound, invite }: { notFound?: boolean; invite?: str
   const join = useMutation(queries.games.join.mutationOptions(enter));
   const pending = create.isPending || join.isPending;
 
-  useEffect(() => {
-    if (invite) document.title = `${t.join} ${invite} · ${appName}`;
-  }, [invite, t]);
-
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
@@ -65,6 +61,7 @@ export function Landing({ notFound, invite }: { notFound?: boolean; invite?: str
 
   return (
     <div className="shell">
+      <title>{invite ? `${t.join} ${invite} · ${appName}` : appName}</title>
       <Header path={invite && `/g/${invite}`} />
       <main className="grid flex-1 grid-cols-1 content-start items-center gap-6 pt-[2vh] [grid-template-areas:'title''play''demo''rules'] md:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] md:content-center md:gap-x-12 md:pt-[3vh] md:[grid-template-areas:'title_play''demo_play''rules_play']">
         <div className="[grid-area:title]">

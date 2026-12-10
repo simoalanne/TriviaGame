@@ -78,7 +78,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not([data-countdown]),
     *::before,
     *::after {
       animation: none !important;

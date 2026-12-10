@@ -1,0 +1,21 @@
+.stake.flying {
+  --stake: 40px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  margin: calc(var(--stake) / -2);
+  pointer-events: none;
+  animation: fly 450ms cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes fly {
+  from {
+    translate: var(--from);
+  }
+
+  to {
+    translate: var(--to);
+    opacity: var(--landing);
+  }
+}

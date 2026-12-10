@@ -10,56 +10,23 @@ import {
 import type { Player } from "../../shared/game/state.ts";
 import type { VisibleToken } from "../../shared/game/view.ts";
 import { useMessages } from "../messages.ts";
+import { playClip } from "./audio-clip.ts";
 import { initial, seatColor } from "./pawn.tsx";
 
 import "./board.css";
 
 type Seated = Pick<Player, "name" | "seat">;
 
-function fitText(element: HTMLElement | null) {
-  if (!element) return;
-  const overflows = () =>
-    element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
-  const fit = () => {
-    let scale = 1;
-    element.style.setProperty("--fit", "1");
-    while (scale > 0.5 && overflows()) {
-      scale -= 0.05;
-      element.style.setProperty("--fit", String(scale));
-    }
-  };
-  const resized = new ResizeObserver(fit);
-  const changed = new MutationObserver(fit);
-  resized.observe(element);
-  changed.observe(element, { subtree: true, childList: true, characterData: true });
-  return () => {
-    resized.disconnect();
-    changed.disconnect();
-  };
-}
+const longestWord = (text: string) => Math.max(...text.split(/\s+/).map((word) => word.length));
+
+const fit = (text: string, capacity: number, width: number) =>
+  Math.max(0.5, Math.min(1, Math.sqrt(capacity / text.length), width / longestWord(text)));
 
 function commonsPage(url: string) {
   const file = url.match(
     /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/|transcoded\/)?\w\/\w\w\/([^/]+)/,
   )?.[1];
   return file && `https://commons.wikimedia.org/wiki/File:${file}`;
-}
-
-let clip: { audio: HTMLAudioElement; timer: ReturnType<typeof setTimeout> } | null = null;
-
-export function stopClip() {
-  if (!clip) return;
-  clip.audio.pause();
-  clearTimeout(clip.timer);
-  clip = null;
-}
-
-export function playClip(url: string) {
-  stopClip();
-  const audio = new Audio(url);
-  audio.volume = 0.4;
-  audio.play().catch(() => {});
-  clip = { audio, timer: setTimeout(() => audio.pause(), 5000) };
 }
 
 export function Token({
@@ -70,7 +37,9 @@ export function Token({
   tabIndex,
   disabled,
   onClick,
+  ref,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   token: VisibleToken;
   index: number;
   by?: Seated | null;
@@ -84,22 +53,25 @@ export function Token({
   const source = media && commonsPage(media.url);
   const label = token.text ?? media?.alt ?? (media ? `${t.media[media.kind]} ${index + 1}` : "");
   const style = { "--i": index, "--seat": by ? seatColor(by.seat) : undefined } as CSSProperties;
+  const back = [token.answer ?? "", token.text ?? "", token.note ?? ""].join(" ");
+  const fronted = { "--fit": fit(token.text ?? "", 40, 11) } as CSSProperties;
+  const backed = {
+    "--fit": Math.min(fit(back, 36, 12), fit(token.answer ?? "", 16, 8)),
+  } as CSSProperties;
   const result = token.outcome?.result ?? null;
   return (
     <div
       className="token"
       style={style}
-      data-token={index}
       data-result={result ?? undefined}
       data-open={open || undefined}
     >
       <div className="inner">
         <button
           type="button"
-          className={`face front`}
-          data-face
-          data-front
-          ref={fitText}
+          className="face front"
+          style={fronted}
+          ref={ref}
           inert={Boolean(result)}
           tabIndex={tabIndex}
           disabled={disabled}
@@ -119,13 +91,12 @@ export function Token({
         </button>
         <button
           type="button"
-          className={`face back`}
-          data-face
+          className="face back"
           inert={!result}
           disabled={media?.kind !== "AUDIO"}
           onClick={() => media && playClip(media.url)}
         >
-          <span className="reveal" data-reveal ref={fitText}>
+          <span className="reveal" style={backed}>
             {media?.kind === "IMAGE" ? (
               <img className="photo" src={media.url} alt="" draggable={false} />
             ) : (
@@ -136,7 +107,7 @@ export function Token({
             {token.note && <small>{token.note}</small>}
           </span>
           {by && (
-            <span className="band" data-band>
+            <span className="band">
               {initial(by.name)}
               {result === "right" ? <CheckIcon /> : result === "wrong" && <XIcon />}
             </span>
@@ -144,14 +115,15 @@ export function Token({
         </button>
       </div>
       {source && (
-        <button
-          type="button"
+        <a
+          href={source}
+          target="_blank"
+          rel="noreferrer"
           className="absolute -top-2 -right-2 z-2 grid size-5.5 place-items-center rounded-full bg-board text-ink shadow-[0_3px_8px_rgb(0_0_0/30%)]"
           aria-label={t.source}
-          onClick={() => window.open(source, "_blank", "noopener,noreferrer")}
         >
           <InfoIcon size={14} />
-        </button>
+        </a>
       )}
     </div>
   );
@@ -164,17 +136,19 @@ export function Board({
   paused,
   centre,
   seats,
-  ref,
+  promptRef,
+  handRef,
   onKeyDown,
   children,
 }: {
   className?: string;
-  phase?: "lobby" | "playing" | "between" | "finished";
+  phase?: "lobby" | "playing" | "roundOver" | "finished";
   turn?: "mine" | "idle";
   paused?: boolean;
   centre: ReactNode;
   seats?: ReactNode;
-  ref?: Ref<HTMLDivElement>;
+  promptRef?: Ref<HTMLDivElement>;
+  handRef?: Ref<HTMLDivElement>;
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   children: ReactNode;
 }) {
@@ -185,14 +159,13 @@ export function Board({
       data-phase={phase}
       data-turn={turn}
       data-paused={paused || undefined}
-      ref={ref}
     >
-      <div className="prompt-card" data-prompt-card ref={fitText}>
+      <div className="prompt-card" ref={promptRef}>
         {centre}
       </div>
       <div
         className="hand"
-        data-hand
+        ref={handRef}
         role="toolbar"
         aria-label={t.cards}
         tabIndex={-1}

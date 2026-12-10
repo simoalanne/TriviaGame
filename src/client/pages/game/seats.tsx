@@ -1,16 +1,38 @@
 import { CheckIcon, CrownIcon } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 
 import { standings, type GameView } from "../../../shared/game/view.ts";
 import { Pawn, seatColor } from "../../components/pawn.tsx";
 import { useMessages } from "../../messages.ts";
+import { Countdown } from "./countdown.tsx";
 
 import "./seats.css";
 
-export function Seats({ game }: { game: GameView }) {
+export function Seats({
+  game,
+  offset,
+  potRef,
+}: {
+  game: GameView;
+  offset: number;
+  potRef: (id: string) => Ref<HTMLSpanElement>;
+}) {
   const t = useMessages();
   const lobby = game.phase === "lobby";
   const turn = game.phase === "playing" ? game.turn : null;
+  const clock = game.phase === "playing" ? game.clock : null;
+  const ring = clock ? (
+    <Countdown
+      className="ring"
+      total={game.settings.turnSeconds * 1000}
+      endsAt={"endsAt" in clock ? clock.endsAt : null}
+      pausedLeft={"pausedLeft" in clock ? clock.pausedLeft : null}
+      offset={offset}
+      hurry
+    />
+  ) : (
+    <span className="ring" />
+  );
   return (
     <div className="seats">
       {standings(game).map((p) => (
@@ -22,7 +44,8 @@ export function Seats({ game }: { game: GameView }) {
           style={{ "--seat": seatColor(p.seat) } as CSSProperties}
         >
           {!lobby && (
-            <span className="pot" data-pot={p.id}>
+            <span className="pot" ref={potRef(p.id)}>
+              {p.id === turn && ring}
               {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
                 <i key={i} className="stake" style={{ "--n": i } as CSSProperties} />
               ))}

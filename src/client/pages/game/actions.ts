@@ -21,9 +21,9 @@ export function useGameActions(
 ) {
   const locale = useLocale();
   const params = { code };
-  const optimistic = <B>(move: (body: B) => (game: GameView) => GameView) => ({
+  const optimistic = <B>(move: (body: B, now: number) => (game: GameView) => GameView) => ({
     onMutate: ({ body }: { body: B }) => {
-      const apply = move(body);
+      const apply = move(body, Date.now() + offset);
       return addPatch((game) => {
         try {
           return apply(game);
@@ -61,10 +61,7 @@ export function useGameActions(
   });
   const pause = useMutation({
     ...queries.games.pause.mutationOptions(),
-    ...optimistic((body: { paused: boolean }) => {
-      const now = Date.now() + offset;
-      return (g) => pauseClock(g, me, body.paused, now);
-    }),
+    ...optimistic((body: { paused: boolean }, now) => (g) => pauseClock(g, me, body.paused, now)),
   });
   const leave = useMutation(
     queries.games.leave.mutationOptions({ onSettled: () => location.assign(`/${locale}`) }),
