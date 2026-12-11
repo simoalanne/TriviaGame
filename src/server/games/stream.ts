@@ -9,7 +9,6 @@ import {
   wantsCard,
 } from "../../shared/game/rules.ts";
 import { view } from "../../shared/game/view.ts";
-import { db } from "../db.ts";
 import { dealFrom } from "./deck.ts";
 import { act, load, subscribe, touch } from "./store.ts";
 
@@ -21,9 +20,7 @@ const sleep = (ms: number, signal: AbortSignal) =>
 
 const tick = (code: string) =>
   act(code, async (g, now) =>
-    wantsCard(g, now)
-      ? nextRound(g, await dealFrom(db, g.queue, g.roundNumber), now)
-      : expire(g, now),
+    wantsCard(g, now) ? nextRound(g, await dealFrom(g.queue, g.roundNumber), now) : expire(g, now),
   );
 
 const HEARTBEAT_MS = 10_000;

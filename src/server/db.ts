@@ -7,8 +7,6 @@ import type { Locale } from "../shared/locales.ts";
 
 export const db = drizzle(process.env.DATABASE_URL);
 
-export type Db = typeof db;
-
 export const collections = snakeCase.table("collections", {
   id: serial().primaryKey(),
   name: text().notNull().unique(),

@@ -6,7 +6,6 @@ import { Rejected, rejections } from "../../shared/game/rejections.ts";
 import { ABSENT_AFTER_MS, createGame } from "../../shared/game/rules.ts";
 import { anyCard } from "../../shared/game/settings.ts";
 import type { Game } from "../../shared/game/state.ts";
-import { db } from "../db.ts";
 import { countCards } from "./deck.ts";
 
 export const GameNotFound = routeError("GAME_NOT_FOUND", { status: 404 });
@@ -60,7 +59,7 @@ const newCode = () =>
   ).join("");
 
 export async function create(hostName: string) {
-  const matching = await countCards(db, anyCard);
+  const matching = await countCards(anyCard);
   const host = { id: crypto.randomUUID(), name: hostName };
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const game = createGame(newCode(), host, matching);

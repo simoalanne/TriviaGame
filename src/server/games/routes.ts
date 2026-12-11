@@ -4,7 +4,6 @@ import * as z from "zod";
 import * as rules from "../../shared/game/rules.ts";
 import { deck, settings } from "../../shared/game/settings.ts";
 import { gameCode, playerName, type Game } from "../../shared/game/state.ts";
-import { db } from "../db.ts";
 import { base } from "../route.ts";
 import { countCards, dealFrom, deckOptions, pickCards } from "./deck.ts";
 import {
@@ -140,7 +139,7 @@ export const gameRoutes = {
     .body(deck)
     .handler(({ params, context, body }) =>
       act(params.code, async (g) =>
-        rules.setDeck(g, requirePlayer(g, context.player), body, await countCards(db, body)),
+        rules.setDeck(g, requirePlayer(g, context.player), body, await countCards(body)),
       ),
     ),
   start: game
@@ -150,7 +149,7 @@ export const gameRoutes = {
         rules.start(
           g,
           requirePlayer(g, context.player),
-          await dealFrom(db, await pickCards(db, g.deck), 0),
+          await dealFrom(await pickCards(g.deck), 0),
           now,
         ),
       ),
