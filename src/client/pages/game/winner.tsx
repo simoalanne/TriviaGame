@@ -1,7 +1,7 @@
 import { standings, type GameView } from "../../../shared/game/view.ts";
 import { Pawn } from "../../components/pawn.tsx";
 import { useMessages } from "../../messages.ts";
-import type { GameActions } from "./actions.ts";
+import type { GameActions } from "./use-game-actions.ts";
 
 export function Winner({ game, actions }: { game: GameView; actions: GameActions }) {
   const t = useMessages();

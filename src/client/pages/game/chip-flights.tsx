@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 
 import { standings, type GameView } from "../../../shared/game/view.ts";
 import { seatColor } from "../../components/pawn.tsx";
-import type { Anchors } from "./anchors.ts";
 import { Stake } from "./stake.tsx";
+import type { Anchors } from "./use-anchors.ts";
 
 import styles from "./chip-flights.module.css";
 

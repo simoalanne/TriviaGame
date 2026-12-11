@@ -3,8 +3,8 @@ import { useEffect, useRef, type FormEvent, type KeyboardEvent, type Ref } from 
 
 import type { GameView, Standing } from "../../../shared/game/view.ts";
 import { useMessages } from "../../messages.ts";
-import type { GameActions } from "./actions.ts";
-import { finePointer, fromKeyboard } from "./input-mode.ts";
+import type { GameActions } from "./use-game-actions.ts";
+import { finePointer, fromKeyboard } from "./use-keyboard-tracking.ts";
 
 import styles from "./answering.module.css";
 

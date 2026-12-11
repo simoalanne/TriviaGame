@@ -6,7 +6,7 @@ import type { Deck, Settings } from "../../../shared/game/settings.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { client, queries } from "../../api.ts";
 import { useLocale } from "../../messages.ts";
-import type { GameSync } from "./sync.ts";
+import type { GameSync } from "./use-game-sync.ts";
 
 export function useGameActions(
   code: string,

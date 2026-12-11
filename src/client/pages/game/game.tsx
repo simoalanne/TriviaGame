@@ -1,11 +1,5 @@
 import { isDefinedError } from "@better-rest/core";
-import {
-  RectangleVerticalIcon,
-  CopyIcon,
-  FlagIcon,
-  LogOutIcon,
-  SlidersHorizontalIcon,
-} from "lucide-react";
+import { RectangleVerticalIcon, FlagIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import { standings } from "../../../shared/game/view.ts";
@@ -16,18 +10,21 @@ import { Footer } from "../../components/footer.tsx";
 import { Header } from "../../components/header.tsx";
 import { seatColor } from "../../components/pawn.tsx";
 import { appName, useLocale, useMessages, type Messages } from "../../messages.ts";
-import { useGameActions } from "./actions.ts";
-import { useAnchors } from "./anchors.ts";
 import { announce } from "./announce.ts";
 import { AnswerControls } from "./answering.tsx";
 import { ChipFlights, plotFlights, type Flight } from "./chip-flights.tsx";
 import { Countdown } from "./countdown.tsx";
-import { fromKeyboard, useKeyboardTracking } from "./input-mode.ts";
+import { InviteButton } from "./invite-button.tsx";
+import { LeaveButton } from "./leave-button.tsx";
 import { LobbyControls } from "./lobby.tsx";
 import { Rules } from "./rules.tsx";
 import { Seats } from "./seats.tsx";
 import { SettingsButton } from "./settings.tsx";
-import { useGameSync } from "./sync.ts";
+import { useAnchors } from "./use-anchors.ts";
+import { useBriefly } from "./use-briefly.ts";
+import { useGameActions } from "./use-game-actions.ts";
+import { useGameSync } from "./use-game-sync.ts";
+import { fromKeyboard, useKeyboardTracking } from "./use-keyboard-tracking.ts";
 import { Winner } from "./winner.tsx";
 
 const placeholders = Array.from({ length: 10 }, () => ({
@@ -45,16 +42,6 @@ function describe(error: unknown, t: Messages) {
   return t.unreachable;
 }
 
-function useFleeting<T>(ms: number) {
-  const [value, setValue] = useState<{ value: T; at: number } | null>(null);
-  useEffect(() => {
-    if (!value) return;
-    const timer = setTimeout(() => setValue(null), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return [value?.value ?? null, (next: T) => setValue({ value: next, at: Date.now() })] as const;
-}
-
 export function GamePage({ code, onInvite }: { code: string; onInvite: () => void }) {
   const t = useMessages();
   const locale = useLocale();
@@ -66,8 +53,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
           body && body.code !== code ? location.replace(`/${locale}/g/${body.code}`) : onInvite(),
         onInvite,
       );
-  const [toast, show] = useFleeting<string>(1800);
-  const [confirmLeave, askToConfirm] = useFleeting<true>(2500);
+  const [toast, show] = useBriefly<string>(1800);
   const [cursor, setCursor] = useState(0);
   const [news, setNews] = useState("");
   const [flights, setFlights] = useState<Flight[]>([]);
@@ -122,13 +108,6 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
   const turnPlayer = seated.find((p) => p.id === playing?.turn) ?? null;
   const lobby = game.phase === "lobby";
   const finished = game.phase === "finished";
-
-  const copyInvite = () => {
-    navigator.clipboard.writeText(`${location.origin}/g/${code}`).then(
-      () => show(t.inviteCopied),
-      () => show(`${t.inviteLink}: ${location.origin}/g/${code}`),
-    );
-  };
 
   const onHandKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const at = unanswered.indexOf(current);
@@ -193,28 +172,12 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
       <title>{`${code} · ${appName}`}</title>
       <Header path={`/g/${code}`} start={status} className="@container mx-auto w-(--board-width)">
         <Rules className="pill w-[34px] justify-center px-0" />
-        <button
-          type="button"
-          className="pill tracking-[0.14em] @max-[520px]:-order-1"
-          onClick={copyInvite}
-          aria-label={t.copyInvite}
-        >
-          {code}
-          <CopyIcon />
-        </button>
-        <button
-          type="button"
-          className="group pill data-confirm:border-wrong data-confirm:text-[#f1c4b9]"
-          data-confirm={confirmLeave || undefined}
-          aria-label={t.leaveGame}
-          disabled={actions.leaving}
-          onClick={() => (confirmLeave ? actions.leave() : askToConfirm(true))}
-        >
-          <LogOutIcon />
-          <span className="max-w-0 overflow-hidden [transition:max-width_0.25s] group-data-confirm:max-w-20">
-            {t.leave}
-          </span>
-        </button>
+        <InviteButton
+          code={code}
+          onCopied={() => setNews(t.inviteCopied)}
+          onCopyFailed={(link) => show(`${t.inviteLink}: ${link}`)}
+        />
+        <LeaveButton leaving={actions.leaving} onLeave={actions.leave} />
       </Header>
 
       <main className="grid flex-1 content-start gap-4">

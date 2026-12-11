@@ -5,8 +5,8 @@ import type { Deck, DeckOptions, Settings as GameSettings } from "../../../share
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
 import { messages, useMessages } from "../../messages.ts";
-import type { GameActions } from "./actions.ts";
 import { Sheet } from "./sheet.tsx";
+import type { GameActions } from "./use-game-actions.ts";
 
 const segmented =
   "inline-flex items-center gap-0.5 justify-self-start rounded-full border border-line p-[3px] *:rounded-full *:px-[11px] *:py-[7px] *:text-[13px] *:font-[650] *:text-muted *:aria-pressed:bg-board *:aria-pressed:text-ink";

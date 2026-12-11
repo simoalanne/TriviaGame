@@ -3,8 +3,8 @@ import { CheckIcon, SlidersHorizontalIcon } from "lucide-react";
 import type { Lobby } from "../../../shared/game/state.ts";
 import { standings, type Standing } from "../../../shared/game/view.ts";
 import { useMessages } from "../../messages.ts";
-import type { GameActions } from "./actions.ts";
 import { SettingsButton } from "./settings.tsx";
+import type { GameActions } from "./use-game-actions.ts";
 
 export function LobbyControls({
   game,
