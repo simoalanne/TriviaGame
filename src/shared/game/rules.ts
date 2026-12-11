@@ -182,6 +182,13 @@ export function leave(game: Game, id: string, now: number): Game | null {
   return game.turn === id ? advance(left, now, index - 1) : left;
 }
 
+/** The host removes another player, as if they had left. Kicking yourself changes nothing. */
+export function kick(game: Game, id: string, target: string, now: number): Game {
+  requireHost(game, id);
+  // Never null: the host stays.
+  return target === id ? game : (leave(game, target, now) ?? game);
+}
+
 function advance(
   game: Playing,
   now: number,

@@ -1,4 +1,4 @@
-import { CheckIcon, CrownIcon } from "lucide-react";
+import { CheckIcon, CrownIcon, UserXIcon } from "lucide-react";
 import type { CSSProperties, Ref } from "react";
 
 import { standings, type GameView } from "../../../shared/game/view.ts";
@@ -9,16 +9,24 @@ import { Stake } from "./stake.tsx";
 
 import styles from "./seats.module.css";
 
+const pillClass =
+  "flex items-center gap-2 rounded-full border border-line bg-table-deep/60 py-1 pr-3 pl-1 text-sm font-semibold transition-[border-color] duration-300 group-data-active:border-(--seat) max-[720px]:pr-2.5";
+
 export function Seats({
   game,
+  me,
   offset,
   potRef,
+  onKick,
 }: {
   game: GameView;
+  me: string;
   offset: number;
   potRef: (id: string) => Ref<HTMLSpanElement>;
+  onKick: (id: string) => void;
 }) {
   const t = useMessages();
+  const hosting = game.host === me;
   const lobby = game.phase === "lobby";
   const turn = game.phase === "playing" ? game.turn : null;
   const clock = game.phase === "playing" ? game.clock : null;
@@ -35,23 +43,9 @@ export function Seats({
   );
   return (
     <div className="flex flex-wrap justify-center gap-x-6.5 gap-y-3.5 px-4 max-[720px]:gap-3">
-      {standings(game).map((p) => (
-        <div
-          key={p.id}
-          className={`${styles.seat} group grid justify-items-center gap-2.5`}
-          data-active={p.id === turn || undefined}
-          data-out={(turn !== null && p.out) || undefined}
-          style={{ "--seat": seatColor(p.seat) } as CSSProperties}
-        >
-          {!lobby && (
-            <span className={styles.pot} ref={potRef(p.id)}>
-              {p.id === turn && ring}
-              {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
-                <Stake key={i} className={styles.stacked} style={{ "--n": i } as CSSProperties} />
-              ))}
-            </span>
-          )}
-          <span className="flex items-center gap-2 rounded-full border border-line bg-table-deep/60 py-1 pr-3 pl-1 text-sm font-semibold transition-[border-color] duration-300 group-data-active:border-(--seat) max-[720px]:pr-2.5">
+      {standings(game).map((p) => {
+        const pill = (
+          <>
             <Pawn player={p}>
               {p.host && (
                 <span
@@ -75,9 +69,59 @@ export function Seats({
                 {p.total}
               </span>
             )}
-          </span>
-        </div>
-      ))}
+          </>
+        );
+        return (
+          <div
+            key={p.id}
+            className={`${styles.seat} group grid justify-items-center gap-2.5`}
+            data-active={p.id === turn || undefined}
+            data-out={(turn !== null && p.out) || undefined}
+            style={{ "--seat": seatColor(p.seat) } as CSSProperties}
+          >
+            {!lobby && (
+              <span className={styles.pot} ref={potRef(p.id)}>
+                {p.id === turn && ring}
+                {Array.from({ length: Math.min(p.points, 10) }, (_, i) => (
+                  <Stake key={i} className={styles.stacked} style={{ "--n": i } as CSSProperties} />
+                ))}
+              </span>
+            )}
+            {hosting && p.id !== me ? (
+              <>
+                <button
+                  type="button"
+                  popoverTarget={`kick-${p.id}`}
+                  aria-label={p.name}
+                  className={`${pillClass} cursor-pointer hover:border-ink/40`}
+                  style={{ anchorName: `--kick-${p.id}` } as CSSProperties}
+                >
+                  {pill}
+                </button>
+                <div
+                  id={`kick-${p.id}`}
+                  popover="auto"
+                  className="inset-auto m-0 mt-2 rounded-2xl bg-board p-1 text-ink shadow-lg [position-area:bottom]"
+                  style={{ positionAnchor: `--kick-${p.id}` } as CSSProperties}
+                >
+                  <button
+                    type="button"
+                    popoverTarget={`kick-${p.id}`}
+                    popoverTargetAction="hide"
+                    onClick={() => onKick(p.id)}
+                    className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-wrong hover:bg-ink/10 focus-visible:bg-ink/10"
+                  >
+                    <UserXIcon size={16} />
+                    {t.kick}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <span className={pillClass}>{pill}</span>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

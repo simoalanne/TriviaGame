@@ -225,7 +225,15 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
           phase={game.phase}
           turn={mine ? "mine" : playing ? "idle" : undefined}
           centre={centre}
-          seats={<Seats game={game} offset={offset} potRef={(id) => anchors.ref(`pot:${id}`)} />}
+          seats={
+            <Seats
+              game={game}
+              me={me}
+              offset={offset}
+              potRef={(id) => anchors.ref(`pot:${id}`)}
+              onKick={actions.kick}
+            />
+          }
           onKeyDown={onHandKey}
         >
           {lobby &&

@@ -56,6 +56,7 @@ export function useGameActions(
   const start = useMutation(queries.games.start.mutationOptions({ onError }));
   const answer = useMutation(queries.games.answer.mutationOptions({ onError }));
   const bank = useMutation(queries.games.bank.mutationOptions({ onError }));
+  const kick = useMutation(queries.games.kick.mutationOptions({ onError }));
 
   // Losing a highlight is harmless: the next one or the next change replaces it.
   const open = (index: number | null) => {
@@ -72,6 +73,7 @@ export function useGameActions(
     answer: (index: number, given: string) =>
       answer.mutate({ params, body: { index, answer: given } }),
     bank: () => bank.mutate({ params }),
+    kick: (player: string) => kick.mutate({ params, body: { player } }),
     leave: () => leave.mutate({ params }),
     starting: start.isPending,
     banking: bank.isPending,

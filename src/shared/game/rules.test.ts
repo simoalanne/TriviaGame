@@ -8,6 +8,7 @@ import {
   createGame,
   expire,
   join,
+  kick,
   leave,
   nextRound,
   setDeck,
@@ -288,6 +289,16 @@ describe("leaving", () => {
     const game = leave(ready(lobby("ann", "ben", "cid")), "ben", 0) as Game;
     expect(game.host).toBe("ann");
     expect(game.phase === "lobby" && game.ready).toEqual(["ann", "cid"]);
+  });
+
+  test("only the host kicks, never themselves, and a kicked player's turn passes on", () => {
+    const game = playing(["ann", "ben", "cid"]);
+    rejects(() => kick(game, "ben", "cid", 1), "HOST_ONLY");
+    expect(kick(game, "ann", "ann", 1)).toBe(game);
+    const turned = bank(game, "ann", 1) as Playing;
+    const kicked = kick(turned, "ann", "ben", 2) as Playing;
+    expect(kicked.players.map((p) => p.id)).toEqual(["ann", "cid"]);
+    expect(kicked.turn).toBe("cid");
   });
 
   test("the last player leaving returns null", () => {

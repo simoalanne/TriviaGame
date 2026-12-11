@@ -163,5 +163,13 @@ export const gameRoutes = {
     .handler((input) =>
       play(input, (g, me, now) => rules.answer(g, me, input.body.index, input.body.answer, now)),
     ),
+  kick: game
+    .post("/kick")
+    .body(z.object({ player: z.string() }))
+    .openAPI({
+      summary:
+        "Host only: remove another player, as if they had left; their turn passes on. They can join again with the code. Kicking yourself or someone not in the game changes nothing",
+    })
+    .handler((input) => play(input, (g, me, now) => rules.kick(g, me, input.body.player, now))),
   bank: game.post("/bank").handler((input) => play(input, (g, me, now) => rules.bank(g, me, now))),
 };
