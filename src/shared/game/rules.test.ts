@@ -13,7 +13,6 @@ import {
   leave,
   nextRound,
   open,
-  pause,
   setDeck,
   setReady,
   setSettings,
@@ -180,17 +179,6 @@ describe("deadlines", () => {
     expect(standings(next)[0]?.out).toBe(true);
   });
 
-  test("pausing freezes the clock", () => {
-    const game = playing();
-    const endsAt = (game.clock as { endsAt: number }).endsAt;
-    const paused = pause(game, "ann", true, endsAt - 1000) as Playing;
-    expect(paused.clock).toEqual({ pausedLeft: 1000 });
-    expect(expire(paused, endsAt + 10_000)).toBe(paused);
-    rejects(() => answer(paused, "ann", 0, "A0", endsAt), "PAUSED");
-    const resumed = pause(paused, "ann", false, endsAt + 10_000) as Playing;
-    expect(resumed.clock).toEqual({ endsAt: endsAt + 11_000 });
-  });
-
   test("after the round the next card is dealt, or the game finishes", () => {
     const over = roundOver(playing());
     expect(wantsCard(over, 1)).toBe(false);
@@ -246,26 +234,36 @@ describe("deadlines", () => {
 
   test("settings changed during play apply only from the next round", () => {
     const game = playing();
-    rejects(() => setSettings(game, "ben", { turnSeconds: 60 }), "HOST_ONLY");
-    let current: Game = setSettings(game, "ann", { turnSeconds: 60, revealSeconds: 10 });
-    expect(current.settings.turnSeconds).toBe(20);
+    rejects(() => setSettings(game, "ben", { revealSeconds: 10 }), "HOST_ONLY");
+    let current: Game = setSettings(game, "ann", { revealSeconds: 10 });
     current = bank(current as Playing, "ann", 1);
     current = bank(current as Playing, "ben", 2);
     const over = current as RoundOver;
     expect(over.revealEndsAt).toBe(2 + 4000);
-    expect(over.settings).toMatchObject({ turnSeconds: 20, revealSeconds: 4 });
     const next = nextRound(
       over,
       { queue: [1, 2, 3], card: { id: 2, content: content() } },
       5000,
     ) as Playing;
-    expect(next.settings).toMatchObject({ turnSeconds: 60, revealSeconds: 10 });
-    expect(next.clock).toEqual({ endsAt: 5000 + 60_000 });
+    expect(next.settings.revealSeconds).toBe(10);
+  });
+
+  test("a new turn timer applies from the next turn, so no timer stops the clock", () => {
+    const game = playing();
+    const endsAt = (game.clock as { endsAt: number }).endsAt;
+    const changed = setSettings(game, "ann", { turnSeconds: 0 }) as Playing;
+    expect(changed.clock).toEqual(game.clock);
+    expect((bank(changed, "ann", 1) as Playing).clock).toBeNull();
+    const longer = setSettings(game, "ann", { turnSeconds: 60 }) as Playing;
+    expect((expire(longer, endsAt) as Playing).clock).toEqual({
+      startedAt: endsAt,
+      endsAt: endsAt + 60_000,
+    });
   });
 
   test("the first turn gets the same time as every other turn", () => {
     const game = playing();
-    expect(game.clock).toEqual({ endsAt: game.settings.turnSeconds * 1000 });
+    expect(game.clock).toEqual({ startedAt: 0, endsAt: game.settings.turnSeconds * 1000 });
   });
 
   test("no timer means no deadline", () => {

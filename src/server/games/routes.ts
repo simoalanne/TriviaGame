@@ -66,7 +66,7 @@ type Input = Pick<InferServerRequest<typeof game>, "params" | "context">;
 
 // TODO: Actions return only the committed version, so a player sees the result of their own
 // action only after the stream delivers it (save, publish, reload, SSE). Optimistic updates hide
-// this for ready, settings, open and pause, but answer, bank and start wait for the full trip.
+// this for ready, settings and open, but answer, bank and start wait for the full trip.
 // Consider returning `{ game: view(state), version }` here and writing it to the cache in
 // `onSuccess`, leaving the stream for other players' changes.
 
@@ -165,8 +165,4 @@ export const gameRoutes = {
       play(input, (g, me, now) => rules.answer(g, me, input.body.index, input.body.answer, now)),
     ),
   bank: game.post("/bank").handler((input) => play(input, (g, me, now) => rules.bank(g, me, now))),
-  pause: game
-    .post("/pause")
-    .body(z.object({ paused: z.boolean() }))
-    .handler((input) => play(input, (g, me, now) => rules.pause(g, me, input.body.paused, now))),
 };

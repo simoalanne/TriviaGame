@@ -27,9 +27,7 @@ export function AnswerControls({
   const live = game.phase === "playing" || game.phase === "roundOver";
   const card = live ? game.round : null;
   const opened = game.phase === "playing" ? game.opened : null;
-  const paused = game.phase === "playing" && game.clock !== null && "pausedLeft" in game.clock;
   const armed = myTurn && opened !== null;
-  const showAnswers = card && !paused;
   const typed = !card?.choices;
   const first = useRef<HTMLButtonElement & HTMLInputElement>(null);
 
@@ -62,7 +60,7 @@ export function AnswerControls({
       className="mx-auto grid min-h-23 w-(--board-width) grid-cols-[minmax(92px,1fr)_auto_minmax(92px,1fr)] items-center gap-x-4.5 gap-y-3 max-[560px]:grid-cols-1"
       ref={ref}
     >
-      {showAnswers && card.choices && (
+      {card?.choices && (
         <div className="col-start-2 flex flex-wrap justify-center gap-2 max-[560px]:col-start-1">
           {card.choices.map((choice, index) => (
             <button
@@ -79,7 +77,7 @@ export function AnswerControls({
           ))}
         </div>
       )}
-      {showAnswers && !card.choices && (
+      {card && !card.choices && (
         <form
           className="col-start-2 flex w-[460px] max-w-full gap-2 max-[560px]:col-start-1"
           onSubmit={onText}

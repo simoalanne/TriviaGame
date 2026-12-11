@@ -1,13 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { Rejected } from "../../../shared/game/rejections.ts";
-import {
-  open as openToken,
-  pause as pauseClock,
-  setDeck,
-  setReady,
-  setSettings,
-} from "../../../shared/game/rules.ts";
+import { open as openToken, setDeck, setReady, setSettings } from "../../../shared/game/rules.ts";
 import type { Deck, Settings } from "../../../shared/game/settings.ts";
 import type { GameView } from "../../../shared/game/view.ts";
 import { queries } from "../../api.ts";
@@ -59,10 +53,6 @@ export function useGameActions(
     ...queries.games.open.mutationOptions(),
     ...optimistic((body: { index: number | null }) => (g) => openToken(g, me, body.index)),
   });
-  const pause = useMutation({
-    ...queries.games.pause.mutationOptions(),
-    ...optimistic((body: { paused: boolean }, now) => (g) => pauseClock(g, me, body.paused, now)),
-  });
   const leave = useMutation(
     queries.games.leave.mutationOptions({ onSettled: () => location.assign(`/${locale}`) }),
   );
@@ -75,7 +65,6 @@ export function useGameActions(
     changeSettings: (body: Partial<Settings>) => settings.mutate({ params, body }),
     changeDeck: (body: Deck) => deck.mutate({ params, body }),
     open: (index: number | null) => open.mutate({ params, body: { index } }),
-    pause: (paused: boolean) => pause.mutate({ params, body: { paused } }),
     start: () => start.mutate({ params }),
     answer: (index: number, given: string) =>
       answer.mutate({ params, body: { index, answer: given } }),

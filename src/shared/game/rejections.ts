@@ -9,7 +9,6 @@ export const rejections = [
   "NO_CARDS",
   "NOT_YOUR_TURN",
   "TOKEN_TAKEN",
-  "PAUSED",
 ] as const;
 
 export type Rejection = (typeof rejections)[number];

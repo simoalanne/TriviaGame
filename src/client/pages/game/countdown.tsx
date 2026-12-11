@@ -5,18 +5,17 @@ import styles from "./countdown.module.css";
 type CountdownProps = {
   className: string;
   total: number;
-  endsAt: number | null;
-  pausedLeft: number | null;
+  endsAt: number;
   offset: number;
   hurry?: boolean;
 };
 
 export function Countdown(props: CountdownProps) {
-  return <Running key={`${props.endsAt}:${props.pausedLeft}`} {...props} />;
+  return <Running key={props.endsAt} {...props} />;
 }
 
-function Running({ className, total, endsAt, pausedLeft, offset, hurry }: CountdownProps) {
-  const [left] = useState(() => (endsAt === null ? pausedLeft : endsAt - Date.now() - offset) ?? 0);
+function Running({ className, total, endsAt, offset, hurry }: CountdownProps) {
+  const [left] = useState(() => endsAt - Date.now() - offset);
   return (
     <span
       className={`${styles.countdown} ${hurry ? styles.hurry : ""} ${className}`}
@@ -24,7 +23,6 @@ function Running({ className, total, endsAt, pausedLeft, offset, hurry }: Countd
       style={{
         animationDuration: `${total}ms`,
         animationDelay: `${Math.min(0, left - total)}ms`,
-        animationPlayState: endsAt === null ? "paused" : "running",
       }}
     />
   );

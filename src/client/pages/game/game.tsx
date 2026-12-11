@@ -24,7 +24,6 @@ import { ChipFlights, plotFlights, type Flight } from "./chip-flights.tsx";
 import { Countdown } from "./countdown.tsx";
 import { fromKeyboard, useKeyboardTracking } from "./input-mode.ts";
 import { LobbyControls } from "./lobby.tsx";
-import { CardPrompt, PausedNotice } from "./prompt.tsx";
 import { Rules } from "./rules.tsx";
 import { Seats } from "./seats.tsx";
 import { SettingsButton } from "./settings.tsx";
@@ -87,15 +86,10 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
 
   useKeyboardTracking();
   const playing = game?.phase === "playing" ? game : null;
-  const paused = Boolean(playing?.clock && "pausedLeft" in playing.clock);
   const round = game && game.phase !== "lobby" ? game.round : null;
 
-  useEffect(() => {
-    if (paused) stopClip();
-  }, [paused]);
-
   const opened = playing?.opened ?? null;
-  const mine = playing?.turn === me && !paused;
+  const mine = playing?.turn === me;
   const unanswered = round?.tokens.flatMap((token, i) => (token.outcome ? [] : [i])) ?? [];
   const current = unanswered.includes(cursor)
     ? cursor
@@ -127,7 +121,6 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
   const seated = standings(game);
   const meP = seated.find((p) => p.id === me);
   const turnPlayer = seated.find((p) => p.id === playing?.turn) ?? null;
-  const host = seated.find((p) => p.host);
   const lobby = game.phase === "lobby";
   const finished = game.phase === "finished";
 
@@ -177,22 +170,15 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
       meP && <LobbyControls game={game} me={meP} actions={actions} />
     ) : finished ? (
       <Winner game={game} actions={actions} />
-    ) : paused ? (
-      <PausedNotice host={host} isHost={meP?.host ?? false} actions={actions} />
     ) : (
       round && (
         <>
-          <CardPrompt
-            card={round}
-            canPause={Boolean(meP?.host && playing?.clock)}
-            actions={actions}
-          />
+          <p className="prompt">{round.prompt}</p>
           {game.phase === "roundOver" && (
             <Countdown
               className="absolute right-4 bottom-[7px] left-4 h-[3px] origin-left rounded-xs bg-missed [scale:var(--left)_1]"
               total={game.settings.revealSeconds * 1000}
               endsAt={game.revealEndsAt}
-              pausedLeft={null}
               offset={offset}
             />
           )}
@@ -239,7 +225,6 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
           handRef={anchors.ref("hand")}
           phase={game.phase}
           turn={mine ? "mine" : playing ? "idle" : undefined}
-          paused={paused}
           centre={centre}
           seats={<Seats game={game} offset={offset} potRef={(id) => anchors.ref(`pot:${id}`)} />}
           onKeyDown={onHandKey}

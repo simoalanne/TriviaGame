@@ -35,7 +35,7 @@ export type Round<T = Token> = {
   out: string[];
 };
 
-export type Clock = { endsAt: number } | { pausedLeft: number } | null;
+export type Clock = { startedAt: number; endsAt: number } | null;
 
 type Table = {
   code: string;

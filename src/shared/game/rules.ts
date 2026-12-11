@@ -75,12 +75,11 @@ const requireHost = <T>(game: Game<T>, id: string) => {
 const requireTurn = <T>(game: Game<T>, id: string): Playing<T> => {
   member(game, id);
   if (game.phase !== "playing" || game.turn !== id) throw new Rejected("NOT_YOUR_TURN");
-  if (game.clock && "pausedLeft" in game.clock) throw new Rejected("PAUSED");
   return game;
 };
 
-const clockFor = (settings: Settings, now: number): Clock =>
-  settings.turnSeconds ? { endsAt: now + settings.turnSeconds * 1000 } : null;
+const clockFor = (turnSeconds: number, now: number): Clock =>
+  turnSeconds ? { startedAt: now, endsAt: now + turnSeconds * 1000 } : null;
 
 const freeSeat = (players: Player[]) =>
   [0, 1, 2, 3].find((seat) => !players.some((p) => p.seat === seat)) ?? 0;
@@ -147,7 +146,7 @@ export function start(game: Game, id: string, deal: Deal, now: number): Game {
     nextSettings: game.settings,
     turn: game.players[0]?.id ?? game.host,
     opened: null,
-    clock: clockFor(game.settings, now),
+    clock: clockFor(game.settings.turnSeconds, now),
   };
 }
 
@@ -178,18 +177,6 @@ export function answer(game: Game, id: string, index: number, given: string, now
 export function bank(game: Game, id: string, now: number) {
   const playing = requireTurn(game, id);
   return advance({ ...playing, round: { ...playing.round, out: [...playing.round.out, id] } }, now);
-}
-
-export function pause<T>(game: Game<T>, id: string, paused: boolean, now: number): Game<T> {
-  requireHost(game, id);
-  if (game.phase !== "playing" || !game.clock) return game;
-  if (paused && "endsAt" in game.clock) {
-    return { ...game, clock: { pausedLeft: Math.max(0, game.clock.endsAt - now) } };
-  }
-  if (!paused && "pausedLeft" in game.clock) {
-    return { ...game, clock: { endsAt: now + game.clock.pausedLeft } };
-  }
-  return game;
 }
 
 /** Removes a player. Returns null when nobody is left, so the game can be deleted. */
@@ -239,7 +226,8 @@ function advance(
       break;
     }
   }
-  return { ...game, turn, opened: null, clock: clockFor(game.settings, now) };
+  // The turn timer is the one setting that can't wait for the next round: it's how a host stops the clock.
+  return { ...game, turn, opened: null, clock: clockFor(game.nextSettings.turnSeconds, now) };
 }
 
 function endRound(game: Playing, now: number): RoundOver {
@@ -302,6 +290,6 @@ export function nextRound(game: RoundOver, deal: Deal, now: number): Game {
     round: toRound(deal.card, settings.openPlay),
     turn: game.players[(roundNumber - 1) % game.players.length]?.id ?? game.host,
     opened: null,
-    clock: clockFor(settings, now),
+    clock: clockFor(settings.turnSeconds, now),
   };
 }

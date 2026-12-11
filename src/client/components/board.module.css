@@ -216,11 +216,6 @@
   opacity: 0.75;
 }
 
-[data-paused] .token {
-  opacity: 0.35;
-  filter: grayscale(1);
-}
-
 [data-phase="finished"] .token {
   opacity: 0.7;
 }

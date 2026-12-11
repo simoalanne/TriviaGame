@@ -25,9 +25,8 @@ export function Seats({
   const ring = clock ? (
     <Countdown
       className={styles.ring}
-      total={game.settings.turnSeconds * 1000}
-      endsAt={"endsAt" in clock ? clock.endsAt : null}
-      pausedLeft={"pausedLeft" in clock ? clock.pausedLeft : null}
+      total={clock.endsAt - clock.startedAt}
+      endsAt={clock.endsAt}
       offset={offset}
       hurry
     />

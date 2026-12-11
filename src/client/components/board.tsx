@@ -133,7 +133,6 @@ export function Board({
   size,
   phase,
   turn,
-  paused,
   centre,
   seats,
   promptRef,
@@ -144,7 +143,6 @@ export function Board({
   size?: "compact";
   phase?: "lobby" | "playing" | "roundOver" | "finished";
   turn?: "mine" | "idle";
-  paused?: boolean;
   centre: ReactNode;
   seats?: ReactNode;
   promptRef?: Ref<HTMLDivElement>;
@@ -154,13 +152,7 @@ export function Board({
 }) {
   const t = useMessages();
   return (
-    <div
-      className={styles.board}
-      data-size={size}
-      data-phase={phase}
-      data-turn={turn}
-      data-paused={paused || undefined}
-    >
+    <div className={styles.board} data-size={size} data-phase={phase} data-turn={turn}>
       <div className={styles.promptCard} ref={promptRef}>
         {centre}
       </div>

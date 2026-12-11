@@ -25,10 +25,6 @@
   mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
 }
 
-:global([data-paused]) .ring {
-  opacity: 0.3;
-}
-
 .stacked {
   position: absolute;
   top: 50%;
