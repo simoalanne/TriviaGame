@@ -8,7 +8,6 @@ import {
   type Finished,
   type Game,
   type Lobby,
-  type Outcome,
   type Player,
   type Playing,
   type Round,
@@ -145,21 +144,8 @@ export function start(game: Game, id: string, deal: Deal, now: number): Game {
     totals: Object.fromEntries(game.players.map((p) => [p.id, 0])),
     nextSettings: game.settings,
     turn: game.players[0]?.id ?? game.host,
-    opened: null,
     clock: clockFor(game.settings.turnSeconds, now),
   };
-}
-
-export function open<T extends { outcome: Outcome }>(
-  game: Game<T>,
-  id: string,
-  index: number | null,
-): Game<T> {
-  const playing = requireTurn(game, id);
-  if (index !== null && playing.round.tokens[index]?.outcome !== null) {
-    throw new Rejected("TOKEN_TAKEN");
-  }
-  return { ...playing, opened: index };
 }
 
 export function answer(game: Game, id: string, index: number, given: string, now: number) {
@@ -196,20 +182,6 @@ export function leave(game: Game, id: string, now: number): Game | null {
   return game.turn === id ? advance(left, now, index - 1) : left;
 }
 
-export const ABSENT_AFTER_MS = 30_000;
-
-/** Players not seen for longer than the grace period, given when each was last seen. */
-export const absentees = (game: Game, seen: Record<string, number>, now: number) =>
-  game.players.filter((p) => (seen[p.id] ?? 0) < now - ABSENT_AFTER_MS).map((p) => p.id);
-
-/** Removes absent players as if they left. Returns null when nobody is left. */
-export function removeAbsent(game: Game, seen: Record<string, number>, now: number) {
-  return absentees(game, seen, now).reduce<Game | null>(
-    (next, id) => next && leave(next, id, now),
-    game,
-  );
-}
-
 function advance(
   game: Playing,
   now: number,
@@ -227,11 +199,11 @@ function advance(
     }
   }
   // The turn timer is the one setting that can't wait for the next round: it's how a host stops the clock.
-  return { ...game, turn, opened: null, clock: clockFor(game.nextSettings.turnSeconds, now) };
+  return { ...game, turn, clock: clockFor(game.nextSettings.turnSeconds, now) };
 }
 
 function endRound(game: Playing, now: number): RoundOver {
-  const { phase, turn, opened, clock, ...match } = game;
+  const { phase, turn, clock, ...match } = game;
   const totals = { ...game.totals };
   for (const p of game.players) totals[p.id] = (totals[p.id] ?? 0) + (game.round.points[p.id] ?? 0);
   const tokens = game.round.tokens.map((t) =>
@@ -289,7 +261,6 @@ export function nextRound(game: RoundOver, deal: Deal, now: number): Game {
     roundNumber,
     round: toRound(deal.card, settings.openPlay),
     turn: game.players[(roundNumber - 1) % game.players.length]?.id ?? game.host,
-    opened: null,
     clock: clockFor(settings.turnSeconds, now),
   };
 }

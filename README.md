@@ -13,7 +13,7 @@ bun dev                # restarts on server changes; reload the page for client 
 
 `bun dev` serves `src/client/index.html` as a Bun HTML import. Vercel doesn't support HTML imports, so production serves a prebuilt copy instead: `bun run build` writes it to `dist/client`, and `bun start` serves it.
 
-Cards live in Postgres (`DATABASE_URL`). Games live in Redis (`REDIS_URL`) and expire a minute after nobody is connected; changes reach every server instance through Redis pub/sub.
+Cards live in Postgres (`DATABASE_URL`). Games live in Redis (`REDIS_URL`) and expire ten minutes after their last change; each change is published through Redis pub/sub, so it reaches every server instance.
 
 Manage the cards with an agent over MCP:
 

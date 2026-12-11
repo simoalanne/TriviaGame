@@ -81,14 +81,13 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
     },
     onNotSeated,
   });
-  const { game, me, offset, unreachable } = sync;
+  const { game, me, offset, unreachable, opened } = sync;
   const actions = useGameActions(code, sync, (error) => show(describe(error, t)));
 
   useKeyboardTracking();
   const playing = game?.phase === "playing" ? game : null;
   const round = game && game.phase !== "lobby" ? game.round : null;
 
-  const opened = playing?.opened ?? null;
   const mine = playing?.turn === me;
   const unanswered = round?.tokens.flatMap((token, i) => (token.outcome ? [] : [i])) ?? [];
   const current = unanswered.includes(cursor)
@@ -268,6 +267,7 @@ export function GamePage({ code, onInvite }: { code: string; onInvite: () => voi
           game={game}
           me={meP}
           myTurn={mine}
+          opened={opened}
           actions={actions}
           onCancel={setCursor}
         />

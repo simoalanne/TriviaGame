@@ -3,7 +3,7 @@ import { RedisClient } from "bun";
 import * as z from "zod";
 
 import { Rejected, rejections } from "../../shared/game/rejections.ts";
-import { ABSENT_AFTER_MS, createGame } from "../../shared/game/rules.ts";
+import { createGame } from "../../shared/game/rules.ts";
 import { anyCard } from "../../shared/game/settings.ts";
 import type { Game } from "../../shared/game/state.ts";
 import { countCards } from "./deck.ts";
@@ -16,41 +16,47 @@ export const ActionRejected = routeError("ACTION_REJECTED", {
 });
 
 const CHANNEL = "games";
-// Long enough to outlast a missed heartbeat or two; a game nobody touches for this long is abandoned.
-const TTL_SECONDS = (2 * ABSENT_AFTER_MS) / 1000;
+// Nothing else ends an abandoned game: it's deleted this long after its last change.
+const TTL_SECONDS = 600;
 
 const redis = new RedisClient(process.env.REDIS_URL);
 
 const gameKey = (code: string) => `game:${code}`;
-const seenKey = (code: string) => `game:${code}:seen`;
+
+/** What a game's channel carries: its new state (null once deleted), or a highlight that isn't saved. */
+export type Message =
+  | { code: string; version: number; state: Game | null }
+  | { code: string; highlight: { player: string; index: number | null } };
 
 // Runs atomically inside Redis: writes only if the version is still the one read, so concurrent
-// actions can't overwrite each other. Expected version -1 means the game must not exist yet.
+// actions can't overwrite each other. Expected version -1 means the game must not exist yet. The
+// message carries the state, so nobody listening has to read it back.
 const SAVE = `
 local current = redis.call('HGET', KEYS[1], 'version') or '-1'
 if current ~= ARGV[1] then return 0 end
 if ARGV[2] == '' then
-  redis.call('DEL', KEYS[1], KEYS[2])
+  redis.call('DEL', KEYS[1])
 else
   redis.call('HSET', KEYS[1], 'state', ARGV[2], 'version', ARGV[1] + 1)
   redis.call('EXPIRE', KEYS[1], ARGV[3])
-  redis.call('EXPIRE', KEYS[2], ARGV[3])
 end
 redis.call('PUBLISH', ARGV[4], ARGV[5])
 return 1`;
 
-const save = async (code: string, expected: number, next: Game | null) =>
-  (await redis.send("EVAL", [
+async function save(code: string, expected: number, next: Game | null) {
+  const message: Message = { code, version: expected + 1, state: next };
+  const saved = await redis.send("EVAL", [
     SAVE,
-    "2",
+    "1",
     gameKey(code),
-    seenKey(code),
     String(expected),
     next ? JSON.stringify(next) : "",
     String(TTL_SECONDS),
     CHANNEL,
-    code,
-  ])) === 1;
+    JSON.stringify(message),
+  ]);
+  return saved === 1;
+}
 
 const newCode = () =>
   Array.from(
@@ -63,42 +69,31 @@ export async function create(hostName: string) {
   const host = { id: crypto.randomUUID(), name: hostName };
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const game = createGame(newCode(), host, matching);
-    if (await save(game.code, -1, game)) {
-      await touch(game.code, host.id);
-      return { code: game.code, playerId: host.id };
-    }
+    if (await save(game.code, -1, game)) return { code: game.code, playerId: host.id };
   }
   throw new Error("Could not find a free game code");
 }
 
 export async function load(code: string) {
-  const [row, seen] = await Promise.all([
-    redis.hgetall(gameKey(code)),
-    redis.hgetall(seenKey(code)),
-  ]);
+  const row = await redis.hgetall(gameKey(code));
   if (!row.state) return null;
-  return {
-    code,
-    state: JSON.parse(row.state) as Game,
-    version: Number(row.version),
-    seen: Object.fromEntries(Object.entries(seen).map(([id, at]) => [id, Number(at)])),
-  };
+  return { state: JSON.parse(row.state) as Game, version: Number(row.version) };
 }
 
 /**
  * Runs `fn` on the current game and saves the state it returns; null deletes the
  * game. If the game changed meanwhile, runs `fn` again on the new state. A change
- * notifies every stream of the game. Returns the version that includes the change.
+ * reaches every stream of the game. Returns the version that includes the change.
  */
 export async function act(
   code: string,
-  fn: (game: Game, now: number, seen: Record<string, number>) => Game | null | Promise<Game | null>,
+  fn: (game: Game, now: number) => Game | null | Promise<Game | null>,
 ) {
   try {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const row = await load(code);
       if (!row) throw new GameNotFound();
-      const next = await fn(row.state, Date.now(), row.seen);
+      const next = await fn(row.state, Date.now());
       if (JSON.stringify(next) === JSON.stringify(row.state)) return { version: row.version };
       if (await save(code, row.version, next)) return { version: row.version + 1 };
     }
@@ -109,13 +104,10 @@ export async function act(
   }
 }
 
-/** Records that a player is connected and keeps the game alive, without changing it or notifying anyone. */
-export async function touch(code: string, playerId: string) {
-  await redis.hset(seenKey(code), { [playerId]: Date.now() });
-  await Promise.all([
-    redis.expire(seenKey(code), TTL_SECONDS),
-    redis.expire(gameKey(code), TTL_SECONDS),
-  ]);
+/** Tells everyone watching which entry a player is looking at, without saving it. */
+export async function highlight(code: string, player: string, index: number | null) {
+  const message: Message = { code, highlight: { player, index } };
+  await redis.publish(CHANNEL, JSON.stringify(message));
 }
 
 export function requirePlayer(game: Game, playerId: string) {
@@ -123,38 +115,42 @@ export function requirePlayer(game: Game, playerId: string) {
   return playerId;
 }
 
-const listeners = new Map<string, Set<() => void>>();
+/** Null asks a listener to read the game again, because messages may have been lost. */
+type Listener = (message: Message | null) => void;
+
+const listeners = new Map<string, Set<Listener>>();
 // A subscribed client can't run other commands, so pub/sub gets its own connection.
 let subscriber: Promise<RedisClient> | null = null;
 
-const wakeAll = () => {
-  for (const set of listeners.values()) for (const wake of set) wake();
+const resyncAll = () => {
+  for (const set of listeners.values()) for (const listener of set) listener(null);
 };
 
 function listen() {
   subscriber ??= (async () => {
     const client = await redis.duplicate();
-    const notify = (code: string) => {
-      for (const wake of listeners.get(code) ?? []) wake();
+    const deliver = (raw: string) => {
+      const message = JSON.parse(raw) as Message;
+      for (const listener of listeners.get(message.code) ?? []) listener(message);
     };
     let subscribed = false;
     // Bun reconnects on its own but doesn't renew the subscription, and changes published while
     // it was down are lost: subscribe again (dropping the old listener so it isn't called twice)
-    // and have every stream reload.
+    // and have every stream read its game again.
     client.onconnect = () => {
       if (!subscribed) return;
       void client
         .unsubscribe(CHANNEL)
-        .then(() => client.subscribe(CHANNEL, notify))
+        .then(() => client.subscribe(CHANNEL, deliver))
         .catch(() => {})
-        .finally(wakeAll);
+        .finally(resyncAll);
     };
     client.onclose = () => {
       subscriber = null;
-      wakeAll();
+      resyncAll();
       if (listeners.size) void listen().catch(() => {});
     };
-    await client.subscribe(CHANNEL, notify);
+    await client.subscribe(CHANNEL, deliver);
     subscribed = true;
     return client;
   })().catch((error: unknown) => {
@@ -164,14 +160,14 @@ function listen() {
   return subscriber;
 }
 
-/** Calls `wake` whenever the game changes, on any server instance. */
-export async function subscribe(code: string, wake: () => void) {
+/** Calls `listener` with every message about the game, published by any server instance. */
+export async function subscribe(code: string, listener: Listener) {
   await listen();
   const set = listeners.get(code) ?? new Set();
-  set.add(wake);
+  set.add(listener);
   listeners.set(code, set);
   return () => {
-    set.delete(wake);
+    set.delete(listener);
     if (set.size === 0) listeners.delete(code);
   };
 }

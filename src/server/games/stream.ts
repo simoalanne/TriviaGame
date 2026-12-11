@@ -1,68 +1,95 @@
 import { sseEvent } from "@better-rest/server";
 
-import {
-  absentees,
-  expire,
-  nextDeadline,
-  nextRound,
-  removeAbsent,
-  wantsCard,
-} from "../../shared/game/rules.ts";
+import { expire, nextDeadline, nextRound, wantsCard } from "../../shared/game/rules.ts";
+import type { Game } from "../../shared/game/state.ts";
 import { view } from "../../shared/game/view.ts";
 import { dealFrom } from "./deck.ts";
-import { act, load, subscribe, touch } from "./store.ts";
+import { act, GameNotFound, load, requirePlayer, subscribe, type Message } from "./store.ts";
 
-const sleep = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
-  });
+// Vercel stops a function at 300 seconds. Ending first lets the browser reconnect cleanly, and
+// bounds how long a closed tab's stream lingers, since Bun on Vercel never hears it close.
+const LIFETIME_MS = 270_000;
 
 const tick = (code: string) =>
   act(code, async (g, now) =>
     wantsCard(g, now) ? nextRound(g, await dealFrom(g.queue, g.roundNumber), now) : expire(g, now),
   );
 
-const HEARTBEAT_MS = 10_000;
-
-export async function* stream(code: string, me: string, signal: AbortSignal) {
+/**
+ * The game as `me` sees it: a snapshot now and after every change, plus highlights.
+ * Throws before streaming if the game is gone or `me` isn't in it.
+ */
+export async function stream(code: string, me: string, signal: AbortSignal) {
+  const inbox: (Message | null)[] = [];
   let wake = () => {};
-  const unsubscribe = await subscribe(code, () => wake());
+  // Subscribed before the first read, so no change can slip in between.
+  const unsubscribe = await subscribe(code, (message) => {
+    inbox.push(message);
+    wake();
+  });
+  let first;
   try {
-    let version = -1;
-    let touched = 0;
-    while (!signal.aborted) {
-      const changed = new Promise<void>((resolve) => (wake = resolve));
-      if (Date.now() - touched >= HEARTBEAT_MS) {
-        await touch(code, me);
-        touched = Date.now();
-      }
-      const row = await load(code);
-      if (!row || !row.state.players.some((p) => p.id === me)) {
-        yield sseEvent({ game: null, me, now: Date.now(), version: Number.MAX_SAFE_INTEGER });
-        return;
-      }
-      if (absentees(row.state, row.seen, Date.now()).length) {
-        await act(code, (g, now, seen) => removeAbsent(g, seen, now));
-        continue;
-      }
-      const deadline = nextDeadline(row.state);
-      if (deadline !== null && deadline <= Date.now()) {
-        await tick(code);
-        continue;
-      }
-      if (row.version !== version) {
-        version = row.version;
-        yield sseEvent(
-          { game: view(row.state), me, now: Date.now(), version },
-          { id: String(version) },
-        );
-      }
-      const heartbeat = touched + HEARTBEAT_MS - Date.now();
-      const wait = deadline === null ? heartbeat : Math.min(heartbeat, deadline - Date.now() + 50);
-      await Promise.race([changed, sleep(Math.max(50, wait), signal)]);
-    }
-  } finally {
+    first = await load(code);
+    if (!first) throw new GameNotFound();
+    requirePlayer(first.state, me);
+  } catch (error) {
     unsubscribe();
+    throw error;
   }
+
+  const ends = AbortSignal.any([signal, AbortSignal.timeout(LIFETIME_MS)]);
+  ends.addEventListener("abort", () => wake(), { once: true });
+
+  const snapshot = (state: Game | null, version: number) =>
+    state?.players.some((p) => p.id === me)
+      ? sseEvent({ game: view(state), me, now: Date.now(), version }, { id: String(version) })
+      : null;
+  const gone = () =>
+    sseEvent({ game: null, me, now: Date.now(), version: Number.MAX_SAFE_INTEGER });
+
+  return (async function* () {
+    try {
+      let { state, version } = first;
+      let tried = 0;
+      yield snapshot(state, version) ?? gone();
+      while (!ends.aborted) {
+        const message = inbox.shift();
+        if (message === undefined) {
+          // Every stream applies a passed deadline, one seat after another, so usually the first
+          // does and the rest see its change arrive first. A server whose clock is behind changes
+          // nothing, so try again a second later.
+          const deadline = nextDeadline(state);
+          const seat = state.players.find((p) => p.id === me)?.seat ?? 0;
+          const due = deadline === null ? null : Math.max(deadline + 50 + seat * 300, tried + 1000);
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          await new Promise<void>((resolve) => {
+            wake = resolve;
+            if (due !== null) timer = setTimeout(resolve, Math.max(0, due - Date.now()));
+          });
+          clearTimeout(timer);
+          if (due !== null && !inbox.length && !ends.aborted && Date.now() >= due) {
+            tried = Date.now();
+            await tick(code).catch(() => {});
+          }
+          continue;
+        }
+        if (message && "highlight" in message) {
+          yield sseEvent({ highlight: message.highlight });
+          continue;
+        }
+        const next = message ?? (await load(code)) ?? { state: null, version: version + 1 };
+        if (next.version <= version) continue;
+        version = next.version;
+        const event = snapshot(next.state, version);
+        if (!event || !next.state) {
+          yield gone();
+          return;
+        }
+        state = next.state;
+        yield event;
+      }
+    } finally {
+      unsubscribe();
+    }
+  })();
 }

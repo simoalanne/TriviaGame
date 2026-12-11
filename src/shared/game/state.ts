@@ -59,7 +59,6 @@ export type Playing<T = Token> = Table &
     phase: "playing";
     nextSettings: Settings;
     turn: string;
-    opened: number | null;
     clock: Clock;
   };
 

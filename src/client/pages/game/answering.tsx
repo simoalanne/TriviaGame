@@ -12,6 +12,7 @@ export function AnswerControls({
   game,
   me,
   myTurn,
+  opened,
   actions,
   onCancel,
   ref,
@@ -20,13 +21,13 @@ export function AnswerControls({
   game: GameView;
   me: Standing | undefined;
   myTurn: boolean;
+  opened: number | null;
   actions: GameActions;
   onCancel: (index: number) => void;
 }) {
   const t = useMessages();
   const live = game.phase === "playing" || game.phase === "roundOver";
   const card = live ? game.round : null;
-  const opened = game.phase === "playing" ? game.opened : null;
   const armed = myTurn && opened !== null;
   const typed = !card?.choices;
   const first = useRef<HTMLButtonElement & HTMLInputElement>(null);

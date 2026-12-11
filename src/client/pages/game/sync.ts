@@ -8,11 +8,13 @@ import { useLocale } from "../../messages.ts";
 
 type Snapshot = { game: GameView | null; me: string; now: number; version: number };
 type Patch = { id: number; apply: (game: GameView) => GameView; until: number };
+type Highlight = { player: string; index: number | null };
 
 let patchIds = 0;
 
 type StreamHandlers = {
   onSnapshot: (snapshot: Snapshot) => void;
+  onHighlight: (highlight: Highlight) => void;
   onNotSeated: () => void;
   onNotFound: () => void;
   onFailure: () => void;
@@ -20,6 +22,7 @@ type StreamHandlers = {
 
 function useStream(code: string, handlers: StreamHandlers) {
   const receive = useEffectEvent((snapshot: Snapshot) => handlers.onSnapshot(snapshot));
+  const highlighted = useEffectEvent((highlight: Highlight) => handlers.onHighlight(highlight));
   const notSeated = useEffectEvent(() => handlers.onNotSeated());
   const notFound = useEffectEvent(() => handlers.onNotFound());
   const failed = useEffectEvent(() => handlers.onFailure());
@@ -32,9 +35,13 @@ function useStream(code: string, handlers: StreamHandlers) {
             params: { code },
             fetchOptions: { signal: controller.signal },
           });
-          for await (const event of body) {
-            receive(event.data);
-            if (!event.data.game) return;
+          for await (const { data } of body) {
+            if ("highlight" in data) {
+              highlighted(data.highlight);
+              continue;
+            }
+            receive(data);
+            if (!data.game) return;
           }
         } catch (error) {
           if (controller.signal.aborted) return;
@@ -69,16 +76,20 @@ export function useGameSync(code: string, { onChange, onNotSeated }: SyncHandler
   const [patches, setPatches] = useState<Patch[]>([]);
   const [unreachable, setUnreachable] = useState(false);
   const [offset, setOffset] = useState(0);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
 
   useStream(code, {
     onSnapshot: (next) => {
       setUnreachable(false);
       onChange(server?.game ?? null, next.game, next.me);
       setOffset(next.now - Date.now());
+      // A highlight lasts until the game changes: an answer, a bank or a timeout ends it.
+      if (next.version !== server?.version) setHighlight(null);
       queryClient.setQueryData(key, next);
       setPatches((current) => current.filter((patch) => patch.until > next.version));
       if (!next.game) location.assign(`/${locale}`);
     },
+    onHighlight: setHighlight,
     onNotSeated,
     onNotFound: () => location.replace(`/${locale}?error=GAME_NOT_FOUND`),
     onFailure: () => setUnreachable(true),
@@ -103,8 +114,20 @@ export function useGameSync(code: string, { onChange, onNotSeated }: SyncHandler
     );
   };
 
+  const game = server?.game ? patches.reduce((g, patch) => patch.apply(g), server.game) : null;
+  const index = highlight?.index ?? null;
+  const opened =
+    game?.phase === "playing" &&
+    highlight?.player === game.turn &&
+    index !== null &&
+    game.round.tokens[index]?.outcome === null
+      ? index
+      : null;
+
   return {
-    game: server?.game ? patches.reduce((g, patch) => patch.apply(g), server.game) : null,
+    game,
+    opened,
+    highlight: (index: number | null) => setHighlight({ player: server?.me ?? "", index }),
     me: server?.me ?? "",
     offset,
     unreachable,

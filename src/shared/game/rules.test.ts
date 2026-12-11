@@ -3,8 +3,6 @@ import { describe, expect, test } from "bun:test";
 import type { CardContent } from "../cards.ts";
 import { Rejected, type Rejection } from "./rejections.ts";
 import {
-  ABSENT_AFTER_MS,
-  removeAbsent,
   answer,
   bank,
   createGame,
@@ -12,7 +10,6 @@ import {
   join,
   leave,
   nextRound,
-  open,
   setDeck,
   setReady,
   setSettings,
@@ -137,7 +134,7 @@ describe("turns", () => {
 
   test("only the current player acts, and banked players are skipped", () => {
     let game: Game = playing(["ann", "ben", "cid"], 6);
-    rejects(() => open(game, "ben", 0), "NOT_YOUR_TURN");
+    rejects(() => bank(game as Playing, "ben", 0), "NOT_YOUR_TURN");
     game = bank(game as Playing, "ann", 1);
     expect((game as Playing).turn).toBe("ben");
     game = reply(game, "ben", "A0", "A0", 2);
@@ -146,10 +143,9 @@ describe("turns", () => {
     expect((game as Playing).turn).toBe("ben");
   });
 
-  test("opening a token needs a free one", () => {
+  test("an answered token can't be answered again", () => {
     const game = reply(playing(["ann", "ben"], 6), "ann", "A0", "A0", 1);
-    rejects(() => open(game, "ben", at(game, "A0")), "TOKEN_TAKEN");
-    expect((open(game, "ben", at(game, "A1")) as Playing).opened).toBe(at(game, "A1"));
+    rejects(() => answer(game, "ben", at(game, "A0"), "A0", 2), "TOKEN_TAKEN");
   });
 
   test("the round ends when every token is answered, adding points to totals", () => {
@@ -354,28 +350,5 @@ describe("rounds", () => {
     expect((view(game) as Playing).round.choices).toEqual(["1", "2", "3"]);
     const after = reply(game, "ann", "2", "3", 1);
     expect((view(after) as Playing).round.choices).toEqual(["1", "3"]);
-  });
-});
-
-describe("absence", () => {
-  const grace = ABSENT_AFTER_MS;
-
-  test("a player is removed only after the grace period", () => {
-    const game = playing(["ann", "ben", "cid"]);
-    const seen = { ann: 0, ben: 0, cid: 0 };
-    expect(removeAbsent(game, seen, grace)).toBe(game);
-    const next = removeAbsent(game, { ...seen, ann: grace + 1, cid: grace + 1 }, grace + 1);
-    expect(next?.players.map((p) => p.id)).toEqual(["ann", "cid"]);
-  });
-
-  test("an absent player on turn passes the turn, and an absent host hands it on", () => {
-    const game = playing(["ann", "ben", "cid"]);
-    const next = removeAbsent(game, { ann: 0, ben: grace + 1, cid: grace + 1 }, grace + 1);
-    expect(next?.phase === "playing" && next.turn).toBe("ben");
-    expect(next?.host).toBe("ben");
-  });
-
-  test("a game nobody is in any more is removed", () => {
-    expect(removeAbsent(lobby("ann", "ben"), {}, grace + 1)).toBeNull();
   });
 });

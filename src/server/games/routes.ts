@@ -11,10 +11,10 @@ import {
   ActionRejected,
   create,
   GameNotFound,
+  highlight,
   load,
   NotInGame,
   requirePlayer,
-  touch,
 } from "./store.ts";
 import { stream } from "./stream.ts";
 
@@ -38,7 +38,7 @@ async function seated(cookie: string | undefined) {
   const player = readPlayer(cookie);
   const row = player && (await load(player.code));
   return row && player && row.state.players.some((p) => p.id === player.id)
-    ? { code: row.code }
+    ? { code: player.code }
     : null;
 }
 
@@ -66,7 +66,7 @@ type Input = Pick<InferServerRequest<typeof game>, "params" | "context">;
 
 // TODO: Actions return only the committed version, so a player sees the result of their own
 // action only after the stream delivers it (save, publish, reload, SSE). Optimistic updates hide
-// this for ready, settings and open, but answer, bank and start wait for the full trip.
+// this for ready, settings and the deck, but answer, bank and start wait for the full trip.
 // Consider returning `{ game: view(state), version }` here and writing it to the cache in
 // `onSuccess`, leaving the stream for other players' changes.
 
@@ -103,7 +103,6 @@ export const gameRoutes = {
       const seat = await seated(headers.cookie);
       if (seat) return respond(seat);
       const id = crypto.randomUUID();
-      await touch(params.code, id);
       await act(params.code, (g) => rules.join(g, id, body.name));
       return respond({ code: params.code }, { cookies: [playerCookie(params.code, id)] });
     }),
@@ -121,11 +120,15 @@ export const gameRoutes = {
     .openAPI({
       summary: "Stream the game as players see it: a snapshot now and after every change",
     })
-    .handler(async ({ params, context, signal }) => {
-      const first = await load(params.code);
-      if (!first) throw new GameNotFound();
-      return stream(params.code, requirePlayer(first.state, context.player), signal);
-    }),
+    .handler(({ params, context, signal }) => stream(params.code, context.player, signal)),
+  highlight: game
+    .post("/highlight")
+    .body(z.object({ index: z.int().nullable() }))
+    .openAPI({
+      summary:
+        "Show the other players which entry you're looking at, or none. Not saved, and ignored unless it's your turn",
+    })
+    .handler(({ params, context, body }) => highlight(params.code, context.player, body.index)),
   ready: game
     .post("/ready")
     .body(z.object({ ready: z.boolean() }))
@@ -154,10 +157,6 @@ export const gameRoutes = {
         ),
       ),
     ),
-  open: game
-    .post("/open")
-    .body(z.object({ index: z.int().nullable() }))
-    .handler((input) => play(input, (g, me) => rules.open(g, me, input.body.index))),
   answer: game
     .post("/answer")
     .body(z.object({ index: z.int(), answer: z.string().trim().min(1).max(60) }))
